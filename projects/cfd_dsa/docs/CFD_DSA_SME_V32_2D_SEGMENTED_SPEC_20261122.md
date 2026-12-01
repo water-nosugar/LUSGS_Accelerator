@@ -4,6 +4,9 @@
 
 ---
 
+
+本规格描述控制器私有的 2D 阵列。标准 Arm SME 的 FP64 外积指令一次更新一个架构可见 ZA tile。这里的行分段、混合操作选择和每 PE 本地 tile 存储由定制控制器实现。KP950 档的容量、模拟时序和实验范围见 [KP950 SME 主报告](CFD_DSA_KP950_SME.md)。
+
 ## 1. 总体微架构对比：1D 现有模型 vs Step 2A vs Step 2B 两级方案
 
 | 模式标识 (`--coeff-sme-array-mode`) | 物理执行阵列 | 每拍最大分段数 $S$ | 广播总线 | 打包碰撞约束 | 5×5 单步典型 PE 利用率（分母=64） |
@@ -73,6 +76,8 @@
 3. **Phase 3 — Complementary-Phase Pack & Commit**：选最高优先级可发射候选作锚点 `c0`，在同 `kind` 候选中按关键组内 Best-Fit（优先最大 `activePes`）最多再选 $S-1$ 个互补段，一次性调用 `smeZa.issue2dBundle(...)` 并提交各段状态推进；精确统计 `pack_stall_row` / `pack_stall_col` / `pack_stall_readport`。
 
 ---
+
+选发接口接收就绪候选。gem5 会在截取候选窗前检查上下文和记分牌，RTL 选择器消费截窗后的候选。开启 `avoid_filler_writeback` 时，预测写回相撞的非关键填充段等到后续周期。锚点和关键段仍按原有条件可发射。八候选 RTL 与 gem5 的定向冲突用例和多周期测试覆盖了打开与关闭两种模式。
 
 ## 4. 片上容量计费、配置接口与验收不变量
 

@@ -80,7 +80,7 @@ CfdCoeffPreprocessController::offerSme2d(
 void
 CfdCoeffPreprocessController::advanceSmeLu2d(
     Request &req, SmeCell &cell, unsigned idx, unsigned tile, uint64_t now,
-    bool &offered)
+    bool &offered, bool frontierCritical)
 {
     using Sme = CfdSmeZa;
     const auto mode = env.smeConfig.arrayMode;
@@ -178,7 +178,7 @@ CfdCoeffPreprocessController::advanceSmeLu2d(
             if (!smeZa.read(diagonal, static_cast<uint8_t>(1u << pkCol), value, Sme::Lu))
                 return;
             const double pivot = value[pkCol];
-            if (!std::isfinite(pivot) || std::fabs(pivot) <= req.desc.pivotEpsilon) {
+            if (!Sme::validPivot(pivot, req.desc.pivotEpsilon)) {
                 markFailed(req, CfdCoeffPreprocessStatus::LuFailure, "pivot");
                 return;
             }
@@ -208,7 +208,9 @@ CfdCoeffPreprocessController::advanceSmeLu2d(
                 seg.aPos = reciprocals;
                 seg.aCol = pkCol;
                 const uint64_t tok = req.token;
-                if (offerSme2d(seg, 3, 1, [this, tok, idx, k]() {
+                const unsigned luPrio = frontierCritical ? 2u : 3u;
+                const unsigned luCrit = frontierCritical ? 0u : 1u;
+                if (offerSme2d(seg, luPrio, luCrit, [this, tok, idx, k]() {
                     if (auto *r = find(tok))
                         r->record.luMulIssued += N - k - 1;
                     smeCells[idx].scaled = true;
@@ -228,7 +230,9 @@ CfdCoeffPreprocessController::advanceSmeLu2d(
                 seg.bPos = diagonal;
                 const uint64_t tok = req.token;
                 const unsigned ops = (N - k - 1) * (N - k - 1);
-                if (offerSme2d(seg, 3, 1, [this, tok, idx, ops]() {
+                const unsigned luPrio = frontierCritical ? 2u : 3u;
+                const unsigned luCrit = frontierCritical ? 0u : 1u;
+                if (offerSme2d(seg, luPrio, luCrit, [this, tok, idx, ops]() {
                     if (auto *r = find(tok)) {
                         r->record.luMulIssued += ops;
                         r->record.luSubIssued += ops;
@@ -283,7 +287,8 @@ CfdCoeffPreprocessController::advanceSmeLu2d(
 void
 CfdCoeffPreprocessController::advanceSmePanel2d(
     Request &req, SmeCell &cell, unsigned idx, unsigned panelSlot,
-    unsigned luTile, unsigned panel, uint8_t mask, uint64_t now, bool &offered)
+    unsigned luTile, unsigned panel, uint8_t mask, uint64_t now, bool &offered,
+    bool frontierCritical)
 {
     using Sme = CfdSmeZa;
     auto &state = cell.panels[panelSlot];
@@ -337,7 +342,8 @@ CfdCoeffPreprocessController::advanceSmePanel2d(
 
     const unsigned forwardEnd = defer ? env.smeUpperSplit : N;
     const unsigned cols = __builtin_popcount(mask);
-    const unsigned priority = panel ? 6u : 4u;
+    const unsigned priority = panel ? 6u : (frontierCritical ? 2u : 4u);
+    const unsigned critGroup = (!panel && frontierCritical) ? 0u : 1u;
     const uint64_t tok = req.token;
 
     if (state.phase == SmePanel::Forward) {
@@ -356,7 +362,7 @@ CfdCoeffPreprocessController::advanceSmePanel2d(
                 seg.dstRow = pkRow;
                 seg.aPos = reciprocals;
                 seg.aCol = pkCol;
-                if (offerSme2d(seg, priority, 1, [this, tok, idx, panelSlot, k, cols, defer]() {
+                if (offerSme2d(seg, priority, critGroup, [this, tok, idx, panelSlot, k, cols, defer]() {
                     if (auto *r = find(tok))
                         r->record.coeffMulIssued += cols;
                     auto &st = smeCells[idx].panels[panelSlot];
@@ -383,7 +389,7 @@ CfdCoeffPreprocessController::advanceSmePanel2d(
                 seg.aCol = pkCol;
                 seg.bPos = {tile, pkRow};
                 const unsigned ops = (N - k - 1) * cols;
-                if (offerSme2d(seg, priority, 1, [this, tok, idx, panelSlot, k, ops, forwardEnd, defer]() {
+                if (offerSme2d(seg, priority, critGroup, [this, tok, idx, panelSlot, k, ops, forwardEnd, defer]() {
                     if (auto *r = find(tok)) {
                         r->record.coeffMulIssued += ops;
                         r->record.coeffSubIssued += ops;
@@ -420,7 +426,7 @@ CfdCoeffPreprocessController::advanceSmePanel2d(
             seg.aCol = pkCol;
             seg.bPos = {tile, pkRow};
             const unsigned ops = k * cols;
-            if (offerSme2d(seg, priority, 1, [this, tok, idx, panelSlot, ops]() {
+            if (offerSme2d(seg, priority, critGroup, [this, tok, idx, panelSlot, ops]() {
                 if (auto *r = find(tok)) {
                     r->record.coeffMulIssued += ops;
                     r->record.coeffSubIssued += ops;
@@ -476,7 +482,7 @@ CfdCoeffPreprocessController::advanceSmePanel2d(
 void
 CfdCoeffPreprocessController::advanceSmePackedPanelA2d(
     Request &req, SmeCell &cell, unsigned idx, unsigned luTile, uint64_t now,
-    bool &offered)
+    bool &offered, bool frontierCritical)
 {
     using Sme = CfdSmeZa;
     auto &state = cell.panels[0];
@@ -487,6 +493,8 @@ CfdCoeffPreprocessController::advanceSmePackedPanelA2d(
     const bool defer = req.smeDeferUpper;
     const unsigned upperEnd = defer ? env.smeUpperSplit : N;
     const unsigned rowOff = sme2dRowOff(env.smeConfig.arrayMode, idx);
+    const unsigned priority = frontierCritical ? 2u : 4u;
+    const unsigned critGroup = frontierCritical ? 0u : 1u;
     constexpr uint8_t FullMask = 0xFFu;
     constexpr uint8_t BaseMask = 0x3Fu; // [R | L0..4]
 
@@ -539,7 +547,7 @@ CfdCoeffPreprocessController::advanceSmePackedPanelA2d(
                 seg.dstRow = pkRow;
                 seg.aPos = {luTile, (N + rowOff) & 7u};
                 seg.aCol = k;
-                if (offerSme2d(seg, 4, 1, [this, tok, idx, k, cols]() {
+                if (offerSme2d(seg, priority, critGroup, [this, tok, idx, k, cols]() {
                     if (auto *r = find(tok))
                         r->record.coeffMulIssued += cols;
                     auto &st = smeCells[idx].panels[0];
@@ -566,7 +574,7 @@ CfdCoeffPreprocessController::advanceSmePackedPanelA2d(
                 seg.aCol = k;
                 seg.bPos = {tile, pkRow};
                 const unsigned ops = (N - k - 1) * cols;
-                if (offerSme2d(seg, 4, 1, [this, tok, idx, ops]() {
+                if (offerSme2d(seg, priority, critGroup, [this, tok, idx, ops]() {
                     if (auto *r = find(tok)) {
                         r->record.coeffMulIssued += ops;
                         r->record.coeffSubIssued += ops;
@@ -599,7 +607,7 @@ CfdCoeffPreprocessController::advanceSmePackedPanelA2d(
             seg.aCol = k;
             seg.bPos = {tile, pkRow};
             const unsigned ops = k * cols;
-            if (offerSme2d(seg, 4, 1, [this, tok, idx, ops]() {
+            if (offerSme2d(seg, priority, critGroup, [this, tok, idx, ops]() {
                 if (auto *r = find(tok)) {
                     r->record.coeffMulIssued += ops;
                     r->record.coeffSubIssued += ops;
@@ -641,6 +649,8 @@ CfdCoeffPreprocessController::advanceSmePackedPanelA2d(
     }
     state.phase = SmePanel::Done;
     cell.panelPackUpperMask |= 1u;
+    if (env.smeColdPanelPack)
+        ++lineRequests.at(smeOwner)->smeColdPackedCells;
     rhsDone(req, 0, now);
     for (unsigned j = 0; j < N && req.stage != RequestStage::Failed; ++j)
         rhsDone(req, 5 + j, now);
@@ -662,7 +672,7 @@ CfdCoeffPreprocessController::advanceSmePackedPanelA2d(
 void
 CfdCoeffPreprocessController::advanceSmePackedPanelB2d(
     Request &req, SmeCell &cell, unsigned idx, unsigned luTile, uint64_t now,
-    bool &offered)
+    bool &offered, bool packInverse)
 {
     using Sme = CfdSmeZa;
     auto &state = cell.panels[1];
@@ -673,12 +683,11 @@ CfdCoeffPreprocessController::advanceSmePackedPanelB2d(
     const bool defer = req.smeDeferUpper;
     const unsigned upperEnd = defer ? env.smeUpperSplit : N;
     const unsigned rowOff = sme2dRowOff(env.smeConfig.arrayMode, idx);
-    // The caller only packs cold panels when the line requests inverse caching.
-    // When panel-B overlap is enabled, seed the unit identity before LU
-    // resolves the per-cell guard; otherwise wait for LU completion and preload
-    // reciprocals in sparse mode.
+    // Seed the unit identity before the LU guard only when the line
+    // requests inverse caching. Cold direct-LU packs just U columns.
     const bool overlapB = env.smePanelBOverlap;
-    const bool withInv = overlapB ? (!req.luDone || req.smeInvRequested) : req.smeInvRequested;
+    const bool withInv = packInverse &&
+        (req.smeInvRequested || (overlapB && !req.luDone));
     constexpr uint8_t UpperMask = 0x07u; // cols 0..2 = U2..4
     constexpr uint8_t InvMask = 0xF8u;   // cols 3..7 = I5
 
@@ -1543,7 +1552,28 @@ CfdCoeffPreprocessController::processSmeRequests2d(uint64_t now)
     }
 
     std::vector<uint8_t> cellOffered(smeCells.size(), 0);
-    for (Request *ptr : admissionOrder()) {
+    const auto ordered = admissionOrder();
+    uint64_t coldFrontCell = UINT64_MAX;
+    uint64_t coldOldestUnadmitted = UINT64_MAX;
+    unsigned freeSmeSlots = 0;
+    if (env.smeColdFrontierOpt) {
+        for (const auto &cell : smeCells)
+            freeSmeSlots += !cell.token;
+        for (Request *ptr : ordered) {
+            const auto &req = *ptr;
+            if (req.stage == RequestStage::Failed ||
+                req.stage == RequestStage::Complete ||
+                req.coefficientCacheReuse)
+                continue;
+            if (!req.solveDone)
+                coldFrontCell = std::min(coldFrontCell, req.desc.cellId);
+            const bool bound = std::any_of(smeCells.begin(), smeCells.end(),
+                [&req](const SmeCell &c) { return c.token == req.token; });
+            if (!bound && !req.solveDone)
+                coldOldestUnadmitted = std::min(coldOldestUnadmitted, req.desc.cellId);
+        }
+    }
+    for (Request *ptr : ordered) {
         auto &req = *ptr;
         if (req.stage == RequestStage::Failed || req.stage == RequestStage::Complete)
             continue;
@@ -1560,6 +1590,12 @@ CfdCoeffPreprocessController::processSmeRequests2d(uint64_t now)
                 !(splitInput(req) && req.inputDReady &&
                   req.stage == RequestStage::InputFetching))
                 continue;
+            if (env.smeColdFrontierOpt && !req.coefficientCacheReuse &&
+                coldOldestUnadmitted < req.desc.cellId &&
+                freeSmeSlots <= std::min<unsigned>(2u, smeCells.size() / 4u)) {
+                observe("sme_context_full");
+                continue;
+            }
             slot = std::find_if(smeCells.begin(), smeCells.end(),
                 [](const SmeCell &cell) { return !cell.token; });
             if (slot == smeCells.end()) {
@@ -1567,6 +1603,8 @@ CfdCoeffPreprocessController::processSmeRequests2d(uint64_t now)
                 continue;
             }
             slot->token = req.token;
+            if (freeSmeSlots)
+                --freeSmeSlots;
             if (req.slotOwned && req.inputOperandsReady) {
                 slots[req.slot] = false;
                 req.slotOwned = false;
@@ -1582,8 +1620,11 @@ CfdCoeffPreprocessController::processSmeRequests2d(uint64_t now)
         }
         const unsigned idx = std::distance(smeCells.begin(), slot);
         const unsigned tile = 3 * idx;
+        const bool frontierCrit = env.smeColdFrontierOpt &&
+            !req.coefficientCacheReuse && coldFrontCell != UINT64_MAX &&
+            req.desc.cellId <= coldFrontCell + 1;
         bool luOffered = false;
-        advanceSmeLu2d(req, *slot, idx, tile, now, luOffered);
+        advanceSmeLu2d(req, *slot, idx, tile, now, luOffered, frontierCrit);
         if (req.stage == RequestStage::Failed)
             continue;
         const uint8_t lower = (req.rhsEnabledMask >> 4) & (SmeVectorMask << 1);
@@ -1592,27 +1633,34 @@ CfdCoeffPreprocessController::processSmeRequests2d(uint64_t now)
         bool panel0Offered = sme2dCriticalOffered.count(req.token) != 0;
         bool panel1Offered = false;
         const bool lineInvPolicy = smeOwner && lineRequests.at(smeOwner)->smeInversePolicy;
-        const bool usePacked = env.smeConfig.panelPack && lineInvPolicy &&
+        const bool usePacked = env.smeConfig.panelPack &&
+            (lineInvPolicy || env.smeColdPanelPack) &&
             !req.coefficientCacheReuse && lower && upper;
         if (req.coefficientCacheReuse && req.smeInvUseCache) {
             advanceSmeInverseWarmRhs2d(req, *slot, idx, tile, now, false, 4, 1, panel0Offered);
         } else if (env.smeWarmVerticalRhs && req.coefficientCacheReuse) {
             advanceSmeVerticalRhs2d(req, *slot, idx, tile, now, false, 4, 1, panel0Offered);
         } else if (usePacked) {
-            advanceSmePackedPanelA2d(req, *slot, idx, tile, now, panel0Offered);
+            advanceSmePackedPanelA2d(req, *slot, idx, tile, now,
+                                    panel0Offered,
+                                    env.smeColdPanelPack && frontierCrit);
             if (req.stage == RequestStage::Failed)
                 continue;
-            advanceSmePackedPanelB2d(req, *slot, idx, tile, now, panel1Offered);
+            advanceSmePackedPanelB2d(req, *slot, idx, tile, now,
+                                    panel1Offered, lineInvPolicy);
         } else {
             advanceSmePanel2d(req, *slot, idx, 0, tile, 0,
-                              env.smeSplitRhs ? 1u : (1u | lower), now, panel0Offered);
+                              env.smeSplitRhs ? 1u : (1u | lower), now,
+                              panel0Offered, frontierCrit);
             if (req.stage == RequestStage::Failed)
                 continue;
             if (env.smeSplitRhs)
-                advanceSmePanel2d(req, *slot, idx, 2, tile, 0, lower, now, panel0Offered);
+                advanceSmePanel2d(req, *slot, idx, 2, tile, 0, lower, now,
+                                  panel0Offered, frontierCrit);
             if (req.stage == RequestStage::Failed)
                 continue;
-            advanceSmePanel2d(req, *slot, idx, 1, tile, 1, upper, now, panel1Offered);
+            advanceSmePanel2d(req, *slot, idx, 1, tile, 1, upper, now,
+                              panel1Offered, false);
         }
         if (req.stage == RequestStage::Failed)
             continue;
@@ -1958,7 +2006,8 @@ CfdCoeffPreprocessController::advanceSmeReversePanel2d(
                                 N * N, 8, true, 1);
         if (!store)
             return false;
-        auto &upper = lineCoeffCaches.at(line.desc.lineId).uBar[panel.cell];
+        auto &upper = lineCoeffCaches.at(line.desc.lineId)
+                          .uBar[panel.cell - line.smeUpperSpillCells];
         for (unsigned row = 0; row < N; ++row)
             for (unsigned col = 0; col < N; ++col)
                 upper[row * N + col] = operand.values[col][row];
@@ -1985,7 +2034,7 @@ void
 CfdCoeffPreprocessController::processSmeWarmRhs2d(LineRequest &line, uint64_t now)
 {
     using Sme = CfdSmeZa;
-    std::array<unsigned, CfdSmeZa::warmRhsGroups(8)> active{};
+    std::array<unsigned, CfdSmeZa::warmRhsGroups(16)> active{};
     unsigned live = 0;
     for (unsigned group = 0; group < smeWarmRhs.size(); ++group) {
         if (!smeWarmRhs[group].count)
@@ -2378,7 +2427,7 @@ CfdCoeffPreprocessController::commitSme2dBundle()
 
     const Sme2dBundleChoice choice = selectSme2dBundle(
         smeZa, sme2dOfferMetas.data(), sme2dOfferMetas.size(),
-        env.sme2dCandidateWindow);
+        env.sme2dCandidateWindow, env.smeAvoidWriteback);
     if (!choice.chosenCount) {
         clearOffers();
         return;

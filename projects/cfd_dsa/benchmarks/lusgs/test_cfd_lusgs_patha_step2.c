@@ -5,6 +5,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "step2_pivot.h"
+
 #define N 5
 enum { SmeColdInputWords = 3 * N * N + N, SmeColdInputAlign = 64 };
 _Static_assert(SmeColdInputWords * sizeof(double) % SmeColdInputAlign == 0,
@@ -195,6 +197,7 @@ typedef struct {
     int coeff_poison_outputs;
     int coeff_publish_lu;
     int coeff_local_ubar;
+    uint64_t coeff_local_ubar_spill_cells;
     int coeff_sme_packed_input;
     int coeff_lu_output_transition_test;
     int coeff_recovery_test;
@@ -204,6 +207,15 @@ typedef struct {
     const char *coeff_input_pattern;
     uint64_t coeff_input_seed;
     const char *coeff_input_file;
+    const char *coeff_grid_study;
+    const char *coeff_grid_output;
+    int coeff_grid_verify;
+    uint64_t coeff_grid_clock_mhz, coeff_grid_tile_cells;
+    int coeff_grid_core_stats;
+    const char *coeff_grid_fast_host;
+    int coeff_sme_packed_spill;
+    const char **next_input_files;
+    size_t next_input_count;
     const char *coeff_study_cache;
     uint64_t coeff_line_opt_level;
     uint64_t coeff_stream_window;
@@ -753,6 +765,7 @@ enum {
     COEFF_PRE_LOCAL_LU = 1ULL << 25,
     COEFF_PRE_LOCAL_UBAR = 1ULL << 26,
     COEFF_PRE_PACKED_COLD_INPUT = 1ULL << 27,
+    COEFF_PRE_TILE_INPUT = 1ULL << 28,
     COEFF_PRE_STATUS_COMPLETE = 0,
     COEFF_PRE_STATUS_BUSY = 1,
     COEFF_PRE_STATUS_BAD_TOKEN = 5,
@@ -1146,6 +1159,27 @@ coeff_preprocess_launch(CoeffPreprocessDescriptor *descriptor)
 #else
     (void)descriptor;
     return 0;
+#endif
+}
+
+// ready=0 queries the consumed prefix. Nonzero values publish the
+// completed prefix after the producer's stores have become visible.
+static inline uint64_t
+coeff_preprocess_tile(uint64_t token, uint64_t ready)
+{
+#if defined(__aarch64__)
+    const uint32_t inst = (0b11U << 23) | (26U << 15) | (10U << 10) |
+                          (0b00110U << 5) | 25U;
+    register uint64_t x26 asm("x26") = token;
+    register uint64_t x10 asm("x10") = ready;
+    register uint64_t x25 asm("x25");
+    __asm__ __volatile__(".long %c[inst]" : "=r"(x25)
+                         : "r"(x26), "r"(x10), [inst] "i"(inst) : "memory");
+    return x25;
+#else
+    (void)token;
+    (void)ready;
+    return UINT64_MAX;
 #endif
 }
 
@@ -1613,8 +1647,7 @@ cfd_lu5_factor(const double d[N * N], double lu[N * N], double epsilon)
                 value -= lu[row * N + k] * lu[k * N + col];
             lu[row * N + col] = value;
         }
-        if (!isfinite(lu[col * N + col]) ||
-            fabs(lu[col * N + col]) <= epsilon)
+        if (!cfd_valid_pivot(lu[col * N + col], epsilon))
             return 0;
         for (int upper_col = col + 1; upper_col < N; upper_col++) {
             double value = d[col * N + upper_col];
@@ -3305,7 +3338,7 @@ reference_solve(const Problem *p, Stats *stats)
 }
 
 static int
-raw_reference_solve(Problem *p, Stats *stats)
+raw_reference_solve(Problem *p, Stats *stats, double pivot_epsilon)
 {
     // The oracle must not populate hardware coefficient outputs. In
     // particular, a mode/version miss can rebuild with dirty=0, so poisoning
@@ -3319,7 +3352,7 @@ raw_reference_solve(Problem *p, Stats *stats)
         for (size_t cell = 0; cell < p->cells; cell++) {
             double *lu = mat_at(reference_lu, p, line, cell);
             if (!cfd_lu5_factor(mat_const_at(p->d_mat, p, line, cell), lu,
-                                1.0e-12)) {
+                                pivot_epsilon)) {
                 free(reference_lu);
                 free(reference_ubar);
                 return 0;
@@ -5245,7 +5278,7 @@ load_step2_dataset(Problem *p, const Config *cfg)
     if (!cfg->coeff_input_file)
         return;
     const uint64_t start = read_cycle_counter();
-    if (cfg->coeff_sme_packed_input)
+    if (cfg->coeff_sme_packed_input && !p->sme_cold_input)
         allocate_sme_cold_input(p);
     load_raw_dataset(p, cfg, p->sme_cold_input);
     const uint64_t cycles = read_cycle_counter() - start;
@@ -5256,6 +5289,7 @@ load_step2_dataset(Problem *p, const Config *cfg)
 }
 
 #include "step2_streaming.inc"
+#include "step2_grid_study.inc"
 #include "step2_cache_contract.inc"
 #include "step2_recovery_contract.inc"
 
@@ -5601,6 +5635,8 @@ main(int argc, char **argv)
     step2_pretransform_optprep_context_vs_context_cmp.first_lane = -1;
 
     parse_args(argc, argv, &cfg);
+    if (cfg.coeff_grid_study)
+        return run_grid_study(&cfg) ? 0 : 1;
     if (cfg.coeff_lu_output_transition_test)
         return run_lu_output_transition_test(&cfg) ? 0 : 1;
     if (cfg.coeff_recovery_test)
@@ -5701,7 +5737,8 @@ main(int argc, char **argv)
         cfg.run_step2_pretransform_raw_stream;
     int raw_reference_valid = 1;
     if (any_raw && cfg.check && !study_cache_enabled(&cfg))
-        raw_reference_valid = raw_reference_solve(&problem, &raw_ref_stats);
+        raw_reference_valid = raw_reference_solve(&problem, &raw_ref_stats,
+                                                     cfg.pretransform_diag_epsilon);
     if (any_raw && cfg.check && raw_reference_valid && !study_cache_enabled(&cfg))
         raw_reference_valid &= validate_dataset_oracle(&problem,
             problem.dq_star_raw_ref, problem.dq_raw_ref, "cpu");
@@ -6049,7 +6086,8 @@ main(int argc, char **argv)
     // Study measurements finish before running any numerical CPU reference.
     // Final original CPU comparisons and the external-oracle gate remain on.
     if (study_cache_enabled(&cfg) && any_raw && cfg.check) {
-        raw_reference_valid = raw_reference_solve(&problem, &raw_ref_stats);
+        raw_reference_valid = raw_reference_solve(&problem, &raw_ref_stats,
+                                                     cfg.pretransform_diag_epsilon);
         if (raw_reference_valid)
             raw_reference_valid &= validate_dataset_oracle(&problem,
                 problem.dq_star_raw_ref, problem.dq_raw_ref, "cpu");
@@ -7100,6 +7138,7 @@ main(int argc, char **argv)
                                "LUSGS_STEP2_AUTO_FAIL");
     printf("%s\n", pass ? "LUSGS_STEP2_PASS" : "LUSGS_STEP2_FAIL");
 
+    free(cfg.next_input_files);
     free(study_eviction);
     free_problem(&problem);
     return pass ? 0 : 1;

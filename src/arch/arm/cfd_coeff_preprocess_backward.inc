@@ -51,32 +51,37 @@ CfdCoeffPreprocessController::processBackwardOperands(LineRequest &line)
                     (unsigned long long)cell,column,(unsigned long long)job->id);
         };
         if (backwardTileReadable(*tile,cell))
-            read(operand.yLoad,base+index*VectorBytes,8,-1);
+            read(operand.yLoad,lineYAddr(line,*tile,cell),8,-1);
         if (operand.yLoad && operand.yLoad->done && !operand.yReady) {
             operand.y = tile->y[index];
             operand.yReady = true;
         }
-        const Addr matrixBase = line.localUbar ? smeUpperAddr(line, cell) :
-            cachedUbar(line) ?
+        const bool localCell = cellUsesLocalUpper(line, cell);
+        const bool cellDeferred = localCell && line.deferUpper;
+        const Addr matrixBase = localCell ? smeUpperAddr(line, cell) :
+            (!line.localUbar && cachedUbar(line)) ?
             cacheEntryAddr(line, cell) + smeCacheTagBytes() + 2*MatrixBytes :
             base+tile->y.size()*VectorBytes+index*MatrixBytes;
-        const auto &matrix = cachedUbar(line) ?
+        const auto &matrix = localCell ?
+            lineCoeffCaches.at(line.desc.lineId).uBar[cell - line.smeUpperSpillCells] :
+            (!line.localUbar && cachedUbar(line)) ?
             lineCoeffCaches.at(line.desc.lineId).uBar[cell] : tile->u[index];
-        if (line.deferUpper) {
+        if (cellDeferred) {
             auto &load = operand.columns[0];
             const unsigned words = smeUpperFactorWords();
             read(load, matrixBase, 8, -2, N*N + words);
             if (load && load->done && !operand.smePackedReady) {
+                const uint64_t localIdx = cell - line.smeUpperSpillCells;
                 for (unsigned row = 0; row < N; ++row)
                     std::copy_n(matrix.begin() + row*N, N, operand.values[row].begin());
-                std::copy_n(line.smeUpperFactors.begin() + cell*words, words,
+                std::copy_n(line.smeUpperFactors.begin() + localIdx*words, words,
                             operand.smeFactors.value.begin());
                 operand.smePackedReady = true;
             }
             continue;
         }
         for (unsigned col = 0; col < N; ++col) {
-            if (!tileColumnReadable(*tile,cell,col)) continue;
+            if (!localCell && !tileColumnReadable(*tile,cell,col)) continue;
             read(operand.columns[col],matrixBase+col*8,N*8,col);
             if (operand.columns[col] && operand.columns[col]->done &&
                 !(operand.readyColumns & (1u<<col))) {
@@ -107,11 +112,12 @@ CfdCoeffPreprocessController::markBackwardColumnUse(
 {
     if (!(operand.usedColumns & (1u<<column))) {
         operand.usedColumns |= 1u<<column;
+        const bool cellDeferred = cellUsesLocalUpper(line, operand.cell) && line.deferUpper;
         if (env.traceEnable)
             std::fprintf(stderr,"CFD_BACK_OPERAND cycle=%llu token=%llu cell=%llu event=use column=%u job=%llu y_job=%llu\n",
                 (unsigned long long)cycle(),(unsigned long long)line.token,
                 (unsigned long long)operand.cell,column,
-                (unsigned long long)operand.columns[line.deferUpper ? 0 : column]->id,
+                (unsigned long long)operand.columns[cellDeferred ? 0 : column]->id,
                 (unsigned long long)(operand.yReady ? operand.yLoad->id : 0));
     }
 }

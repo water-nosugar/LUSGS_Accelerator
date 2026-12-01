@@ -1,0 +1,2466 @@
+{
+  "single-cell": {
+    "case": {
+      "level": 6,
+      "kernel": "",
+      "cells": 1,
+      "rounds": 1,
+      "mode": "throughput",
+      "spm_kib": 512,
+      "channels": 2,
+      "timing": "kp950-nom",
+      "trace": false,
+      "overrides": [
+        [
+          "coeff_sme_packed_input",
+          1
+        ],
+        [
+          "coeff_extended_input_slots",
+          1
+        ],
+        [
+          "coeff_input_slots",
+          16
+        ],
+        [
+          "coeff_stream_window",
+          16
+        ],
+        [
+          "coeff_spm_outstanding",
+          96
+        ],
+        [
+          "coeff_dma_issue_packets",
+          2
+        ],
+        [
+          "coeff_dma_issue_bytes",
+          128
+        ],
+        [
+          "coeff_onchip_queue_depth",
+          112
+        ],
+        [
+          "coeff_line_output_depth",
+          24
+        ],
+        [
+          "coeff_stream_read_no_allocate",
+          1
+        ],
+        [
+          "coeff_stream_write_no_allocate",
+          1
+        ],
+        [
+          "coeff_stream_spill_no_allocate",
+          1
+        ],
+        [
+          "coeff_grid_core_stats",
+          1
+        ]
+      ]
+    },
+    "rounds": 1,
+    "cycles_per_point": {
+      "forward": 144.0,
+      "backward": 0.0,
+      "total": 248.0,
+      "core_cycles": 8045.0
+    },
+    "iteration_cycles_per_point": 8367.0,
+    "assembled_cycles_per_point": 5592.0,
+    "producer_wait_cycles_per_point": 0.0,
+    "dram_gbs": 1.408450704225352,
+    "solver_bytes_per_point": 320.0,
+    "core_bytes_per_point": 5440.0,
+    "input_dram_bytes_per_point": 0.0,
+    "input_packets_per_point": 5.0,
+    "l2_input_hits": 0,
+    "l3_input_hits": 0,
+    "read_for_ownership": 0,
+    "output_packets": 1,
+    "output_queue_stalls": 0,
+    "spill_points": 0,
+    "max_tile_data_wait": 0,
+    "max_vector_no_mshrs": 0,
+    "max_inner_residual": 3.5793277454563806e-17,
+    "final_relative_residual": 0.07508217846926293
+  },
+  "spill-and-wrap": {
+    "case": {
+      "level": 6,
+      "kernel": "",
+      "cells": 769,
+      "rounds": 2,
+      "mode": "throughput",
+      "spm_kib": 384,
+      "channels": 2,
+      "timing": "kp950-nom",
+      "trace": true,
+      "overrides": [
+        [
+          "coeff_sme_packed_input",
+          1
+        ],
+        [
+          "coeff_extended_input_slots",
+          1
+        ],
+        [
+          "coeff_input_slots",
+          16
+        ],
+        [
+          "coeff_stream_window",
+          16
+        ],
+        [
+          "coeff_spm_outstanding",
+          96
+        ],
+        [
+          "coeff_dma_issue_packets",
+          2
+        ],
+        [
+          "coeff_dma_issue_bytes",
+          128
+        ],
+        [
+          "coeff_onchip_queue_depth",
+          112
+        ],
+        [
+          "coeff_line_output_depth",
+          24
+        ],
+        [
+          "coeff_stream_read_no_allocate",
+          1
+        ],
+        [
+          "coeff_stream_write_no_allocate",
+          1
+        ],
+        [
+          "coeff_stream_spill_no_allocate",
+          1
+        ],
+        [
+          "coeff_grid_core_stats",
+          1
+        ],
+        [
+          "coeff_grid_tile_cells",
+          256
+        ]
+      ]
+    },
+    "rounds": 2,
+    "cycles_per_point": {
+      "forward": 403.67165149544866,
+      "backward": 11.935630689206763,
+      "total": 415.63979193758126,
+      "core_cycles": 642.6540962288686
+    },
+    "iteration_cycles_per_point": 748.1072821846554,
+    "assembled_cycles_per_point": 622.2847854356307,
+    "producer_wait_cycles_per_point": 378.40897269180755,
+    "dram_gbs": 2.2954623946805293,
+    "solver_bytes_per_point": 399.0637191157347,
+    "core_bytes_per_point": 507.33940182054613,
+    "input_dram_bytes_per_point": 0.0,
+    "input_packets_per_point": 9.99479843953186,
+    "l2_input_hits": 5161.5,
+    "l3_input_hits": 0,
+    "read_for_ownership": 2,
+    "output_packets": 481,
+    "output_queue_stalls": 48,
+    "spill_points": 544,
+    "max_tile_data_wait": 0,
+    "max_vector_no_mshrs": 0,
+    "max_inner_residual": 1.5930599286631116e-16,
+    "final_relative_residual": 0.004007784758736119
+  },
+  "l6-soa": {
+    "case": {
+      "level": 6,
+      "kernel": "",
+      "cells": 4096,
+      "rounds": 2,
+      "mode": "throughput",
+      "spm_kib": 512,
+      "channels": 2,
+      "timing": "kp950-nom",
+      "trace": false,
+      "overrides": [
+        [
+          "coeff_grid_core_stats",
+          1
+        ]
+      ]
+    },
+    "rounds": 2,
+    "cycles_per_point": {
+      "forward": 102.26416015625,
+      "backward": 31.031005859375,
+      "total": 133.336181640625,
+      "core_cycles": 1077.15576171875
+    },
+    "iteration_cycles_per_point": 1361.0201416015625,
+    "assembled_cycles_per_point": 943.32763671875,
+    "producer_wait_cycles_per_point": 0.0,
+    "dram_gbs": 22.066948675906104,
+    "solver_bytes_per_point": 1177.984375,
+    "core_bytes_per_point": 2404.4921875,
+    "input_dram_bytes_per_point": 626.4765625,
+    "input_packets_per_point": 13.498046875,
+    "l2_input_hits": 0,
+    "l3_input_hits": 0,
+    "read_for_ownership": 2025,
+    "output_packets": 4864.5,
+    "output_queue_stalls": 90245,
+    "spill_points": 2944,
+    "max_tile_data_wait": 0,
+    "max_vector_no_mshrs": 0,
+    "max_inner_residual": 1.5930599286631116e-16,
+    "final_relative_residual": 0.0040055750256711795
+  },
+  "l6-packed-96": {
+    "case": {
+      "level": 6,
+      "kernel": "",
+      "cells": 4096,
+      "rounds": 2,
+      "mode": "throughput",
+      "spm_kib": 512,
+      "channels": 2,
+      "timing": "kp950-nom",
+      "trace": false,
+      "overrides": [
+        [
+          "coeff_sme_packed_input",
+          1
+        ],
+        [
+          "coeff_extended_input_slots",
+          1
+        ],
+        [
+          "coeff_input_slots",
+          16
+        ],
+        [
+          "coeff_stream_window",
+          16
+        ],
+        [
+          "coeff_spm_outstanding",
+          96
+        ],
+        [
+          "coeff_dma_issue_packets",
+          2
+        ],
+        [
+          "coeff_dma_issue_bytes",
+          128
+        ],
+        [
+          "coeff_onchip_queue_depth",
+          112
+        ],
+        [
+          "coeff_line_output_depth",
+          24
+        ],
+        [
+          "coeff_grid_core_stats",
+          1
+        ]
+      ]
+    },
+    "rounds": 2,
+    "cycles_per_point": {
+      "forward": 70.7081298828125,
+      "backward": 14.8287353515625,
+      "total": 85.62890625,
+      "core_cycles": 1054.5433349609375
+    },
+    "iteration_cycles_per_point": 1339.13134765625,
+    "assembled_cycles_per_point": 968.4322509765625,
+    "producer_wait_cycles_per_point": 0.0,
+    "dram_gbs": 34.489480033740705,
+    "solver_bytes_per_point": 1182.828125,
+    "core_bytes_per_point": 2419.46875,
+    "input_dram_bytes_per_point": 626.34375,
+    "input_packets_per_point": 9.9990234375,
+    "l2_input_hits": 0,
+    "l3_input_hits": 0,
+    "read_for_ownership": 1877,
+    "output_packets": 5168,
+    "output_queue_stalls": 11926,
+    "spill_points": 3328,
+    "max_tile_data_wait": 0,
+    "max_vector_no_mshrs": 0,
+    "max_inner_residual": 1.5930599286631116e-16,
+    "final_relative_residual": 0.0040055750256711795
+  },
+  "l6-packed-120": {
+    "case": {
+      "level": 6,
+      "kernel": "",
+      "cells": 4096,
+      "rounds": 2,
+      "mode": "throughput",
+      "spm_kib": 512,
+      "channels": 2,
+      "timing": "kp950-nom",
+      "trace": false,
+      "overrides": [
+        [
+          "coeff_sme_packed_input",
+          1
+        ],
+        [
+          "coeff_extended_input_slots",
+          1
+        ],
+        [
+          "coeff_input_slots",
+          24
+        ],
+        [
+          "coeff_stream_window",
+          24
+        ],
+        [
+          "coeff_spm_outstanding",
+          120
+        ],
+        [
+          "coeff_dma_issue_packets",
+          2
+        ],
+        [
+          "coeff_dma_issue_bytes",
+          128
+        ],
+        [
+          "coeff_onchip_queue_depth",
+          144
+        ],
+        [
+          "coeff_line_output_depth",
+          24
+        ],
+        [
+          "coeff_grid_core_stats",
+          1
+        ]
+      ]
+    },
+    "rounds": 2,
+    "cycles_per_point": {
+      "forward": 71.603271484375,
+      "backward": 15.892822265625,
+      "total": 87.572998046875,
+      "core_cycles": 1056.06689453125
+    },
+    "iteration_cycles_per_point": 1340.604736328125,
+    "assembled_cycles_per_point": 967.941162109375,
+    "producer_wait_cycles_per_point": 0.0,
+    "dram_gbs": 34.102523940073866,
+    "solver_bytes_per_point": 1195.8984375,
+    "core_bytes_per_point": 2432.4609375,
+    "input_dram_bytes_per_point": 626.34375,
+    "input_packets_per_point": 9.9990234375,
+    "l2_input_hits": 0,
+    "l3_input_hits": 0,
+    "read_for_ownership": 1858,
+    "output_packets": 5180.5,
+    "output_queue_stalls": 28239,
+    "spill_points": 3648,
+    "max_tile_data_wait": 0,
+    "max_vector_no_mshrs": 0,
+    "max_inner_residual": 1.5930599286631116e-16,
+    "final_relative_residual": 0.0040055750256711795
+  },
+  "l6-stream-read": {
+    "case": {
+      "level": 6,
+      "kernel": "",
+      "cells": 4096,
+      "rounds": 2,
+      "mode": "throughput",
+      "spm_kib": 512,
+      "channels": 2,
+      "timing": "kp950-nom",
+      "trace": false,
+      "overrides": [
+        [
+          "coeff_sme_packed_input",
+          1
+        ],
+        [
+          "coeff_extended_input_slots",
+          1
+        ],
+        [
+          "coeff_input_slots",
+          16
+        ],
+        [
+          "coeff_stream_window",
+          16
+        ],
+        [
+          "coeff_spm_outstanding",
+          96
+        ],
+        [
+          "coeff_dma_issue_packets",
+          2
+        ],
+        [
+          "coeff_dma_issue_bytes",
+          128
+        ],
+        [
+          "coeff_onchip_queue_depth",
+          112
+        ],
+        [
+          "coeff_line_output_depth",
+          24
+        ],
+        [
+          "coeff_stream_read_no_allocate",
+          1
+        ],
+        [
+          "coeff_grid_core_stats",
+          1
+        ]
+      ]
+    },
+    "rounds": 2,
+    "cycles_per_point": {
+      "forward": 50.0859375,
+      "backward": 15.760986328125,
+      "total": 65.929931640625,
+      "core_cycles": 1034.4832763671875
+    },
+    "iteration_cycles_per_point": 1322.23828125,
+    "assembled_cycles_per_point": 967.9954833984375,
+    "producer_wait_cycles_per_point": 0.0,
+    "dram_gbs": 31.1650636817337,
+    "solver_bytes_per_point": 823.390625,
+    "core_bytes_per_point": 2102.4921875,
+    "input_dram_bytes_per_point": 572.484375,
+    "input_packets_per_point": 9.9990234375,
+    "l2_input_hits": 3447,
+    "l3_input_hits": 0,
+    "read_for_ownership": 583.5,
+    "output_packets": 5017,
+    "output_queue_stalls": 13094.5,
+    "spill_points": 3328,
+    "max_tile_data_wait": 1022,
+    "max_vector_no_mshrs": 0,
+    "max_inner_residual": 1.5930599286631116e-16,
+    "final_relative_residual": 0.0040055750256711795
+  },
+  "l6-stream-output": {
+    "case": {
+      "level": 6,
+      "kernel": "",
+      "cells": 4096,
+      "rounds": 2,
+      "mode": "throughput",
+      "spm_kib": 512,
+      "channels": 2,
+      "timing": "kp950-nom",
+      "trace": false,
+      "overrides": [
+        [
+          "coeff_sme_packed_input",
+          1
+        ],
+        [
+          "coeff_extended_input_slots",
+          1
+        ],
+        [
+          "coeff_input_slots",
+          16
+        ],
+        [
+          "coeff_stream_window",
+          16
+        ],
+        [
+          "coeff_spm_outstanding",
+          96
+        ],
+        [
+          "coeff_dma_issue_packets",
+          2
+        ],
+        [
+          "coeff_dma_issue_bytes",
+          128
+        ],
+        [
+          "coeff_onchip_queue_depth",
+          112
+        ],
+        [
+          "coeff_line_output_depth",
+          24
+        ],
+        [
+          "coeff_stream_read_no_allocate",
+          1
+        ],
+        [
+          "coeff_stream_write_no_allocate",
+          1
+        ],
+        [
+          "coeff_grid_core_stats",
+          1
+        ]
+      ]
+    },
+    "rounds": 2,
+    "cycles_per_point": {
+      "forward": 50.385498046875,
+      "backward": 12.080078125,
+      "total": 62.475830078125,
+      "core_cycles": 1031.2935791015625
+    },
+    "iteration_cycles_per_point": 1319.4859619140625,
+    "assembled_cycles_per_point": 968.3358154296875,
+    "producer_wait_cycles_per_point": 0.0,
+    "dram_gbs": 30.98101851979566,
+    "solver_bytes_per_point": 775.5703125,
+    "core_bytes_per_point": 2059.609375,
+    "input_dram_bytes_per_point": 572.484375,
+    "input_packets_per_point": 9.9990234375,
+    "l2_input_hits": 3447,
+    "l3_input_hits": 0,
+    "read_for_ownership": 1,
+    "output_packets": 2560,
+    "output_queue_stalls": 12622,
+    "spill_points": 3328,
+    "max_tile_data_wait": 0,
+    "max_vector_no_mshrs": 0,
+    "max_inner_residual": 1.5930599286631116e-16,
+    "final_relative_residual": 0.0040055750256711795
+  },
+  "l6-stream-all-writes": {
+    "case": {
+      "level": 6,
+      "kernel": "",
+      "cells": 4096,
+      "rounds": 2,
+      "mode": "throughput",
+      "spm_kib": 512,
+      "channels": 2,
+      "timing": "kp950-nom",
+      "trace": false,
+      "overrides": [
+        [
+          "coeff_sme_packed_input",
+          1
+        ],
+        [
+          "coeff_extended_input_slots",
+          1
+        ],
+        [
+          "coeff_input_slots",
+          16
+        ],
+        [
+          "coeff_stream_window",
+          16
+        ],
+        [
+          "coeff_spm_outstanding",
+          96
+        ],
+        [
+          "coeff_dma_issue_packets",
+          2
+        ],
+        [
+          "coeff_dma_issue_bytes",
+          128
+        ],
+        [
+          "coeff_onchip_queue_depth",
+          112
+        ],
+        [
+          "coeff_line_output_depth",
+          24
+        ],
+        [
+          "coeff_stream_read_no_allocate",
+          1
+        ],
+        [
+          "coeff_stream_write_no_allocate",
+          1
+        ],
+        [
+          "coeff_stream_spill_no_allocate",
+          1
+        ],
+        [
+          "coeff_grid_core_stats",
+          1
+        ]
+      ]
+    },
+    "rounds": 2,
+    "cycles_per_point": {
+      "forward": 46.4974365234375,
+      "backward": 29.860595703125,
+      "total": 76.3682861328125,
+      "core_cycles": 1044.9862060546875
+    },
+    "iteration_cycles_per_point": 1327.863037109375,
+    "assembled_cycles_per_point": 968.135986328125,
+    "producer_wait_cycles_per_point": 0.0,
+    "dram_gbs": 32.02055382940811,
+    "solver_bytes_per_point": 979.5859375,
+    "core_bytes_per_point": 2216.2265625,
+    "input_dram_bytes_per_point": 413.8125,
+    "input_packets_per_point": 9.9990234375,
+    "l2_input_hits": 13602,
+    "l3_input_hits": 0,
+    "read_for_ownership": 1,
+    "output_packets": 2560,
+    "output_queue_stalls": 15335,
+    "spill_points": 3328,
+    "max_tile_data_wait": 2430,
+    "max_vector_no_mshrs": 0,
+    "max_inner_residual": 1.5930599286631116e-16,
+    "final_relative_residual": 0.0040055750256711795
+  },
+  "l1-l3-4m": {
+    "case": {
+      "level": 1,
+      "kernel": "",
+      "cells": 4096,
+      "rounds": 2,
+      "mode": "throughput",
+      "spm_kib": 512,
+      "channels": 2,
+      "timing": "kp950-nom",
+      "trace": false,
+      "overrides": [
+        [
+          "coeff_sme_packed_input",
+          1
+        ],
+        [
+          "coeff_extended_input_slots",
+          1
+        ],
+        [
+          "coeff_input_slots",
+          16
+        ],
+        [
+          "coeff_stream_window",
+          16
+        ],
+        [
+          "coeff_spm_outstanding",
+          96
+        ],
+        [
+          "coeff_dma_issue_packets",
+          2
+        ],
+        [
+          "coeff_dma_issue_bytes",
+          128
+        ],
+        [
+          "coeff_onchip_queue_depth",
+          112
+        ],
+        [
+          "coeff_line_output_depth",
+          24
+        ],
+        [
+          "coeff_stream_read_no_allocate",
+          1
+        ],
+        [
+          "coeff_stream_write_no_allocate",
+          1
+        ],
+        [
+          "coeff_grid_core_stats",
+          1
+        ],
+        [
+          "kp950_l3_kib",
+          4096
+        ]
+      ]
+    },
+    "rounds": 2,
+    "cycles_per_point": {
+      "forward": 46.1380615234375,
+      "backward": 19.02685546875,
+      "total": 65.1773681640625,
+      "core_cycles": 787.0711669921875
+    },
+    "iteration_cycles_per_point": 905.90869140625,
+    "assembled_cycles_per_point": 721.4541015625,
+    "producer_wait_cycles_per_point": 0.0,
+    "dram_gbs": 2.366441653985519,
+    "solver_bytes_per_point": 61.9609375,
+    "core_bytes_per_point": 451.484375,
+    "input_dram_bytes_per_point": 0.0,
+    "input_packets_per_point": 9.9990234375,
+    "l2_input_hits": 3214,
+    "l3_input_hits": 36866.5,
+    "read_for_ownership": 5122,
+    "output_packets": 2560,
+    "output_queue_stalls": 0,
+    "spill_points": 3072,
+    "max_tile_data_wait": 0,
+    "max_vector_no_mshrs": 0,
+    "max_inner_residual": 1.5930599286631116e-16,
+    "final_relative_residual": 0.004005575025671171
+  },
+  "l2-l3-4m": {
+    "case": {
+      "level": 2,
+      "kernel": "",
+      "cells": 4096,
+      "rounds": 2,
+      "mode": "throughput",
+      "spm_kib": 512,
+      "channels": 2,
+      "timing": "kp950-nom",
+      "trace": false,
+      "overrides": [
+        [
+          "coeff_sme_packed_input",
+          1
+        ],
+        [
+          "coeff_extended_input_slots",
+          1
+        ],
+        [
+          "coeff_input_slots",
+          16
+        ],
+        [
+          "coeff_stream_window",
+          16
+        ],
+        [
+          "coeff_spm_outstanding",
+          96
+        ],
+        [
+          "coeff_dma_issue_packets",
+          2
+        ],
+        [
+          "coeff_dma_issue_bytes",
+          128
+        ],
+        [
+          "coeff_onchip_queue_depth",
+          112
+        ],
+        [
+          "coeff_line_output_depth",
+          24
+        ],
+        [
+          "coeff_stream_read_no_allocate",
+          1
+        ],
+        [
+          "coeff_stream_write_no_allocate",
+          1
+        ],
+        [
+          "coeff_grid_core_stats",
+          1
+        ],
+        [
+          "kp950_l3_kib",
+          4096
+        ]
+      ]
+    },
+    "rounds": 2,
+    "cycles_per_point": {
+      "forward": 34.78369140625,
+      "backward": 17.02734375,
+      "total": 51.823486328125,
+      "core_cycles": 773.6153564453125
+    },
+    "iteration_cycles_per_point": 892.2276611328125,
+    "assembled_cycles_per_point": 721.3521728515625,
+    "producer_wait_cycles_per_point": 0.0,
+    "dram_gbs": 2.9109101072491925,
+    "solver_bytes_per_point": 60.734375,
+    "core_bytes_per_point": 450.078125,
+    "input_dram_bytes_per_point": 0.0,
+    "input_packets_per_point": 9.9990234375,
+    "l2_input_hits": 3238.5,
+    "l3_input_hits": 36842,
+    "read_for_ownership": 4904,
+    "output_packets": 2560,
+    "output_queue_stalls": 0,
+    "spill_points": 3072,
+    "max_tile_data_wait": 0,
+    "max_vector_no_mshrs": 0,
+    "max_inner_residual": 1.5930599286631116e-16,
+    "final_relative_residual": 0.004005575025671171
+  },
+  "l3-l3-4m": {
+    "case": {
+      "level": 3,
+      "kernel": "",
+      "cells": 4096,
+      "rounds": 2,
+      "mode": "throughput",
+      "spm_kib": 512,
+      "channels": 2,
+      "timing": "kp950-nom",
+      "trace": false,
+      "overrides": [
+        [
+          "coeff_sme_packed_input",
+          1
+        ],
+        [
+          "coeff_extended_input_slots",
+          1
+        ],
+        [
+          "coeff_input_slots",
+          16
+        ],
+        [
+          "coeff_stream_window",
+          16
+        ],
+        [
+          "coeff_spm_outstanding",
+          96
+        ],
+        [
+          "coeff_dma_issue_packets",
+          2
+        ],
+        [
+          "coeff_dma_issue_bytes",
+          128
+        ],
+        [
+          "coeff_onchip_queue_depth",
+          112
+        ],
+        [
+          "coeff_line_output_depth",
+          24
+        ],
+        [
+          "coeff_stream_read_no_allocate",
+          1
+        ],
+        [
+          "coeff_stream_write_no_allocate",
+          1
+        ],
+        [
+          "coeff_grid_core_stats",
+          1
+        ],
+        [
+          "kp950_l3_kib",
+          4096
+        ]
+      ]
+    },
+    "rounds": 2,
+    "cycles_per_point": {
+      "forward": 33.2783203125,
+      "backward": 11.9132080078125,
+      "total": 45.2039794921875,
+      "core_cycles": 766.740966796875
+    },
+    "iteration_cycles_per_point": 885.36279296875,
+    "assembled_cycles_per_point": 721.0972900390625,
+    "producer_wait_cycles_per_point": 0.0,
+    "dram_gbs": 3.1516623573634917,
+    "solver_bytes_per_point": 57.4140625,
+    "core_bytes_per_point": 446.6171875,
+    "input_dram_bytes_per_point": 0.0,
+    "input_packets_per_point": 9.9990234375,
+    "l2_input_hits": 3313,
+    "l3_input_hits": 36767.5,
+    "read_for_ownership": 3044.5,
+    "output_packets": 2560,
+    "output_queue_stalls": 11938.5,
+    "spill_points": 3072,
+    "max_tile_data_wait": 0,
+    "max_vector_no_mshrs": 0,
+    "max_inner_residual": 1.85856991677363e-16,
+    "final_relative_residual": 0.0040055750256711795
+  },
+  "l4-l3-4m": {
+    "case": {
+      "level": 4,
+      "kernel": "",
+      "cells": 4096,
+      "rounds": 2,
+      "mode": "throughput",
+      "spm_kib": 512,
+      "channels": 2,
+      "timing": "kp950-nom",
+      "trace": false,
+      "overrides": [
+        [
+          "coeff_sme_packed_input",
+          1
+        ],
+        [
+          "coeff_extended_input_slots",
+          1
+        ],
+        [
+          "coeff_input_slots",
+          16
+        ],
+        [
+          "coeff_stream_window",
+          16
+        ],
+        [
+          "coeff_spm_outstanding",
+          96
+        ],
+        [
+          "coeff_dma_issue_packets",
+          2
+        ],
+        [
+          "coeff_dma_issue_bytes",
+          128
+        ],
+        [
+          "coeff_onchip_queue_depth",
+          112
+        ],
+        [
+          "coeff_line_output_depth",
+          24
+        ],
+        [
+          "coeff_stream_read_no_allocate",
+          1
+        ],
+        [
+          "coeff_stream_write_no_allocate",
+          1
+        ],
+        [
+          "coeff_grid_core_stats",
+          1
+        ],
+        [
+          "kp950_l3_kib",
+          4096
+        ]
+      ]
+    },
+    "rounds": 2,
+    "cycles_per_point": {
+      "forward": 32.6473388671875,
+      "backward": 11.9134521484375,
+      "total": 44.5732421875,
+      "core_cycles": 765.9161376953125
+    },
+    "iteration_cycles_per_point": 884.3319091796875,
+    "assembled_cycles_per_point": 720.9031982421875,
+    "producer_wait_cycles_per_point": 0.0,
+    "dram_gbs": 2.686725301474783,
+    "solver_bytes_per_point": 48.078125,
+    "core_bytes_per_point": 435.1796875,
+    "input_dram_bytes_per_point": 0.0,
+    "input_packets_per_point": 9.9990234375,
+    "l2_input_hits": 3349,
+    "l3_input_hits": 36731.5,
+    "read_for_ownership": 2578.5,
+    "output_packets": 2560,
+    "output_queue_stalls": 11939.5,
+    "spill_points": 3072,
+    "max_tile_data_wait": 0,
+    "max_vector_no_mshrs": 0,
+    "max_inner_residual": 1.85856991677363e-16,
+    "final_relative_residual": 0.0040055750256711795
+  },
+  "l5-l3-4m": {
+    "case": {
+      "level": 5,
+      "kernel": "",
+      "cells": 4096,
+      "rounds": 2,
+      "mode": "throughput",
+      "spm_kib": 512,
+      "channels": 2,
+      "timing": "kp950-nom",
+      "trace": false,
+      "overrides": [
+        [
+          "coeff_sme_packed_input",
+          1
+        ],
+        [
+          "coeff_extended_input_slots",
+          1
+        ],
+        [
+          "coeff_input_slots",
+          16
+        ],
+        [
+          "coeff_stream_window",
+          16
+        ],
+        [
+          "coeff_spm_outstanding",
+          96
+        ],
+        [
+          "coeff_dma_issue_packets",
+          2
+        ],
+        [
+          "coeff_dma_issue_bytes",
+          128
+        ],
+        [
+          "coeff_onchip_queue_depth",
+          112
+        ],
+        [
+          "coeff_line_output_depth",
+          24
+        ],
+        [
+          "coeff_stream_read_no_allocate",
+          1
+        ],
+        [
+          "coeff_stream_write_no_allocate",
+          1
+        ],
+        [
+          "coeff_grid_core_stats",
+          1
+        ],
+        [
+          "kp950_l3_kib",
+          4096
+        ]
+      ]
+    },
+    "rounds": 2,
+    "cycles_per_point": {
+      "forward": 28.994873046875,
+      "backward": 11.99755859375,
+      "total": 41.0048828125,
+      "core_cycles": 765.296875
+    },
+    "iteration_cycles_per_point": 883.6256103515625,
+    "assembled_cycles_per_point": 723.8524169921875,
+    "producer_wait_cycles_per_point": 0.0,
+    "dram_gbs": 2.5551270156181713,
+    "solver_bytes_per_point": 42.015625,
+    "core_bytes_per_point": 442.484375,
+    "input_dram_bytes_per_point": 0.0,
+    "input_packets_per_point": 9.9990234375,
+    "l2_input_hits": 3630,
+    "l3_input_hits": 36450.5,
+    "read_for_ownership": 246.5,
+    "output_packets": 2560,
+    "output_queue_stalls": 12284,
+    "spill_points": 3168,
+    "max_tile_data_wait": 0,
+    "max_vector_no_mshrs": 0,
+    "max_inner_residual": 1.85856991677363e-16,
+    "final_relative_residual": 0.0040055750256711795
+  },
+  "l6-l3-4m": {
+    "case": {
+      "level": 6,
+      "kernel": "",
+      "cells": 4096,
+      "rounds": 2,
+      "mode": "throughput",
+      "spm_kib": 512,
+      "channels": 2,
+      "timing": "kp950-nom",
+      "trace": false,
+      "overrides": [
+        [
+          "coeff_sme_packed_input",
+          1
+        ],
+        [
+          "coeff_extended_input_slots",
+          1
+        ],
+        [
+          "coeff_input_slots",
+          16
+        ],
+        [
+          "coeff_stream_window",
+          16
+        ],
+        [
+          "coeff_spm_outstanding",
+          96
+        ],
+        [
+          "coeff_dma_issue_packets",
+          2
+        ],
+        [
+          "coeff_dma_issue_bytes",
+          128
+        ],
+        [
+          "coeff_onchip_queue_depth",
+          112
+        ],
+        [
+          "coeff_line_output_depth",
+          24
+        ],
+        [
+          "coeff_stream_read_no_allocate",
+          1
+        ],
+        [
+          "coeff_stream_write_no_allocate",
+          1
+        ],
+        [
+          "coeff_grid_core_stats",
+          1
+        ],
+        [
+          "kp950_l3_kib",
+          4096
+        ]
+      ]
+    },
+    "rounds": 2,
+    "cycles_per_point": {
+      "forward": 28.6923828125,
+      "backward": 12.005615234375,
+      "total": 40.71044921875,
+      "core_cycles": 750.37353515625
+    },
+    "iteration_cycles_per_point": 868.6849365234375,
+    "assembled_cycles_per_point": 709.3035888671875,
+    "producer_wait_cycles_per_point": 0.0,
+    "dram_gbs": 2.45468442047883,
+    "solver_bytes_per_point": 40.0625,
+    "core_bytes_per_point": 392.0078125,
+    "input_dram_bytes_per_point": 0.0,
+    "input_packets_per_point": 9.9990234375,
+    "l2_input_hits": 3448,
+    "l3_input_hits": 36637.5,
+    "read_for_ownership": 1,
+    "output_packets": 2560,
+    "output_queue_stalls": 12317,
+    "spill_points": 3328,
+    "max_tile_data_wait": 0,
+    "max_vector_no_mshrs": 0,
+    "max_inner_residual": 1.5930599286631116e-16,
+    "final_relative_residual": 0.0040055750256711795
+  },
+  "l1-l3-8m": {
+    "case": {
+      "level": 1,
+      "kernel": "",
+      "cells": 4096,
+      "rounds": 2,
+      "mode": "throughput",
+      "spm_kib": 512,
+      "channels": 2,
+      "timing": "kp950-nom",
+      "trace": false,
+      "overrides": [
+        [
+          "coeff_sme_packed_input",
+          1
+        ],
+        [
+          "coeff_extended_input_slots",
+          1
+        ],
+        [
+          "coeff_input_slots",
+          16
+        ],
+        [
+          "coeff_stream_window",
+          16
+        ],
+        [
+          "coeff_spm_outstanding",
+          96
+        ],
+        [
+          "coeff_dma_issue_packets",
+          2
+        ],
+        [
+          "coeff_dma_issue_bytes",
+          128
+        ],
+        [
+          "coeff_onchip_queue_depth",
+          112
+        ],
+        [
+          "coeff_line_output_depth",
+          24
+        ],
+        [
+          "coeff_stream_read_no_allocate",
+          1
+        ],
+        [
+          "coeff_stream_write_no_allocate",
+          1
+        ],
+        [
+          "coeff_grid_core_stats",
+          1
+        ],
+        [
+          "kp950_l3_kib",
+          8192
+        ]
+      ]
+    },
+    "rounds": 2,
+    "cycles_per_point": {
+      "forward": 46.0892333984375,
+      "backward": 19.02685546875,
+      "total": 65.1285400390625,
+      "core_cycles": 771.7406005859375
+    },
+    "iteration_cycles_per_point": 890.03466796875,
+    "assembled_cycles_per_point": 706.1727294921875,
+    "producer_wait_cycles_per_point": 0.0,
+    "dram_gbs": 2.3170693787402636,
+    "solver_bytes_per_point": 60.6484375,
+    "core_bytes_per_point": 381.3046875,
+    "input_dram_bytes_per_point": 0.0,
+    "input_packets_per_point": 9.9990234375,
+    "l2_input_hits": 3213,
+    "l3_input_hits": 36867.5,
+    "read_for_ownership": 5124.5,
+    "output_packets": 2560,
+    "output_queue_stalls": 0,
+    "spill_points": 3072,
+    "max_tile_data_wait": 0,
+    "max_vector_no_mshrs": 0,
+    "max_inner_residual": 1.5930599286631116e-16,
+    "final_relative_residual": 0.004005575025671171
+  },
+  "l2-l3-8m": {
+    "case": {
+      "level": 2,
+      "kernel": "",
+      "cells": 4096,
+      "rounds": 2,
+      "mode": "throughput",
+      "spm_kib": 512,
+      "channels": 2,
+      "timing": "kp950-nom",
+      "trace": false,
+      "overrides": [
+        [
+          "coeff_sme_packed_input",
+          1
+        ],
+        [
+          "coeff_extended_input_slots",
+          1
+        ],
+        [
+          "coeff_input_slots",
+          16
+        ],
+        [
+          "coeff_stream_window",
+          16
+        ],
+        [
+          "coeff_spm_outstanding",
+          96
+        ],
+        [
+          "coeff_dma_issue_packets",
+          2
+        ],
+        [
+          "coeff_dma_issue_bytes",
+          128
+        ],
+        [
+          "coeff_onchip_queue_depth",
+          112
+        ],
+        [
+          "coeff_line_output_depth",
+          24
+        ],
+        [
+          "coeff_stream_read_no_allocate",
+          1
+        ],
+        [
+          "coeff_stream_write_no_allocate",
+          1
+        ],
+        [
+          "coeff_grid_core_stats",
+          1
+        ],
+        [
+          "kp950_l3_kib",
+          8192
+        ]
+      ]
+    },
+    "rounds": 2,
+    "cycles_per_point": {
+      "forward": 34.3648681640625,
+      "backward": 17.02734375,
+      "total": 51.4046630859375,
+      "core_cycles": 758.0166015625
+    },
+    "iteration_cycles_per_point": 876.3131103515625,
+    "assembled_cycles_per_point": 706.17236328125,
+    "producer_wait_cycles_per_point": 0.0,
+    "dram_gbs": 2.8907597501598032,
+    "solver_bytes_per_point": 60.0,
+    "core_bytes_per_point": 380.65625,
+    "input_dram_bytes_per_point": 0.0,
+    "input_packets_per_point": 9.9990234375,
+    "l2_input_hits": 3216,
+    "l3_input_hits": 36864.5,
+    "read_for_ownership": 5035,
+    "output_packets": 2560,
+    "output_queue_stalls": 0,
+    "spill_points": 3072,
+    "max_tile_data_wait": 0,
+    "max_vector_no_mshrs": 0,
+    "max_inner_residual": 1.5930599286631116e-16,
+    "final_relative_residual": 0.004005575025671171
+  },
+  "l3-l3-8m": {
+    "case": {
+      "level": 3,
+      "kernel": "",
+      "cells": 4096,
+      "rounds": 2,
+      "mode": "throughput",
+      "spm_kib": 512,
+      "channels": 2,
+      "timing": "kp950-nom",
+      "trace": false,
+      "overrides": [
+        [
+          "coeff_sme_packed_input",
+          1
+        ],
+        [
+          "coeff_extended_input_slots",
+          1
+        ],
+        [
+          "coeff_input_slots",
+          16
+        ],
+        [
+          "coeff_stream_window",
+          16
+        ],
+        [
+          "coeff_spm_outstanding",
+          96
+        ],
+        [
+          "coeff_dma_issue_packets",
+          2
+        ],
+        [
+          "coeff_dma_issue_bytes",
+          128
+        ],
+        [
+          "coeff_onchip_queue_depth",
+          112
+        ],
+        [
+          "coeff_line_output_depth",
+          24
+        ],
+        [
+          "coeff_stream_read_no_allocate",
+          1
+        ],
+        [
+          "coeff_stream_write_no_allocate",
+          1
+        ],
+        [
+          "coeff_grid_core_stats",
+          1
+        ],
+        [
+          "kp950_l3_kib",
+          8192
+        ]
+      ]
+    },
+    "rounds": 2,
+    "cycles_per_point": {
+      "forward": 33.1781005859375,
+      "backward": 11.9130859375,
+      "total": 45.1036376953125,
+      "core_cycles": 751.7156982421875
+    },
+    "iteration_cycles_per_point": 870.02099609375,
+    "assembled_cycles_per_point": 706.17236328125,
+    "producer_wait_cycles_per_point": 0.0,
+    "dram_gbs": 3.067187194481499,
+    "solver_bytes_per_point": 55.8125,
+    "core_bytes_per_point": 376.46875,
+    "input_dram_bytes_per_point": 0.0,
+    "input_packets_per_point": 9.9990234375,
+    "l2_input_hits": 3298,
+    "l3_input_hits": 36782.5,
+    "read_for_ownership": 2908.5,
+    "output_packets": 2560,
+    "output_queue_stalls": 11938,
+    "spill_points": 3072,
+    "max_tile_data_wait": 0,
+    "max_vector_no_mshrs": 0,
+    "max_inner_residual": 1.85856991677363e-16,
+    "final_relative_residual": 0.0040055750256711795
+  },
+  "l4-l3-8m": {
+    "case": {
+      "level": 4,
+      "kernel": "",
+      "cells": 4096,
+      "rounds": 2,
+      "mode": "throughput",
+      "spm_kib": 512,
+      "channels": 2,
+      "timing": "kp950-nom",
+      "trace": false,
+      "overrides": [
+        [
+          "coeff_sme_packed_input",
+          1
+        ],
+        [
+          "coeff_extended_input_slots",
+          1
+        ],
+        [
+          "coeff_input_slots",
+          16
+        ],
+        [
+          "coeff_stream_window",
+          16
+        ],
+        [
+          "coeff_spm_outstanding",
+          96
+        ],
+        [
+          "coeff_dma_issue_packets",
+          2
+        ],
+        [
+          "coeff_dma_issue_bytes",
+          128
+        ],
+        [
+          "coeff_onchip_queue_depth",
+          112
+        ],
+        [
+          "coeff_line_output_depth",
+          24
+        ],
+        [
+          "coeff_stream_read_no_allocate",
+          1
+        ],
+        [
+          "coeff_stream_write_no_allocate",
+          1
+        ],
+        [
+          "coeff_grid_core_stats",
+          1
+        ],
+        [
+          "kp950_l3_kib",
+          8192
+        ]
+      ]
+    },
+    "rounds": 2,
+    "cycles_per_point": {
+      "forward": 32.8603515625,
+      "backward": 11.9132080078125,
+      "total": 44.7860107421875,
+      "core_cycles": 751.39794921875
+    },
+    "iteration_cycles_per_point": 869.7008056640625,
+    "assembled_cycles_per_point": 706.17236328125,
+    "producer_wait_cycles_per_point": 0.0,
+    "dram_gbs": 2.7688955468337935,
+    "solver_bytes_per_point": 49.7265625,
+    "core_bytes_per_point": 370.3828125,
+    "input_dram_bytes_per_point": 0.0,
+    "input_packets_per_point": 9.9990234375,
+    "l2_input_hits": 3273.5,
+    "l3_input_hits": 36807,
+    "read_for_ownership": 3521.5,
+    "output_packets": 2560,
+    "output_queue_stalls": 11938.5,
+    "spill_points": 3072,
+    "max_tile_data_wait": 0,
+    "max_vector_no_mshrs": 0,
+    "max_inner_residual": 1.85856991677363e-16,
+    "final_relative_residual": 0.0040055750256711795
+  },
+  "l5-l3-8m": {
+    "case": {
+      "level": 5,
+      "kernel": "",
+      "cells": 4096,
+      "rounds": 2,
+      "mode": "throughput",
+      "spm_kib": 512,
+      "channels": 2,
+      "timing": "kp950-nom",
+      "trace": false,
+      "overrides": [
+        [
+          "coeff_sme_packed_input",
+          1
+        ],
+        [
+          "coeff_extended_input_slots",
+          1
+        ],
+        [
+          "coeff_input_slots",
+          16
+        ],
+        [
+          "coeff_stream_window",
+          16
+        ],
+        [
+          "coeff_spm_outstanding",
+          96
+        ],
+        [
+          "coeff_dma_issue_packets",
+          2
+        ],
+        [
+          "coeff_dma_issue_bytes",
+          128
+        ],
+        [
+          "coeff_onchip_queue_depth",
+          112
+        ],
+        [
+          "coeff_line_output_depth",
+          24
+        ],
+        [
+          "coeff_stream_read_no_allocate",
+          1
+        ],
+        [
+          "coeff_stream_write_no_allocate",
+          1
+        ],
+        [
+          "coeff_grid_core_stats",
+          1
+        ],
+        [
+          "kp950_l3_kib",
+          8192
+        ]
+      ]
+    },
+    "rounds": 2,
+    "cycles_per_point": {
+      "forward": 28.9765625,
+      "backward": 11.996826171875,
+      "total": 40.98583984375,
+      "core_cycles": 747.59765625
+    },
+    "iteration_cycles_per_point": 865.9141845703125,
+    "assembled_cycles_per_point": 706.17236328125,
+    "producer_wait_cycles_per_point": 0.0,
+    "dram_gbs": 2.5464231728445426,
+    "solver_bytes_per_point": 41.8515625,
+    "core_bytes_per_point": 362.5078125,
+    "input_dram_bytes_per_point": 0.0,
+    "input_packets_per_point": 9.9990234375,
+    "l2_input_hits": 3630,
+    "l3_input_hits": 36450.5,
+    "read_for_ownership": 240,
+    "output_packets": 2560,
+    "output_queue_stalls": 12281,
+    "spill_points": 3168,
+    "max_tile_data_wait": 0,
+    "max_vector_no_mshrs": 0,
+    "max_inner_residual": 1.85856991677363e-16,
+    "final_relative_residual": 0.0040055750256711795
+  },
+  "l6-l3-8m": {
+    "case": {
+      "level": 6,
+      "kernel": "",
+      "cells": 4096,
+      "rounds": 2,
+      "mode": "throughput",
+      "spm_kib": 512,
+      "channels": 2,
+      "timing": "kp950-nom",
+      "trace": false,
+      "overrides": [
+        [
+          "coeff_sme_packed_input",
+          1
+        ],
+        [
+          "coeff_extended_input_slots",
+          1
+        ],
+        [
+          "coeff_input_slots",
+          16
+        ],
+        [
+          "coeff_stream_window",
+          16
+        ],
+        [
+          "coeff_spm_outstanding",
+          96
+        ],
+        [
+          "coeff_dma_issue_packets",
+          2
+        ],
+        [
+          "coeff_dma_issue_bytes",
+          128
+        ],
+        [
+          "coeff_onchip_queue_depth",
+          112
+        ],
+        [
+          "coeff_line_output_depth",
+          24
+        ],
+        [
+          "coeff_stream_read_no_allocate",
+          1
+        ],
+        [
+          "coeff_stream_write_no_allocate",
+          1
+        ],
+        [
+          "coeff_grid_core_stats",
+          1
+        ],
+        [
+          "kp950_l3_kib",
+          8192
+        ]
+      ]
+    },
+    "rounds": 2,
+    "cycles_per_point": {
+      "forward": 28.6903076171875,
+      "backward": 12.005615234375,
+      "total": 40.7083740234375,
+      "core_cycles": 745.4287109375
+    },
+    "iteration_cycles_per_point": 863.73974609375,
+    "assembled_cycles_per_point": 704.3609619140625,
+    "producer_wait_cycles_per_point": 0.0,
+    "dram_gbs": 2.4543292490730235,
+    "solver_bytes_per_point": 40.0546875,
+    "core_bytes_per_point": 360.703125,
+    "input_dram_bytes_per_point": 0.0,
+    "input_packets_per_point": 9.9990234375,
+    "l2_input_hits": 3448,
+    "l3_input_hits": 36637.5,
+    "read_for_ownership": 1,
+    "output_packets": 2560,
+    "output_queue_stalls": 12317,
+    "spill_points": 3328,
+    "max_tile_data_wait": 0,
+    "max_vector_no_mshrs": 0,
+    "max_inner_residual": 1.5930599286631116e-16,
+    "final_relative_residual": 0.0040055750256711795
+  },
+  "l6-soa-16k": {
+    "case": {
+      "level": 6,
+      "kernel": "",
+      "cells": 16384,
+      "rounds": 2,
+      "mode": "throughput",
+      "spm_kib": 512,
+      "channels": 2,
+      "timing": "kp950-nom",
+      "trace": false,
+      "overrides": [
+        [
+          "coeff_grid_core_stats",
+          1
+        ],
+        [
+          "kp950_l3_kib",
+          4096
+        ]
+      ]
+    },
+    "rounds": 2,
+    "cycles_per_point": {
+      "forward": 112.0740966796875,
+      "backward": 35.466400146484375,
+      "total": 147.570068359375,
+      "core_cycles": 1143.8971557617188
+    },
+    "iteration_cycles_per_point": 1464.9209289550781,
+    "assembled_cycles_per_point": 996.1524963378906,
+    "producer_wait_cycles_per_point": 0.0,
+    "dram_gbs": 20.775291337259397,
+    "solver_bytes_per_point": 1226.5625,
+    "core_bytes_per_point": 2438.9375,
+    "input_dram_bytes_per_point": 636.619140625,
+    "input_packets_per_point": 13.49951171875,
+    "l2_input_hits": 0,
+    "l3_input_hits": 0,
+    "read_for_ownership": 8683,
+    "output_packets": 19836,
+    "output_queue_stalls": 433631.5,
+    "spill_points": 15232,
+    "max_tile_data_wait": 0,
+    "max_vector_no_mshrs": 0,
+    "max_inner_residual": 1.5930599286631116e-16,
+    "final_relative_residual": 0.0040052522098020646
+  },
+  "l6-stream-16k": {
+    "case": {
+      "level": 6,
+      "kernel": "",
+      "cells": 16384,
+      "rounds": 2,
+      "mode": "throughput",
+      "spm_kib": 512,
+      "channels": 2,
+      "timing": "kp950-nom",
+      "trace": false,
+      "overrides": [
+        [
+          "coeff_sme_packed_input",
+          1
+        ],
+        [
+          "coeff_extended_input_slots",
+          1
+        ],
+        [
+          "coeff_input_slots",
+          16
+        ],
+        [
+          "coeff_stream_window",
+          16
+        ],
+        [
+          "coeff_spm_outstanding",
+          96
+        ],
+        [
+          "coeff_dma_issue_packets",
+          2
+        ],
+        [
+          "coeff_dma_issue_bytes",
+          128
+        ],
+        [
+          "coeff_onchip_queue_depth",
+          112
+        ],
+        [
+          "coeff_line_output_depth",
+          24
+        ],
+        [
+          "coeff_stream_read_no_allocate",
+          1
+        ],
+        [
+          "coeff_stream_write_no_allocate",
+          1
+        ],
+        [
+          "coeff_grid_core_stats",
+          1
+        ],
+        [
+          "kp950_l3_kib",
+          4096
+        ]
+      ]
+    },
+    "rounds": 2,
+    "cycles_per_point": {
+      "forward": 49.45037841796875,
+      "backward": 20.839080810546875,
+      "total": 70.29556274414062,
+      "core_cycles": 1093.2569580078125
+    },
+    "iteration_cycles_per_point": 1413.6886901855469,
+    "assembled_cycles_per_point": 1022.8009643554688,
+    "producer_wait_cycles_per_point": 0.0,
+    "dram_gbs": 32.228306826657715,
+    "solver_bytes_per_point": 906.611328125,
+    "core_bytes_per_point": 2162.359375,
+    "input_dram_bytes_per_point": 548.015625,
+    "input_packets_per_point": 9.999755859375,
+    "l2_input_hits": 0,
+    "l3_input_hits": 22674,
+    "read_for_ownership": 1,
+    "output_packets": 10240,
+    "output_queue_stalls": 91705.5,
+    "spill_points": 15616,
+    "max_tile_data_wait": 3501,
+    "max_vector_no_mshrs": 0,
+    "max_inner_residual": 1.5930599286631116e-16,
+    "final_relative_residual": 0.0040052522098020646
+  },
+  "l6-stream-all-writes-16k": {
+    "case": {
+      "level": 6,
+      "kernel": "",
+      "cells": 16384,
+      "rounds": 2,
+      "mode": "throughput",
+      "spm_kib": 512,
+      "channels": 2,
+      "timing": "kp950-nom",
+      "trace": false,
+      "overrides": [
+        [
+          "coeff_sme_packed_input",
+          1
+        ],
+        [
+          "coeff_extended_input_slots",
+          1
+        ],
+        [
+          "coeff_input_slots",
+          16
+        ],
+        [
+          "coeff_stream_window",
+          16
+        ],
+        [
+          "coeff_spm_outstanding",
+          96
+        ],
+        [
+          "coeff_dma_issue_packets",
+          2
+        ],
+        [
+          "coeff_dma_issue_bytes",
+          128
+        ],
+        [
+          "coeff_onchip_queue_depth",
+          112
+        ],
+        [
+          "coeff_line_output_depth",
+          24
+        ],
+        [
+          "coeff_stream_read_no_allocate",
+          1
+        ],
+        [
+          "coeff_stream_write_no_allocate",
+          1
+        ],
+        [
+          "coeff_stream_spill_no_allocate",
+          1
+        ],
+        [
+          "coeff_grid_core_stats",
+          1
+        ],
+        [
+          "kp950_l3_kib",
+          4096
+        ]
+      ]
+    },
+    "rounds": 2,
+    "cycles_per_point": {
+      "forward": 49.74542236328125,
+      "backward": 35.66729736328125,
+      "total": 85.418212890625,
+      "core_cycles": 1107.3522644042969
+    },
+    "iteration_cycles_per_point": 1427.1268005371094,
+    "assembled_cycles_per_point": 1021.7861938476562,
+    "producer_wait_cycles_per_point": 0.0,
+    "dram_gbs": 32.26816548588643,
+    "solver_bytes_per_point": 1102.888671875,
+    "core_bytes_per_point": 2324.41796875,
+    "input_dram_bytes_per_point": 413.427734375,
+    "input_packets_per_point": 9.999755859375,
+    "l2_input_hits": 13502.5,
+    "l3_input_hits": 43624.5,
+    "read_for_ownership": 1,
+    "output_packets": 10240,
+    "output_queue_stalls": 87626.5,
+    "spill_points": 15616,
+    "max_tile_data_wait": 8951,
+    "max_vector_no_mshrs": 0,
+    "max_inner_residual": 1.5930599286631116e-16,
+    "final_relative_residual": 0.0040052522098020646
+  },
+  "l6-stream-64k": {
+    "case": {
+      "level": 6,
+      "kernel": "",
+      "cells": 65536,
+      "rounds": 1,
+      "mode": "throughput",
+      "spm_kib": 512,
+      "channels": 2,
+      "timing": "kp950-nom",
+      "trace": false,
+      "overrides": [
+        [
+          "coeff_sme_packed_input",
+          1
+        ],
+        [
+          "coeff_extended_input_slots",
+          1
+        ],
+        [
+          "coeff_input_slots",
+          16
+        ],
+        [
+          "coeff_stream_window",
+          16
+        ],
+        [
+          "coeff_spm_outstanding",
+          96
+        ],
+        [
+          "coeff_dma_issue_packets",
+          2
+        ],
+        [
+          "coeff_dma_issue_bytes",
+          128
+        ],
+        [
+          "coeff_onchip_queue_depth",
+          112
+        ],
+        [
+          "coeff_line_output_depth",
+          24
+        ],
+        [
+          "coeff_stream_read_no_allocate",
+          1
+        ],
+        [
+          "coeff_stream_write_no_allocate",
+          1
+        ],
+        [
+          "coeff_grid_core_stats",
+          1
+        ],
+        [
+          "kp950_l3_kib",
+          4096
+        ]
+      ]
+    },
+    "rounds": 1,
+    "cycles_per_point": {
+      "forward": 58.57856750488281,
+      "backward": 22.576278686523438,
+      "total": 81.15837097167969,
+      "core_cycles": 1165.3501892089844
+    },
+    "iteration_cycles_per_point": 1500.4333038330078,
+    "assembled_cycles_per_point": 1084.1354675292969,
+    "producer_wait_cycles_per_point": 0.0,
+    "dram_gbs": 35.264006833940805,
+    "solver_bytes_per_point": 1144.9033203125,
+    "core_bytes_per_point": 2488.802734375,
+    "input_dram_bytes_per_point": 639.1455078125,
+    "input_packets_per_point": 9.99993896484375,
+    "l2_input_hits": 0,
+    "l3_input_hits": 0,
+    "read_for_ownership": 1,
+    "output_packets": 40960,
+    "output_queue_stalls": 202397,
+    "spill_points": 64768,
+    "max_tile_data_wait": 6407,
+    "max_vector_no_mshrs": 0,
+    "max_inner_residual": 1.5930599286631116e-16,
+    "final_relative_residual": 0.08077867480498734
+  },
+  "l6-tile-4k": {
+    "case": {
+      "level": 6,
+      "kernel": "",
+      "cells": 4096,
+      "rounds": 2,
+      "mode": "throughput",
+      "spm_kib": 512,
+      "channels": 2,
+      "timing": "kp950-nom",
+      "trace": false,
+      "overrides": [
+        [
+          "coeff_sme_packed_input",
+          1
+        ],
+        [
+          "coeff_extended_input_slots",
+          1
+        ],
+        [
+          "coeff_input_slots",
+          16
+        ],
+        [
+          "coeff_stream_window",
+          16
+        ],
+        [
+          "coeff_spm_outstanding",
+          96
+        ],
+        [
+          "coeff_dma_issue_packets",
+          2
+        ],
+        [
+          "coeff_dma_issue_bytes",
+          128
+        ],
+        [
+          "coeff_onchip_queue_depth",
+          112
+        ],
+        [
+          "coeff_line_output_depth",
+          24
+        ],
+        [
+          "coeff_stream_read_no_allocate",
+          1
+        ],
+        [
+          "coeff_stream_write_no_allocate",
+          1
+        ],
+        [
+          "coeff_grid_tile_cells",
+          256
+        ],
+        [
+          "coeff_grid_core_stats",
+          1
+        ]
+      ]
+    },
+    "rounds": 2,
+    "cycles_per_point": {
+      "forward": 628.44384765625,
+      "backward": 15.419189453125,
+      "total": 643.871826171875,
+      "core_cycles": 695.8966064453125
+    },
+    "iteration_cycles_per_point": 980.184814453125,
+    "assembled_cycles_per_point": 678.1978759765625,
+    "producer_wait_cycles_per_point": 600.942626953125,
+    "dram_gbs": 1.5763393944653497,
+    "solver_bytes_per_point": 406.1328125,
+    "core_bytes_per_point": 463.78125,
+    "input_dram_bytes_per_point": 0.0,
+    "input_packets_per_point": 9.9990234375,
+    "l2_input_hits": 27667.5,
+    "l3_input_hits": 0,
+    "read_for_ownership": 3,
+    "output_packets": 2560,
+    "output_queue_stalls": 9710.5,
+    "spill_points": 3328,
+    "max_tile_data_wait": 160,
+    "max_vector_no_mshrs": 0,
+    "max_inner_residual": 1.5930599286631116e-16,
+    "final_relative_residual": 0.0040055750256711795
+  },
+  "l6-tile-16k": {
+    "case": {
+      "level": 6,
+      "kernel": "",
+      "cells": 16384,
+      "rounds": 2,
+      "mode": "throughput",
+      "spm_kib": 512,
+      "channels": 2,
+      "timing": "kp950-nom",
+      "trace": false,
+      "overrides": [
+        [
+          "coeff_sme_packed_input",
+          1
+        ],
+        [
+          "coeff_extended_input_slots",
+          1
+        ],
+        [
+          "coeff_input_slots",
+          16
+        ],
+        [
+          "coeff_stream_window",
+          16
+        ],
+        [
+          "coeff_spm_outstanding",
+          96
+        ],
+        [
+          "coeff_dma_issue_packets",
+          2
+        ],
+        [
+          "coeff_dma_issue_bytes",
+          128
+        ],
+        [
+          "coeff_onchip_queue_depth",
+          112
+        ],
+        [
+          "coeff_line_output_depth",
+          24
+        ],
+        [
+          "coeff_stream_read_no_allocate",
+          1
+        ],
+        [
+          "coeff_stream_write_no_allocate",
+          1
+        ],
+        [
+          "coeff_grid_tile_cells",
+          256
+        ],
+        [
+          "coeff_grid_core_stats",
+          1
+        ],
+        [
+          "kp950_l3_kib",
+          4096
+        ]
+      ]
+    },
+    "rounds": 2,
+    "cycles_per_point": {
+      "forward": 591.3260498046875,
+      "backward": 16.411376953125,
+      "total": 607.7423095703125,
+      "core_cycles": 621.2317504882812
+    },
+    "iteration_cycles_per_point": 941.2805786132812,
+    "assembled_cycles_per_point": 603.75732421875,
+    "producer_wait_cycles_per_point": 561.9345397949219,
+    "dram_gbs": 1.1716194332034,
+    "solver_bytes_per_point": 284.806640625,
+    "core_bytes_per_point": 300.068359375,
+    "input_dram_bytes_per_point": 0.0,
+    "input_packets_per_point": 9.999755859375,
+    "l2_input_hits": 111426.5,
+    "l3_input_hits": 0,
+    "read_for_ownership": 3,
+    "output_packets": 10240,
+    "output_queue_stalls": 69470,
+    "spill_points": 15616,
+    "max_tile_data_wait": 1448,
+    "max_vector_no_mshrs": 0,
+    "max_inner_residual": 1.5930599286631116e-16,
+    "final_relative_residual": 0.0040052522098020646
+  },
+  "l6-tile-64k": {
+    "case": {
+      "level": 6,
+      "kernel": "",
+      "cells": 65536,
+      "rounds": 1,
+      "mode": "throughput",
+      "spm_kib": 512,
+      "channels": 2,
+      "timing": "kp950-nom",
+      "trace": false,
+      "overrides": [
+        [
+          "coeff_sme_packed_input",
+          1
+        ],
+        [
+          "coeff_extended_input_slots",
+          1
+        ],
+        [
+          "coeff_input_slots",
+          16
+        ],
+        [
+          "coeff_stream_window",
+          16
+        ],
+        [
+          "coeff_spm_outstanding",
+          96
+        ],
+        [
+          "coeff_dma_issue_packets",
+          2
+        ],
+        [
+          "coeff_dma_issue_bytes",
+          128
+        ],
+        [
+          "coeff_onchip_queue_depth",
+          112
+        ],
+        [
+          "coeff_line_output_depth",
+          24
+        ],
+        [
+          "coeff_stream_read_no_allocate",
+          1
+        ],
+        [
+          "coeff_stream_write_no_allocate",
+          1
+        ],
+        [
+          "coeff_grid_tile_cells",
+          256
+        ],
+        [
+          "coeff_grid_core_stats",
+          1
+        ],
+        [
+          "kp950_l3_kib",
+          4096
+        ]
+      ]
+    },
+    "rounds": 1,
+    "cycles_per_point": {
+      "forward": 749.6145477294922,
+      "backward": 21.388137817382812,
+      "total": 771.0072326660156,
+      "core_cycles": 775.2150726318359
+    },
+    "iteration_cycles_per_point": 1110.592269897461,
+    "assembled_cycles_per_point": 753.0639495849609,
+    "producer_wait_cycles_per_point": 719.71826171875,
+    "dram_gbs": 1.935360709699812,
+    "solver_bytes_per_point": 596.875,
+    "core_bytes_per_point": 599.7890625,
+    "input_dram_bytes_per_point": 0.0,
+    "input_packets_per_point": 9.99993896484375,
+    "l2_input_hits": 441465,
+    "l3_input_hits": 0,
+    "read_for_ownership": 3,
+    "output_packets": 40960,
+    "output_queue_stalls": 140995,
+    "spill_points": 64768,
+    "max_tile_data_wait": 9605,
+    "max_vector_no_mshrs": 0,
+    "max_inner_residual": 1.5930599286631116e-16,
+    "final_relative_residual": 0.08077867480498734
+  },
+  "l6-tile-close": {
+    "case": {
+      "level": 6,
+      "kernel": "",
+      "cells": 4096,
+      "rounds": 12,
+      "mode": "converge",
+      "spm_kib": 512,
+      "channels": 2,
+      "timing": "kp950-nom",
+      "trace": false,
+      "overrides": [
+        [
+          "coeff_sme_packed_input",
+          1
+        ],
+        [
+          "coeff_extended_input_slots",
+          1
+        ],
+        [
+          "coeff_input_slots",
+          16
+        ],
+        [
+          "coeff_stream_window",
+          16
+        ],
+        [
+          "coeff_spm_outstanding",
+          96
+        ],
+        [
+          "coeff_dma_issue_packets",
+          2
+        ],
+        [
+          "coeff_dma_issue_bytes",
+          128
+        ],
+        [
+          "coeff_onchip_queue_depth",
+          112
+        ],
+        [
+          "coeff_line_output_depth",
+          24
+        ],
+        [
+          "coeff_stream_read_no_allocate",
+          1
+        ],
+        [
+          "coeff_stream_write_no_allocate",
+          1
+        ],
+        [
+          "coeff_grid_tile_cells",
+          256
+        ],
+        [
+          "coeff_grid_core_stats",
+          1
+        ]
+      ]
+    },
+    "rounds": 8,
+    "cycles_per_point": {
+      "forward": 624.8009643554688,
+      "backward": 15.47918701171875,
+      "total": 640.2889709472656,
+      "core_cycles": 691.4922790527344
+    },
+    "iteration_cycles_per_point": 975.4084777832031,
+    "assembled_cycles_per_point": 673.9068298339844,
+    "producer_wait_cycles_per_point": 597.2458190917969,
+    "dram_gbs": 1.4960719154383597,
+    "solver_bytes_per_point": 383.2421875,
+    "core_bytes_per_point": 454.7734375,
+    "input_dram_bytes_per_point": 0.0,
+    "input_packets_per_point": 9.9990234375,
+    "l2_input_hits": 27675.5,
+    "l3_input_hits": 0,
+    "read_for_ownership": 3,
+    "output_packets": 2560,
+    "output_queue_stalls": 9178.875,
+    "spill_points": 3328,
+    "max_tile_data_wait": 1039,
+    "max_vector_no_mshrs": 0,
+    "max_inner_residual": 2.857168077228497e-16,
+    "final_relative_residual": 5.0559992953159043e-11
+  }
+}

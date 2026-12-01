@@ -199,6 +199,10 @@ decodeCustomCFD(ExtMachInst machInst)
                   field == 22 && bits(machInst, 4, 0) == 23) {
                   return new DSATrsm5Coeff3SPM(machInst);
               }
+              if (field == 0b00110) {
+                  return new DSACoeffPreprocessTile(machInst,
+                      bits(machInst, 4, 0), tag, bits(machInst, 14, 10));
+              }
               if (bits(machInst, 4, 0) == 0b11101) {
                   uint8_t rhs_base = bits(machInst, 14, 10);
                   uint8_t out_base = field;

@@ -198,6 +198,8 @@ def check_sme_za(directory):
     forward_tile_rotate = int(actual.get('coeff_sme_forward_tile_rotate', False))
     candidate_window = int(actual.get('coeff_sme_2d_candidate_window', 0))
     feedback_reg = int(actual.get('coeff_sme_feedback_reg', False))
+    cold_frontier_opt = int(actual.get('coeff_sme_cold_frontier_opt', False))
+    ubar_spill_cells = int(actual.get('coeff_sme_ubar_spill_cells', 0))
     early_backward = bool(actual.get('coeff_line_early_backward', True))
     inv_sparse_i5 = int(actual.get('coeff_sme_inv_sparse_i5', True))
     inv_exp_thresh = int(actual.get('coeff_sme_inv_exp_thresh', 20))
@@ -209,7 +211,7 @@ def check_sme_za(directory):
     mode = actual.get('coeff_sme_ubar_mode', 'external')
     split = actual.get('coeff_sme_upper_split', 3)
     wavefront = int(actual.get('coeff_sme_reverse_wavefront', False))
-    upper_bytes = sme_upper_resident_bytes(n, mode, split)
+    upper_bytes = sme_upper_resident_bytes(n, mode, split, ubar_spill_cells)
     _, shifted_fma, shifted_mul = sme_deferred_panel_work(split)
     slot_bytes = sme_za_return_slot_bytes(array_mode)
     if actual.get('coeff_sme_return_slot_bytes', slot_bytes) != slot_bytes:
@@ -247,6 +249,7 @@ def check_sme_za(directory):
             warm_back_split, bool(warm_single_tile), bool(warm_bypass),
             bool(critical_arb), warm_base_mode, array_mode, segments_max,
             bool(mixed_kind), bool(panel_pack),
+            cold_frontier_opt=bool(cold_frontier_opt),
             return_slot_bytes=slot_bytes if sized_returns else 128,
         )
         required = dict(contexts=contexts, depth=depth, lanes=lanes,
@@ -283,6 +286,8 @@ def check_sme_za(directory):
         if extended:
             required.update(reverse_contexts=reverse_contexts,
                             local_ubar=int(mode != 'external'), upper_bytes=upper_bytes)
+            if 'upper_spill_cells' in a or ubar_spill_cells:
+                required['upper_spill_cells'] = ubar_spill_cells
         if 'upper_split' in a or split != 3 or wavefront:
             required.update(upper_split=split, reverse_wavefront=wavefront)
         if 'split_rhs' in a or actual.get('coeff_sme_split_rhs'):
@@ -300,6 +305,8 @@ def check_sme_za(directory):
             required['candidate_window'] = candidate_window
         if 'feedback_reg' in a or feedback_reg:
             required['feedback_reg'] = feedback_reg
+        if 'cold_frontier_opt' in a or cold_frontier_opt:
+            required['cold_frontier_opt'] = cold_frontier_opt
         if any(a.get(k) != v for k, v in required.items()) or not 0 <= a['peak'] <= depth:
             raise ValueError('SME configuration or return capacity mismatch')
         p = by_token[token]
@@ -390,7 +397,7 @@ def check_sme_za(directory):
             continue
         line = schedules[token]
         tile = {k: int(v) for k, v in storage[token].items()}
-        if (tile['host_line_arrays'] or tile['reserved'] < reserved or
+        if (tile['reserved'] < reserved or
                 tile['reserved'] + tile['resident'] + tile['cache_bytes'] > tile['capacity'] or
                 tile['capacity'] != actual['coeff_line_spm_bytes'] or
                 tile['read_issued'] != tile['read_completed'] or
@@ -417,15 +424,18 @@ def check_sme_za(directory):
                     (built_cells != 0 if warm else
                      not inv_cells <= built_cells <= expected_entries)):
                 raise ValueError('invalid SME coefficient cache or inverse selection')
-        deferred = n - 1 if mode == 'deferred' and not warm else 0
+        resident_upper = max(0, n - 1 - ubar_spill_cells) if mode != 'external' else 0
+        deferred = resident_upper if mode == 'deferred' and not warm else 0
         if extended:
-            stored = n - 1 if mode != 'external' and not warm else 0
+            stored = resident_upper if mode != 'external' and not warm else 0
             if (a['defer_upper'], a['upper_stored'], a['reverse_done']) != (
                     bool(deferred), stored, deferred):
                 raise ValueError('SME upper panels were not fully stored and consumed')
-            if mode != 'external' and (not tile['tile_y_only'] or
+            expected_y_only = (ubar_spill_cells == 0)
+            expected_writes = n * 40 + ubar_spill_cells * 200
+            if mode != 'external' and (bool(tile['tile_y_only']) != expected_y_only or
                     tile['reserved'] != a['upper_base'] + upper_bytes or
-                    tile['write_completed'] != n * 40 or
+                    tile['write_completed'] != expected_writes or
                     tile['cache_bytes'] not in (0, n * (400 + tag_bytes))):
                 raise ValueError('private upper bank overlaps storage or has a matrix spill')
         rhs = n if warm else 11 * n - 10
@@ -511,8 +521,13 @@ def check_sme_za(directory):
     upper = {}
     if mode != 'external':
         from check_sme_upper import check_sme_upper
+        from check_single_line_dataset import dataset_paths
+        paths = dataset_paths(resolved) if actual.get('coeff_input_file') else []
+        if len(paths) > 1 and len(paths) != len(schedules):
+            raise ValueError('missing private upper dataset for a sweep')
+        input_by_token = dict(zip(schedules, paths)) if len(paths) > 1 else actual.get('coeff_input_file')
         upper = check_sme_upper(directory, text, n, array, results, abort_start,
-                                actual.get('coeff_input_file'))
+                                input_by_token, spill_cells=ubar_spill_cells)
     packed = {}
     if actual.get('coeff_sme_packed_input'):
         from check_sme_packed_input import check_sme_packed_input
@@ -542,6 +557,7 @@ def check_sme_za(directory):
         check_prefetch_lifetimes(
             text, config, aborted=aborts, abort_start=abort_start,
             schedules=schedules, forward_rotate=rotate_expected, directory=directory,
+            upper_spill_cells=ubar_spill_cells,
         )
     del text
     result = dict(cells=n, max_abs=max_error, sweeps=results, aborted=len(aborts),

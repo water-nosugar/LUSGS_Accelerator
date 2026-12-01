@@ -398,7 +398,7 @@ BaseCache::handleTimingReqMiss(PacketPtr pkt, MSHR *mshr, CacheBlk *blk,
                 // port and also takes into account the additional
                 // delay of the xbar.
                 mshr->allocateTarget(pkt, forward_time, order++,
-                                     allocOnFill(pkt->cmd));
+                                     allocOnFill(pkt));
                 if (mshr->getNumTargets() >= numTarget) {
                     noTargetMSHR = mshr;
                     setBlocked(Blocked_NoTargets);
@@ -603,8 +603,9 @@ BaseCache::recvTimingResp(PacketPtr pkt)
         DPRINTF(Cache, "Block for addr %#llx being updated in Cache\n",
                 pkt->getAddr());
 
-        const bool allocate = (writeAllocator && mshr->wasWholeLineWrite) ?
-            writeAllocator->allocate() : mshr->allocOnFill();
+        const bool allocate = mshr->allocOnFill() &&
+            (!(writeAllocator && mshr->wasWholeLineWrite) ||
+             writeAllocator->allocate());
         blk = handleFill(pkt, blk, writebacks, allocate);
         assert(blk != nullptr);
         ppFill->notify(CacheAccessProbeArg(pkt, accessor));
@@ -668,7 +669,16 @@ BaseCache::recvTimingResp(PacketPtr pkt)
 
         // if we used temp block, check to see if its valid and then clear it
         if (blk == tempBlock && tempBlock->isValid()) {
-            evictBlock(blk, writebacks);
+            if (pkt->req->isNoAllocate() && pkt->isInvalidate() &&
+                tempBlock->isSet(CacheBlk::DirtyBit)) {
+                // A non-allocating whole-line store has obtained ownership.
+                // Forward its new data without allocating at lower levels.
+                auto *wb = evictBlock(blk);
+                wb->req->setFlags(Request::NO_ALLOCATE);
+                writebacks.push_back(wb);
+            } else {
+                evictBlock(blk, writebacks);
+            }
         }
     }
 
@@ -1390,6 +1400,11 @@ BaseCache::access(PacketPtr pkt, CacheBlk *&blk, Cycles &lat,
 
         const bool has_old_data = blk && blk->isValid();
         if (!blk) {
+            if (pkt->req->isNoAllocate() &&
+                !mshrQueue.findMatch(pkt->getAddr(), pkt->isSecure())) {
+                incMissCount(pkt);
+                return false;
+            }
             // need to do a replacement
             blk = allocateBlock(pkt, writebacks);
             if (!blk) {

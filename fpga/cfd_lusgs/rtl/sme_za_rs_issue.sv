@@ -9,6 +9,7 @@ module sme_za_rs_issue #(
 ) (
     input  wire                         return_credit,
     input  wire                         mixed_kind,
+    input  wire                         avoid_filler_writeback,
     input  wire [$clog2(READ_IDS+1)-1:0] read_credits,
     input  wire [2:0]                   ingress_credits,
     input  wire [3*64-1:0]              nominal_writeback,
@@ -100,7 +101,10 @@ module sme_za_rs_issue #(
                     end else begin : filler
                         assign same_kind = mixed_kind || op == picked_kind[0];
                     end
+                    wire defer_filler = slot != 0 && avoid_filler_writeback &&
+                        (|critical) && writeback_conflict[leaf];
                     wire eligible = return_credit && valid[leaf] && op != 3 &&
+                        !defer_filler &&
                         (|row_mask) && (|cols[leaf*8 +: 8]) &&
                         same_kind && !(|(row_mask & used_rows[slot])) &&
                         !(|duplicate_latch) &&

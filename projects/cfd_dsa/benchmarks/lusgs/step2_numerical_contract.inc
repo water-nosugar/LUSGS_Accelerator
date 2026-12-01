@@ -43,11 +43,46 @@ apply_raw_input_pattern(Problem *p, const Config *cfg)
     }
 }
 
+// Residual of the original block tridiagonal linear system, before applying
+// either triangular factor of the LU-SGS splitting.
+static double
+raw_jacobian_relative_residual(const Problem *p, const double *dq)
+{
+    double residual_norm = 0, rhs_norm = 0;
+    for (size_t line = 0; line < p->lines; ++line) {
+        for (size_t cell = 0; cell < p->cells; ++cell) {
+            const double *d = mat_const_at(p->d_mat, p, line, cell);
+            const double *l = mat_const_at(p->l_mat, p, line, cell);
+            const double *u = mat_const_at(p->u_mat, p, line, cell);
+            const double *rhs = vec_const_at(p->rhs, p, line, cell);
+            const double *center = vec_const_at(dq, p, line, cell);
+            const double *left = cell ? vec_const_at(dq, p, line, cell-1) : NULL;
+            const double *right = cell+1 < p->cells ? vec_const_at(dq, p, line, cell+1) : NULL;
+            for (unsigned row = 0; row < N; ++row) {
+                double value = -rhs[row];
+                for (unsigned col = 0; col < N; ++col) {
+                    const unsigned j = row*N+col;
+                    value += d[j]*center[col];
+                    if (left)
+                        value += l[j]*left[col];
+                    if (right)
+                        value += u[j]*right[col];
+                }
+                residual_norm = hypot(residual_norm, value);
+                rhs_norm = hypot(rhs_norm, rhs[row]);
+            }
+        }
+    }
+    return rhs_norm ? residual_norm/rhs_norm : (residual_norm ? INFINITY : 0);
+}
+
 // Check the raw recurrence equations without calling the reference LU/TRSM.
 static double
-raw_recurrence_residual(const Problem *p, const double *y, const double *dq)
+raw_recurrence_residual_scaled(const Problem *p, const double *y, const double *dq,
+                               double *global)
 {
     double maximum = 0;
+    double f_max = 0, b_max = 0, f_scale = 0, b_scale = 0;
     for (size_t line = 0; line < p->lines; ++line) {
         for (size_t cell = 0; cell < p->cells; ++cell) {
             const double *d = mat_const_at(p->d_mat,p,line,cell);
@@ -76,8 +111,22 @@ raw_recurrence_residual(const Problem *p, const double *y, const double *dq)
                 if (!isfinite(f) || !isfinite(b) || !isfinite(fs) || !isfinite(bs)) return INFINITY;
                 maximum = fmax(maximum,fabs(f)/fmax(fs,1e-300));
                 maximum = fmax(maximum,fabs(b)/fmax(bs,1e-300));
+                if (global) {
+                    f_max = fmax(f_max, fabs(f));
+                    b_max = fmax(b_max, fabs(b));
+                    f_scale = fmax(f_scale, fs);
+                    b_scale = fmax(b_scale, bs);
+                }
             }
         }
     }
+    if (global)
+        *global = fmax(f_max/fmax(f_scale, 1e-300), b_max/fmax(b_scale, 1e-300));
     return maximum;
+}
+
+static double
+raw_recurrence_residual(const Problem *p, const double *y, const double *dq)
+{
+    return raw_recurrence_residual_scaled(p, y, dq, NULL);
 }

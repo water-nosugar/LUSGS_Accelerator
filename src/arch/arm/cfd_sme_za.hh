@@ -105,6 +105,7 @@ class CfdSmeZa
         uint64_t packStallCol = 0;
         uint64_t packStallReadPort = 0;
         uint64_t packStallIngress = 0;
+        uint64_t fillerWritebackDeferred = 0;
         uint64_t fmopaBundles = 0;
         uint64_t fmopaPeActive = 0;
     };
@@ -125,6 +126,7 @@ class CfdSmeZa
         unsigned maxSegments = 1;
         bool panelPack = false;
         bool mixedKind = false;
+        unsigned divUnits = 1;
     };
 
     struct Stats
@@ -161,14 +163,16 @@ class CfdSmeZa
                   bool warmBypass = false, bool criticalArb = false,
                   unsigned warmBaseMode = 0,
                   unsigned arrayMode = 0, unsigned maxSegments = 1,
-                  bool mixedKind = false, bool panelPack = false)
+                  bool mixedKind = false, bool panelPack = false,
+                  bool coldFrontierOpt = false)
     {
         const unsigned warmContexts = warmSingleTile ? 2 * contexts : contexts;
         const uint64_t arrayExtra =
             (arrayMode == 1 ? 128 :
              arrayMode == 2 ? 256 :
              arrayMode == 3 ? 256 + (maxSegments > 1 ? (maxSegments - 1) * 128 : 0) : 0) +
-            (mixedKind ? 128 : 0) + (panelPack ? 128 : 0);
+            (mixedKind ? 128 : 0) + (panelPack ? 128 : 0) +
+            (coldFrontierOpt ? 128 : 0);
         return (3 * contexts + 2) * 576 + (contexts + 2) * 128 +
                uint64_t(depth) * returnSlotBytes(arrayMode) +
                ingressPorts * 128 + 512 +
@@ -204,7 +208,7 @@ class CfdSmeZa
         peWriteUsed.fill(0);
         returnBlockedByPhase.fill(false);
         cycle = 0;
-        nextDiv = 0;
+        nextDiv.fill(0);
         peak = 0;
     }
 
@@ -214,7 +218,7 @@ class CfdSmeZa
         assert(pending.empty() && pending2d.empty());
         writebacksDue.clear();
         peWriteUsed.fill(0);
-        nextDiv = 0;
+        nextDiv.fill(0);
         stats = {};
         windows = {};
         stats2d = {};
@@ -364,6 +368,7 @@ class CfdSmeZa
     void notePackStallCol() { stats2d.packStallCol++; }
     void notePackStallIngress() { stats2d.packStallIngress++; }
     void notePackStallReadPort() { stats2d.packStallReadPort++; }
+    void noteFillerWritebackDeferred() { stats2d.fillerWritebackDeferred++; }
 
     static constexpr Kind
     opKind(Op2d op)
@@ -1177,6 +1182,14 @@ class CfdSmeZa
         return true;
     }
 
+    static bool
+    validPivot(double pivot, double epsilon)
+    {
+        const double magnitude = std::fabs(pivot);
+        return std::isfinite(pivot) && magnitude > epsilon &&
+            magnitude > 0x1p-1024;
+    }
+
     bool
     reciprocal(Position dst, unsigned column, double pivot, Phase phase)
     {
@@ -1185,8 +1198,9 @@ class CfdSmeZa
             return false;
         Row result{};
         result[column] = 1.0 / pivot;
+        assert(std::isfinite(result[column]));
         enqueue(dst, mask, result, Div, phase, cfg.divLatency);
-        nextDiv = cycle + cfg.divIi;
+        nextDiv[nextDivider()] = cycle + cfg.divIi;
         return true;
     }
 
@@ -1356,7 +1370,12 @@ class CfdSmeZa
     std::array<unsigned, PhaseCount> issuedNow{};
     std::array<uint8_t, Width> peWriteUsed{};
     std::array<bool, PhaseCount> returnBlockedByPhase{};
-    uint64_t cycle = 0, nextDiv = 0;
+    uint64_t cycle = 0;
+    std::array<uint64_t, 2> nextDiv{};
+    unsigned nextDivider() const
+    {
+        return cfg.divUnits == 2 && nextDiv[1] < nextDiv[0] ? 1 : 0;
+    }
     unsigned lanes = 0, reads = 0, writes = 0, ingress = 0, peak = 0;
     unsigned offeredNow = 0;
     bool dependencyNow = false, blockedReturnNow = false, verticalWriteUsed = false;
@@ -1560,7 +1579,7 @@ class CfdSmeZa
             return stall(phase, Dependency);
         }
         if (kind == Div) {
-            if (cycle < nextDiv)
+            if (cycle < nextDiv[nextDivider()])
                 return stall(phase, Divider);
         } else {
             const unsigned active = words(mask);

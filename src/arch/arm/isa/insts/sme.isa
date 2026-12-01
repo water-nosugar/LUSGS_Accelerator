@@ -567,7 +567,10 @@ let {{
     # FMOPA (non-widening)
     fmopxCode = '''
         auto tile = getTile<TPDElem>(ZA, imm);
-        FPSCR fpscr = (FPSCR) Fpscr;
+        const FPCR fpcr = Fpcr;
+        FPSCR fp_control = uint32_t(fpcr);
+        // ZA arithmetic produces Default NaNs and leaves FPSR unchanged.
+        fp_control.dn = 1;
 
         for (int j = 0; j < eCount; ++j) {
             if (!GpOp1_xd[j]) {
@@ -575,22 +578,17 @@ let {{
             }
 
             TPDElem val1 = AA64FpOp1_xd[j];
+        #if %s
+            val1 = fplibNeg(val1, fpcr);
+        #endif
 
             for (int i = 0; i < eCount; ++i) {
                 if (!GpOp2_xd[i]) {
                     continue;
                 }
 
-                TPDElem val2 = AA64FpOp2_xd[i];
-
-        #if %s
-                val2 = fplibNeg(val2);
-        #endif
-
-                TPDElem res = fplibMul(val1, val2, fpscr);
-
-                tile[j][i] = fplibAdd(tile[j][i],
-                                      res, fpscr);
+                tile[j][i] = fplibMulAdd(tile[j][i], val1, AA64FpOp2_xd[i],
+                                         fp_control, fpcr);
             }
         }
         '''

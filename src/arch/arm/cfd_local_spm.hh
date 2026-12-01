@@ -36,6 +36,14 @@ enum class CfdSpmRequester : uint8_t
     CoeffDrain,
 };
 
+enum class CfdDmaAccess
+{
+    Normal,
+    CoefficientInput,
+    StreamInput,
+    StreamWrite,
+};
+
 enum class CfdSpmMatrix : uint8_t
 {
     Unknown,
@@ -162,7 +170,8 @@ class CfdLocalSpm : public SimObject
     CfdSpmPacketIssue issueDma(
         ThreadContext *tc, bool write, Addr vaddr, unsigned bytes,
         uint8_t *data, uint64_t outstanding,
-        std::function<void(uint64_t)> completion);
+        std::function<void(uint64_t)> completion,
+        CfdDmaAccess access = CfdDmaAccess::Normal);
     unsigned dmaChunkSize(
         ThreadContext *tc, Addr vaddr, unsigned requested) const;
     uint64_t dmaOutstanding() const { return dmaLivePackets; }
@@ -832,6 +841,8 @@ class CfdLocalSpm : public SimObject
     statistics::Scalar lusgsControllerPathAUtilization;
     statistics::Scalar lusgsControllerTrsv5Utilization;
     statistics::Scalar lusgsControllerVec5Utilization;
+
+    RequestorID coeffInputRequestorId;
 };
 
 CfdLocalSpm *getCfdLocalSpm();

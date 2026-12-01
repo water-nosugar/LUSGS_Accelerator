@@ -262,6 +262,9 @@ class Request : public Extensible<Request>
         /** TLBI_EXT_SYNC_COMP seems to be the largest value
             of FlagsType, so HAS_NO_ADDR's value is that << 1 */
         HAS_NO_ADDR                = 0x0001000000000000,
+        /** Coherent streaming access. Existing lines can satisfy the
+         * request, but a miss does not require cache residency. */
+        NO_ALLOCATE                = 0x0002000000000000,
         // clang-format on
     };
     static const FlagsType STORE_NO_DATA = CACHE_BLOCK_ZERO |
@@ -1023,6 +1026,7 @@ class Request : public Extensible<Request>
         only; setting flags should be done via setFlags(). */
     bool isUncacheable() const { return _flags.isSet(UNCACHEABLE); }
     bool isStrictlyOrdered() const { return _flags.isSet(STRICT_ORDER); }
+    bool isNoAllocate() const { return _flags.isSet(NO_ALLOCATE); }
     bool isInstFetch() const { return _flags.isSet(INST_FETCH); }
     bool hasNoAddr() const { return _flags.isSet(HAS_NO_ADDR); }
     bool

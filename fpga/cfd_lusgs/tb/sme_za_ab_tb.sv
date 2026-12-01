@@ -9,6 +9,7 @@ module sme_za_ab_tb;
     localparam ROW_BITS = 8 * 64;
 
     reg return_credit, mixed_kind;
+    reg avoid_filler_writeback = 0;
     reg [4:0] read_credits;
     reg [2:0] ingress_credits;
     reg [3*64-1:0] nominal_writeback;

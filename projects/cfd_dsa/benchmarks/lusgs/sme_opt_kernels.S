@@ -7,6 +7,8 @@
 //   column-major export and direct LU-to-TRSM column feeding.
 
 .text
+#include "grid_phase_time.inc"
+#include "step2_pivot_asm.inc"
 
 // Helper macro: in-ZA 5-column panel TRSM in za2.d using LU columns in za1v.d
 // and reciprocals in z5. Predicates: p0=0x1f, p1=0x1e, p2=0x1c, p3=0x18,
@@ -77,10 +79,11 @@
 // int sme_opt_preprocess_line(
 //     size_t cells, int transformed,
 //     const double *d_mat, const double *l_mat, const double *u_mat,
-//     double *lu_col, double *recip, double *lbar_col, double *ubar_col)
+//     double *lu_col, double *recip, double *lbar_col, double *ubar_col, double pivot_floor)
 .global sme_opt_preprocess_line
 .type sme_opt_preprocess_line,%function
 sme_opt_preprocess_line:
+    fmov x17, d0                // pivot floor, preserved across SMSTART
     ldr x15, [sp]               // 9th arg: ubar_col
     sub sp, sp, #144
     stp x19, x20, [sp, #0]
@@ -138,10 +141,7 @@ sme_opt_preprocess_line:
     // k = 0
     mov w12, #0
     mov z0.d, p0/m, za1h.d[w12, 0]
-    fmov x11, d0
-    and x13, x11, x14; cmp x13, x14; b.eq .Lsme_prep_fail
-    fcmp d0, #0.0; b.eq .Lsme_prep_fail
-    fdiv d16, d31, d0
+    CFD_PIVOT_RECIPROCAL d0, .Lsme_prep_fail
     str d16, [x25, #0]
     dup z16.d, z16.d[0]
     fmul z0.d, p1/m, z0.d, z16.d
@@ -153,10 +153,7 @@ sme_opt_preprocess_line:
     mov w12, #1
     mov z0.d, p0/m, za1h.d[w12, 0]
     dup z16.d, z0.d[1]
-    fmov x11, d16
-    and x13, x11, x14; cmp x13, x14; b.eq .Lsme_prep_fail
-    fcmp d16, #0.0; b.eq .Lsme_prep_fail
-    fdiv d16, d31, d16
+    CFD_PIVOT_RECIPROCAL d16, .Lsme_prep_fail
     str d16, [x25, #8]
     dup z16.d, z16.d[0]
     fmul z0.d, p2/m, z0.d, z16.d
@@ -168,10 +165,7 @@ sme_opt_preprocess_line:
     mov w12, #2
     mov z0.d, p0/m, za1h.d[w12, 0]
     dup z16.d, z0.d[2]
-    fmov x11, d16
-    and x13, x11, x14; cmp x13, x14; b.eq .Lsme_prep_fail
-    fcmp d16, #0.0; b.eq .Lsme_prep_fail
-    fdiv d16, d31, d16
+    CFD_PIVOT_RECIPROCAL d16, .Lsme_prep_fail
     str d16, [x25, #16]
     dup z16.d, z16.d[0]
     fmul z0.d, p3/m, z0.d, z16.d
@@ -183,10 +177,7 @@ sme_opt_preprocess_line:
     mov w12, #3
     mov z0.d, p0/m, za1h.d[w12, 0]
     dup z16.d, z0.d[3]
-    fmov x11, d16
-    and x13, x11, x14; cmp x13, x14; b.eq .Lsme_prep_fail
-    fcmp d16, #0.0; b.eq .Lsme_prep_fail
-    fdiv d16, d31, d16
+    CFD_PIVOT_RECIPROCAL d16, .Lsme_prep_fail
     str d16, [x25, #24]
     dup z16.d, z16.d[0]
     fmul z0.d, p4/m, z0.d, z16.d
@@ -198,10 +189,7 @@ sme_opt_preprocess_line:
     mov w12, #4
     mov z0.d, p0/m, za1h.d[w12, 0]
     dup z16.d, z0.d[4]
-    fmov x11, d16
-    and x13, x11, x14; cmp x13, x14; b.eq .Lsme_prep_fail
-    fcmp d16, #0.0; b.eq .Lsme_prep_fail
-    fdiv d16, d31, d16
+    CFD_PIVOT_RECIPROCAL d16, .Lsme_prep_fail
     str d16, [x25, #32]
 
     // Export LU columns directly via vertical ZA reads (zero transpose!)
@@ -285,6 +273,15 @@ sme_opt_preprocess_line:
 .global sme_opt_sweep_pretransform_line
 .type sme_opt_sweep_pretransform_line,%function
 sme_opt_sweep_pretransform_line:
+    mov x17, xzr
+    b .Lsme_sweep
+.size sme_opt_sweep_pretransform_line, .-sme_opt_sweep_pretransform_line
+
+.global sme_opt_sweep_timed
+.type sme_opt_sweep_timed,%function
+sme_opt_sweep_timed:
+    ldr x17, [sp]               // ninth argument: forward-end timestamp
+.Lsme_sweep:
     stp d8,  d9,  [sp, #-64]!
     stp d10, d11, [sp, #16]
     stp d12, d13, [sp, #32]
@@ -404,6 +401,7 @@ sme_opt_sweep_pretransform_line:
     b .Lsme_fwd_loop
 
 .Lsme_back_init:
+    GRID_MARK_FORWARD_END
     sub x9, x0, #1
     mov x13, #40
     mul x14, x9, x13
@@ -446,5 +444,5 @@ sme_opt_sweep_pretransform_line:
     ldp d10, d11, [sp, #16]
     ldp d8,  d9,  [sp], #64
     ret
-.size sme_opt_sweep_pretransform_line, .-sme_opt_sweep_pretransform_line
+.size sme_opt_sweep_timed, .-sme_opt_sweep_timed
 .section .note.GNU-stack,"",%progbits

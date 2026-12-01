@@ -437,11 +437,14 @@ class BaseCache : public ClockedObject
      * like a writeback), the original target packet came from a
      * non-caching source, or if we are performing a prefetch or LLSC.
      *
-     * @param cmd Command of the incoming requesting packet
+     * @param pkt Incoming requesting packet
      * @return Whether we should allocate on the fill
      */
-    inline bool allocOnFill(MemCmd cmd) const
+    inline bool allocOnFill(PacketPtr pkt) const
     {
+        if (pkt->req->isNoAllocate())
+            return false;
+        const MemCmd cmd = pkt->cmd;
         return clusivity == enums::mostly_incl ||
             cmd == MemCmd::WriteLineReq ||
             cmd == MemCmd::ReadReq ||
@@ -1176,7 +1179,7 @@ class BaseCache : public ClockedObject
     {
         MSHR *mshr = mshrQueue.allocate(pkt->getBlockAddr(blkSize), blkSize,
                                         pkt, time, order++,
-                                        allocOnFill(pkt->cmd));
+                                        allocOnFill(pkt));
 
         if (mshrQueue.isFull()) {
             setBlocked((BlockedCause)MSHRQueue_MSHRs);

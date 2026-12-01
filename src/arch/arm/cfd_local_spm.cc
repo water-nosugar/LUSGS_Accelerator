@@ -1204,6 +1204,7 @@ CfdLocalSpm::CfdLocalSpm(const CfdLocalSpmParams &params)
     dmaPort.setTimingCallbacks(
         [this](PacketPtr pkt) { return recvDmaTimingResp(pkt); },
         [this] { recvDmaReqRetry(); });
+    coeffInputRequestorId = system->getRequestorId(this, "coeff_input");
     localSpmInstance = this;
 }
 
@@ -1321,7 +1322,7 @@ CfdSpmPacketIssue
 CfdLocalSpm::issueDma(
     ThreadContext *tc, bool write, Addr vaddr, unsigned bytes,
     uint8_t *data, uint64_t outstanding,
-    std::function<void(uint64_t)> completion)
+    std::function<void(uint64_t)> completion, CfdDmaAccess access)
 {
     CfdSpmPacketIssue result;
     if (!tc || !tc->getProcessPtr() || !bytes || !data)
@@ -1344,8 +1345,21 @@ CfdLocalSpm::issueDma(
         return result;
     }
 
+    const bool input = access == CfdDmaAccess::CoefficientInput ||
+                       access == CfdDmaAccess::StreamInput;
+    const bool streaming = access == CfdDmaAccess::StreamInput ||
+                           access == CfdDmaAccess::StreamWrite;
+    const unsigned lineBytes = system->cacheLineSize();
+    panic_if((input && write) ||
+             (access == CfdDmaAccess::StreamWrite &&
+              (!write || bytes != lineBytes || paddr % lineBytes)),
+             "CFD invalid coherent DMA policy");
+
+    Request::Flags flags = Request::PHYSICAL;
+    if (streaming)
+        flags.set(Request::NO_ALLOCATE);
     RequestPtr req = std::make_shared<Request>(
-        paddr, bytes, Request::PHYSICAL, dmaRequestorId);
+        paddr, bytes, flags, input ? coeffInputRequestorId : dmaRequestorId);
     PacketPtr pkt = new Packet(req, write ? MemCmd::WriteReq :
                                             MemCmd::ReadReq);
     pkt->dataStatic(data);

@@ -28,7 +28,8 @@ struct Sme2dBundleChoice
 
 inline Sme2dBundleChoice
 selectSme2dBundle(CfdSmeZa &smeZa, const Sme2dCandidateMeta *offers,
-                  unsigned offerCount, unsigned candidateWindow)
+                  unsigned offerCount, unsigned candidateWindow,
+                  bool avoidFillerWriteback = false)
 {
     Sme2dBundleChoice result{};
     if (!smeZa.is2d() || !offerCount)
@@ -192,6 +193,13 @@ selectSme2dBundle(CfdSmeZa &smeZa, const Sme2dCandidateMeta *offers,
                     pickedReadCount + needRd > availReads) {
                     anyIngressBlocked |= usedIngress + needIng > availIngress;
                     anyReadBlocked |= pickedReadCount + needRd > availReads;
+                    continue;
+                }
+                // Preserve progress of the anchor and critical feedback.
+                // An optional filler can wait for an unoccupied return cycle.
+                if (avoidFillerWriteback && c.critGroup &&
+                    operands[idx].writebackConflict) {
+                    smeZa.noteFillerWritebackDeferred();
                     continue;
                 }
                 if (bestCand == end || fillerKey(idx) < fillerKey(bestCand))

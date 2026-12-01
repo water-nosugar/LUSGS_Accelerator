@@ -1,0 +1,771 @@
+{
+  "s0-spill65": {
+    "cells": 65,
+    "wall_seconds": 46.477,
+    "gem5_sha256": "d1cc65b7225893fda4f8340e4dfe7a691d6712289bb95d8ae5eeb4facac77a67",
+    "guest_sha256": "14bb085db626cef7dcabd01858de14215f95b13c9ff8ac0d69acdcf662ddf91a",
+    "input_sha256": "dba2fb853fff0b5c1eafbe4c59c4eb0747783ec73b58620324e3dfaeb837d196",
+    "max_abs": 1.1102230246251565e-16,
+    "result_hashes": [
+      "7ea5bc24b04f44a9"
+    ],
+    "cache_cell_limit": 0,
+    "rounds": [
+      {
+        "guest_cycles": 7744,
+        "residual": 3.061306887815563e-16,
+        "y_reload_bytes": 1760,
+        "ubar_reload_bytes": 6400,
+        "frontier_cycles": {
+          "final_visibility": 509,
+          "backward_feedback": 1138,
+          "backward_tile": 15,
+          "backward_upper": 23,
+          "backward_spm": 4,
+          "lbar_correction": 1126,
+          "forward_progress": 65,
+          "forward_combine_or_publish": 1,
+          "lu_or_solve_context": 7,
+          "rhs_b_compute": 626,
+          "input_dma_spm": 827,
+          "admission_or_interface": 112
+        },
+        "scheduler_counts": {
+          "sme_context_full": 7886
+        },
+        "cycles": 4453,
+        "cycles_per_cell": 68.50769230769231,
+        "guest_cycles_per_cell": 119.13846153846154,
+        "phase_cycles": {
+          "descriptor": 108,
+          "preprocess_and_forward": 2655,
+          "backward": 1180,
+          "output_retirement": 510
+        },
+        "contexts": 8,
+        "write_ports": 3,
+        "div_ii": 4,
+        "upper_resident_cells": 32,
+        "upper_spill_cells": 32,
+        "upper_resident_bytes": 8960,
+        "ubar_write_bytes": 6400,
+        "spm_capacity": 544000,
+        "spm_used": 543872,
+        "cache_bytes": 0,
+        "pe_utilization": 0.09342367505052773
+      }
+    ]
+  },
+  "s3-k1-nocache65": {
+    "cells": 65,
+    "wall_seconds": 96.822,
+    "gem5_sha256": "d1cc65b7225893fda4f8340e4dfe7a691d6712289bb95d8ae5eeb4facac77a67",
+    "guest_sha256": "14bb085db626cef7dcabd01858de14215f95b13c9ff8ac0d69acdcf662ddf91a",
+    "input_sha256": "dba2fb853fff0b5c1eafbe4c59c4eb0747783ec73b58620324e3dfaeb837d196",
+    "max_abs": 1.1102230246251565e-16,
+    "result_hashes": [
+      "7ea5bc24b04f44a9",
+      "b5b1db1d24e62e6b",
+      "03e4020f7349843e",
+      "c79bccc22283acc0"
+    ],
+    "cache_cell_limit": 65,
+    "rounds": [
+      {
+        "guest_cycles": 7516,
+        "residual": 3.061306887815563e-16,
+        "y_reload_bytes": 0,
+        "ubar_reload_bytes": 0,
+        "frontier_cycles": {
+          "final_visibility": 216,
+          "backward_feedback": 1152,
+          "backward_tile": 1,
+          "backward_upper": 23,
+          "backward_spm": 4,
+          "lbar_correction": 1127,
+          "forward_progress": 65,
+          "forward_combine_or_publish": 1,
+          "lu_or_solve_context": 1,
+          "rhs_b_compute": 211,
+          "input_dma_spm": 597,
+          "admission_or_interface": 112
+        },
+        "scheduler_counts": {
+          "sme_context_full": 14831
+        },
+        "cycles": 3510,
+        "cycles_per_cell": 54.0,
+        "guest_cycles_per_cell": 115.63076923076923,
+        "phase_cycles": {
+          "descriptor": 108,
+          "preprocess_and_forward": 2005,
+          "backward": 1180,
+          "output_retirement": 217
+        },
+        "contexts": 8,
+        "write_ports": 3,
+        "div_ii": 4,
+        "upper_resident_cells": 64,
+        "upper_spill_cells": 0,
+        "upper_resident_bytes": 17920,
+        "ubar_write_bytes": 0,
+        "spm_capacity": 3407872,
+        "spm_used": 554624,
+        "cache_bytes": 0,
+        "pe_utilization": 0.11852297008547008
+      },
+      {
+        "guest_cycles": 6688,
+        "residual": 2.57301213967927e-16,
+        "y_reload_bytes": 0,
+        "ubar_reload_bytes": 0,
+        "frontier_cycles": {
+          "final_visibility": 216,
+          "backward_feedback": 1152,
+          "backward_tile": 1,
+          "backward_upper": 23,
+          "backward_spm": 4,
+          "lbar_correction": 1131,
+          "forward_progress": 65,
+          "forward_combine_or_publish": 1,
+          "lu_or_solve_context": 1,
+          "rhs_b_compute": 259,
+          "input_dma_spm": 594,
+          "admission_or_interface": 114
+        },
+        "scheduler_counts": {
+          "sme_context_full": 15604
+        },
+        "cycles": 3561,
+        "cycles_per_cell": 54.784615384615385,
+        "guest_cycles_per_cell": 102.8923076923077,
+        "phase_cycles": {
+          "descriptor": 110,
+          "preprocess_and_forward": 2054,
+          "backward": 1180,
+          "output_retirement": 217
+        },
+        "contexts": 8,
+        "write_ports": 3,
+        "div_ii": 4,
+        "upper_resident_cells": 64,
+        "upper_spill_cells": 0,
+        "upper_resident_bytes": 17920,
+        "ubar_write_bytes": 0,
+        "spm_capacity": 3407872,
+        "spm_used": 554624,
+        "cache_bytes": 0,
+        "pe_utilization": 0.1168255054759899
+      },
+      {
+        "guest_cycles": 7604,
+        "residual": 2.4022897731468385e-16,
+        "y_reload_bytes": 0,
+        "ubar_reload_bytes": 0,
+        "frontier_cycles": {
+          "final_visibility": 212,
+          "backward_feedback": 1152,
+          "backward_tile": 1,
+          "backward_upper": 23,
+          "backward_spm": 4,
+          "lbar_correction": 1134,
+          "forward_progress": 65,
+          "forward_combine_or_publish": 1,
+          "lu_or_solve_context": 1,
+          "rhs_b_compute": 246,
+          "input_dma_spm": 594,
+          "admission_or_interface": 112
+        },
+        "scheduler_counts": {
+          "sme_context_full": 15598
+        },
+        "cycles": 3545,
+        "cycles_per_cell": 54.53846153846154,
+        "guest_cycles_per_cell": 116.98461538461538,
+        "phase_cycles": {
+          "descriptor": 108,
+          "preprocess_and_forward": 2044,
+          "backward": 1180,
+          "output_retirement": 213
+        },
+        "contexts": 8,
+        "write_ports": 3,
+        "div_ii": 4,
+        "upper_resident_cells": 64,
+        "upper_spill_cells": 0,
+        "upper_resident_bytes": 17920,
+        "ubar_write_bytes": 0,
+        "spm_capacity": 3407872,
+        "spm_used": 554624,
+        "cache_bytes": 0,
+        "pe_utilization": 0.11735278561354019
+      },
+      {
+        "guest_cycles": 7608,
+        "residual": 2.564809888808306e-16,
+        "y_reload_bytes": 0,
+        "ubar_reload_bytes": 0,
+        "frontier_cycles": {
+          "final_visibility": 212,
+          "backward_feedback": 1152,
+          "backward_tile": 1,
+          "backward_upper": 23,
+          "backward_spm": 4,
+          "lbar_correction": 1129,
+          "forward_progress": 65,
+          "forward_combine_or_publish": 1,
+          "lu_or_solve_context": 1,
+          "rhs_b_compute": 218,
+          "input_dma_spm": 595,
+          "admission_or_interface": 112
+        },
+        "scheduler_counts": {
+          "sme_context_full": 14806
+        },
+        "cycles": 3513,
+        "cycles_per_cell": 54.04615384615385,
+        "guest_cycles_per_cell": 117.04615384615384,
+        "phase_cycles": {
+          "descriptor": 108,
+          "preprocess_and_forward": 2012,
+          "backward": 1180,
+          "output_retirement": 213
+        },
+        "contexts": 8,
+        "write_ports": 3,
+        "div_ii": 4,
+        "upper_resident_cells": 64,
+        "upper_spill_cells": 0,
+        "upper_resident_bytes": 17920,
+        "ubar_write_bytes": 0,
+        "spm_capacity": 3407872,
+        "spm_used": 554624,
+        "cache_bytes": 0,
+        "pe_utilization": 0.11842175491033305
+      }
+    ]
+  },
+  "a1-k1-nocache": {
+    "cells": 4096,
+    "wall_seconds": 494.821,
+    "gem5_sha256": "d1cc65b7225893fda4f8340e4dfe7a691d6712289bb95d8ae5eeb4facac77a67",
+    "guest_sha256": "14bb085db626cef7dcabd01858de14215f95b13c9ff8ac0d69acdcf662ddf91a",
+    "input_sha256": "a98b34fa9fbee6f34abe38bc861594cd4a024df878f1aec4cd851645b1639964",
+    "max_abs": 1.6653345369377348e-16,
+    "result_hashes": [
+      "5753cf067391c114"
+    ],
+    "cache_cell_limit": 0,
+    "rounds": [
+      {
+        "guest_cycles": 204454,
+        "residual": 3.5122291803909614e-16,
+        "y_reload_bytes": 156160,
+        "ubar_reload_bytes": 0,
+        "frontier_cycles": {
+          "final_visibility": 405,
+          "backward_feedback": 73584,
+          "backward_tile": 127,
+          "backward_upper": 23,
+          "backward_spm": 4,
+          "lbar_correction": 72583,
+          "forward_progress": 4096,
+          "forward_combine_or_publish": 1,
+          "lu_or_solve_context": 42,
+          "rhs_b_compute": 43424,
+          "input_dma_spm": 6824,
+          "admission_or_interface": 114
+        },
+        "scheduler_counts": {
+          "summary_snapshot_full": 11,
+          "output_ring_full": 452,
+          "sme_context_full": 26845
+        },
+        "cycles": 201227,
+        "cycles_per_cell": 49.127685546875,
+        "guest_cycles_per_cell": 49.91552734375,
+        "phase_cycles": {
+          "descriptor": 110,
+          "preprocess_and_forward": 126973,
+          "backward": 73738,
+          "output_retirement": 406
+        },
+        "contexts": 8,
+        "write_ports": 3,
+        "div_ii": 4,
+        "upper_resident_cells": 4095,
+        "upper_spill_cells": 0,
+        "upper_resident_bytes": 1146600,
+        "ubar_write_bytes": 0,
+        "spm_capacity": 3407872,
+        "spm_used": 1683304,
+        "cache_bytes": 0,
+        "pe_utilization": 0.13196306285935783
+      }
+    ]
+  },
+  "a2-frontier": {
+    "cells": 4096,
+    "wall_seconds": 496.027,
+    "gem5_sha256": "d1cc65b7225893fda4f8340e4dfe7a691d6712289bb95d8ae5eeb4facac77a67",
+    "guest_sha256": "14bb085db626cef7dcabd01858de14215f95b13c9ff8ac0d69acdcf662ddf91a",
+    "input_sha256": "a98b34fa9fbee6f34abe38bc861594cd4a024df878f1aec4cd851645b1639964",
+    "max_abs": 1.6653345369377348e-16,
+    "result_hashes": [
+      "5753cf067391c114"
+    ],
+    "cache_cell_limit": 0,
+    "rounds": [
+      {
+        "guest_cycles": 204526,
+        "residual": 3.5122291803909614e-16,
+        "y_reload_bytes": 156160,
+        "ubar_reload_bytes": 0,
+        "frontier_cycles": {
+          "final_visibility": 405,
+          "backward_feedback": 73584,
+          "backward_tile": 127,
+          "backward_upper": 23,
+          "backward_spm": 4,
+          "lbar_correction": 72765,
+          "forward_progress": 4096,
+          "forward_combine_or_publish": 1,
+          "lu_or_solve_context": 27,
+          "rhs_b_compute": 43890,
+          "input_dma_spm": 6264,
+          "admission_or_interface": 114
+        },
+        "scheduler_counts": {
+          "output_ring_full": 358,
+          "sme_context_full": 29814
+        },
+        "cycles": 201300,
+        "cycles_per_cell": 49.1455078125,
+        "guest_cycles_per_cell": 49.93310546875,
+        "phase_cycles": {
+          "descriptor": 110,
+          "preprocess_and_forward": 127046,
+          "backward": 73738,
+          "output_retirement": 406
+        },
+        "contexts": 8,
+        "write_ports": 3,
+        "div_ii": 4,
+        "upper_resident_cells": 4095,
+        "upper_spill_cells": 0,
+        "upper_resident_bytes": 1146600,
+        "ubar_write_bytes": 0,
+        "spm_capacity": 3407872,
+        "spm_used": 1683432,
+        "cache_bytes": 0,
+        "pe_utilization": 0.13191520740188772
+      }
+    ]
+  },
+  "a3-ctx12": {
+    "cells": 4096,
+    "wall_seconds": 499.064,
+    "gem5_sha256": "d1cc65b7225893fda4f8340e4dfe7a691d6712289bb95d8ae5eeb4facac77a67",
+    "guest_sha256": "14bb085db626cef7dcabd01858de14215f95b13c9ff8ac0d69acdcf662ddf91a",
+    "input_sha256": "a98b34fa9fbee6f34abe38bc861594cd4a024df878f1aec4cd851645b1639964",
+    "max_abs": 1.6653345369377348e-16,
+    "result_hashes": [
+      "5753cf067391c114"
+    ],
+    "cache_cell_limit": 0,
+    "rounds": [
+      {
+        "guest_cycles": 204578,
+        "residual": 3.5122291803909614e-16,
+        "y_reload_bytes": 156160,
+        "ubar_reload_bytes": 0,
+        "frontier_cycles": {
+          "final_visibility": 405,
+          "backward_feedback": 73584,
+          "backward_tile": 127,
+          "backward_upper": 23,
+          "backward_spm": 4,
+          "lbar_correction": 72824,
+          "forward_progress": 4096,
+          "forward_combine_or_publish": 1,
+          "lu_or_solve_context": 47,
+          "rhs_b_compute": 43673,
+          "input_dma_spm": 6453,
+          "admission_or_interface": 114
+        },
+        "scheduler_counts": {
+          "output_ring_full": 355,
+          "sme_context_full": 8848
+        },
+        "cycles": 201351,
+        "cycles_per_cell": 49.157958984375,
+        "guest_cycles_per_cell": 49.94580078125,
+        "phase_cycles": {
+          "descriptor": 110,
+          "preprocess_and_forward": 127097,
+          "backward": 73738,
+          "output_retirement": 406
+        },
+        "contexts": 12,
+        "write_ports": 3,
+        "div_ii": 4,
+        "upper_resident_cells": 4095,
+        "upper_spill_cells": 0,
+        "upper_resident_bytes": 1146600,
+        "ubar_write_bytes": 0,
+        "spm_capacity": 3407872,
+        "spm_used": 1692392,
+        "cache_bytes": 0,
+        "pe_utilization": 0.13188179472662168
+      }
+    ]
+  },
+  "a4-ctx16": {
+    "cells": 4096,
+    "wall_seconds": 485.172,
+    "gem5_sha256": "d1cc65b7225893fda4f8340e4dfe7a691d6712289bb95d8ae5eeb4facac77a67",
+    "guest_sha256": "14bb085db626cef7dcabd01858de14215f95b13c9ff8ac0d69acdcf662ddf91a",
+    "input_sha256": "a98b34fa9fbee6f34abe38bc861594cd4a024df878f1aec4cd851645b1639964",
+    "max_abs": 1.6653345369377348e-16,
+    "result_hashes": [
+      "5753cf067391c114"
+    ],
+    "cache_cell_limit": 0,
+    "rounds": [
+      {
+        "guest_cycles": 204506,
+        "residual": 3.5122291803909614e-16,
+        "y_reload_bytes": 156160,
+        "ubar_reload_bytes": 0,
+        "frontier_cycles": {
+          "final_visibility": 405,
+          "backward_feedback": 73584,
+          "backward_tile": 127,
+          "backward_upper": 23,
+          "backward_spm": 4,
+          "lbar_correction": 72777,
+          "forward_progress": 4096,
+          "forward_combine_or_publish": 1,
+          "lu_or_solve_context": 38,
+          "rhs_b_compute": 43566,
+          "input_dma_spm": 6545,
+          "admission_or_interface": 114
+        },
+        "scheduler_counts": {
+          "output_ring_full": 407,
+          "sme_context_full": 5628
+        },
+        "cycles": 201280,
+        "cycles_per_cell": 49.140625,
+        "guest_cycles_per_cell": 49.92822265625,
+        "phase_cycles": {
+          "descriptor": 110,
+          "preprocess_and_forward": 127026,
+          "backward": 73738,
+          "output_retirement": 406
+        },
+        "contexts": 16,
+        "write_ports": 3,
+        "div_ii": 4,
+        "upper_resident_cells": 4095,
+        "upper_spill_cells": 0,
+        "upper_resident_bytes": 1146600,
+        "ubar_write_bytes": 0,
+        "spm_capacity": 3407872,
+        "spm_used": 1701352,
+        "cache_bytes": 0,
+        "pe_utilization": 0.13192831503378377
+      }
+    ]
+  },
+  "a5-ctx12-w4": {
+    "cells": 4096,
+    "wall_seconds": 490.197,
+    "gem5_sha256": "d1cc65b7225893fda4f8340e4dfe7a691d6712289bb95d8ae5eeb4facac77a67",
+    "guest_sha256": "14bb085db626cef7dcabd01858de14215f95b13c9ff8ac0d69acdcf662ddf91a",
+    "input_sha256": "a98b34fa9fbee6f34abe38bc861594cd4a024df878f1aec4cd851645b1639964",
+    "max_abs": 1.6653345369377348e-16,
+    "result_hashes": [
+      "5753cf067391c114"
+    ],
+    "cache_cell_limit": 0,
+    "rounds": [
+      {
+        "guest_cycles": 204386,
+        "residual": 3.5122291803909614e-16,
+        "y_reload_bytes": 156160,
+        "ubar_reload_bytes": 0,
+        "frontier_cycles": {
+          "final_visibility": 405,
+          "backward_feedback": 73586,
+          "backward_tile": 127,
+          "backward_upper": 23,
+          "backward_spm": 4,
+          "lbar_correction": 72757,
+          "forward_progress": 4096,
+          "forward_combine_or_publish": 1,
+          "lu_or_solve_context": 27,
+          "rhs_b_compute": 43560,
+          "input_dma_spm": 6460,
+          "admission_or_interface": 114
+        },
+        "scheduler_counts": {
+          "output_ring_full": 293,
+          "sme_context_full": 8836
+        },
+        "cycles": 201160,
+        "cycles_per_cell": 49.111328125,
+        "guest_cycles_per_cell": 49.89892578125,
+        "phase_cycles": {
+          "descriptor": 110,
+          "preprocess_and_forward": 126904,
+          "backward": 73740,
+          "output_retirement": 406
+        },
+        "contexts": 12,
+        "write_ports": 4,
+        "div_ii": 4,
+        "upper_resident_cells": 4095,
+        "upper_spill_cells": 0,
+        "upper_resident_bytes": 1146600,
+        "ubar_write_bytes": 0,
+        "spm_capacity": 3407872,
+        "spm_used": 1692392,
+        "cache_bytes": 0,
+        "pe_utilization": 0.13200701555975344
+      }
+    ]
+  },
+  "a6-ctx12-div2": {
+    "cells": 4096,
+    "wall_seconds": 494.553,
+    "gem5_sha256": "d1cc65b7225893fda4f8340e4dfe7a691d6712289bb95d8ae5eeb4facac77a67",
+    "guest_sha256": "14bb085db626cef7dcabd01858de14215f95b13c9ff8ac0d69acdcf662ddf91a",
+    "input_sha256": "a98b34fa9fbee6f34abe38bc861594cd4a024df878f1aec4cd851645b1639964",
+    "max_abs": 1.6653345369377348e-16,
+    "result_hashes": [
+      "5753cf067391c114"
+    ],
+    "cache_cell_limit": 0,
+    "rounds": [
+      {
+        "guest_cycles": 204708,
+        "residual": 3.5122291803909614e-16,
+        "y_reload_bytes": 156160,
+        "ubar_reload_bytes": 0,
+        "frontier_cycles": {
+          "final_visibility": 405,
+          "backward_feedback": 73584,
+          "backward_tile": 127,
+          "backward_upper": 23,
+          "backward_spm": 4,
+          "lbar_correction": 72513,
+          "forward_progress": 4096,
+          "forward_combine_or_publish": 1,
+          "lu_or_solve_context": 38,
+          "rhs_b_compute": 43926,
+          "input_dma_spm": 6651,
+          "admission_or_interface": 114
+        },
+        "scheduler_counts": {
+          "output_ring_full": 1156,
+          "sme_context_full": 8054
+        },
+        "cycles": 201482,
+        "cycles_per_cell": 49.18994140625,
+        "guest_cycles_per_cell": 49.9775390625,
+        "phase_cycles": {
+          "descriptor": 110,
+          "preprocess_and_forward": 127228,
+          "backward": 73738,
+          "output_retirement": 406
+        },
+        "contexts": 12,
+        "write_ports": 3,
+        "div_ii": 2,
+        "upper_resident_cells": 4095,
+        "upper_spill_cells": 0,
+        "upper_resident_bytes": 1146600,
+        "ubar_write_bytes": 0,
+        "spm_capacity": 3407872,
+        "spm_used": 1692392,
+        "cache_bytes": 0,
+        "pe_utilization": 0.13179604753774532
+      }
+    ]
+  },
+  "a7-ctx16-w4-div2": {
+    "cells": 4096,
+    "wall_seconds": 480.259,
+    "gem5_sha256": "d1cc65b7225893fda4f8340e4dfe7a691d6712289bb95d8ae5eeb4facac77a67",
+    "guest_sha256": "14bb085db626cef7dcabd01858de14215f95b13c9ff8ac0d69acdcf662ddf91a",
+    "input_sha256": "a98b34fa9fbee6f34abe38bc861594cd4a024df878f1aec4cd851645b1639964",
+    "max_abs": 1.6653345369377348e-16,
+    "result_hashes": [
+      "5753cf067391c114"
+    ],
+    "cache_cell_limit": 0,
+    "rounds": [
+      {
+        "guest_cycles": 204478,
+        "residual": 3.5122291803909614e-16,
+        "y_reload_bytes": 156160,
+        "ubar_reload_bytes": 0,
+        "frontier_cycles": {
+          "final_visibility": 405,
+          "backward_feedback": 73586,
+          "backward_tile": 127,
+          "backward_upper": 23,
+          "backward_spm": 4,
+          "lbar_correction": 72532,
+          "forward_progress": 4096,
+          "forward_combine_or_publish": 1,
+          "lu_or_solve_context": 41,
+          "rhs_b_compute": 43766,
+          "input_dma_spm": 6556,
+          "admission_or_interface": 114
+        },
+        "scheduler_counts": {
+          "output_ring_full": 411,
+          "sme_context_full": 5508
+        },
+        "cycles": 201251,
+        "cycles_per_cell": 49.133544921875,
+        "guest_cycles_per_cell": 49.92138671875,
+        "phase_cycles": {
+          "descriptor": 110,
+          "preprocess_and_forward": 126995,
+          "backward": 73740,
+          "output_retirement": 406
+        },
+        "contexts": 16,
+        "write_ports": 4,
+        "div_ii": 2,
+        "upper_resident_cells": 4095,
+        "upper_spill_cells": 0,
+        "upper_resident_bytes": 1146600,
+        "ubar_write_bytes": 0,
+        "spm_capacity": 3407872,
+        "spm_used": 1701352,
+        "cache_bytes": 0,
+        "pe_utilization": 0.13194732572757403
+      }
+    ]
+  },
+  "s1-spill4096-tight": {
+    "cells": 4096,
+    "wall_seconds": 494.778,
+    "gem5_sha256": "d1cc65b7225893fda4f8340e4dfe7a691d6712289bb95d8ae5eeb4facac77a67",
+    "guest_sha256": "14bb085db626cef7dcabd01858de14215f95b13c9ff8ac0d69acdcf662ddf91a",
+    "input_sha256": "a98b34fa9fbee6f34abe38bc861594cd4a024df878f1aec4cd851645b1639964",
+    "max_abs": 1.6653345369377348e-16,
+    "result_hashes": [
+      "5753cf067391c114"
+    ],
+    "cache_cell_limit": 0,
+    "rounds": [
+      {
+        "guest_cycles": 216650,
+        "residual": 3.5122291803909614e-16,
+        "y_reload_bytes": 156160,
+        "ubar_reload_bytes": 300800,
+        "frontier_cycles": {
+          "final_visibility": 1126,
+          "backward_feedback": 73584,
+          "backward_tile": 127,
+          "backward_upper": 23,
+          "backward_spm": 4,
+          "lbar_correction": 72913,
+          "forward_progress": 4096,
+          "forward_combine_or_publish": 1,
+          "lu_or_solve_context": 83,
+          "rhs_b_compute": 52721,
+          "input_dma_spm": 8621,
+          "admission_or_interface": 114
+        },
+        "scheduler_counts": {
+          "output_ring_full": 50102,
+          "sme_context_full": 8609
+        },
+        "cycles": 213413,
+        "cycles_per_cell": 52.102783203125,
+        "guest_cycles_per_cell": 52.89306640625,
+        "phase_cycles": {
+          "descriptor": 110,
+          "preprocess_and_forward": 138438,
+          "backward": 73738,
+          "output_retirement": 1127
+        },
+        "contexts": 12,
+        "write_ports": 3,
+        "div_ii": 4,
+        "upper_resident_cells": 2591,
+        "upper_spill_cells": 1504,
+        "upper_resident_bytes": 725480,
+        "ubar_write_bytes": 300800,
+        "spm_capacity": 1310720,
+        "spm_used": 1309672,
+        "cache_bytes": 0,
+        "pe_utilization": 0.12442789919077095
+      }
+    ]
+  },
+  "s2-spill12288-325m": {
+    "cells": 12288,
+    "wall_seconds": 1369.715,
+    "gem5_sha256": "d1cc65b7225893fda4f8340e4dfe7a691d6712289bb95d8ae5eeb4facac77a67",
+    "guest_sha256": "14bb085db626cef7dcabd01858de14215f95b13c9ff8ac0d69acdcf662ddf91a",
+    "input_sha256": "6b2719266e3295fa0a7677a7b203f4472bc01a6d0df09aa3d1de40f483b5908b",
+    "max_abs": 1.6653345369377348e-16,
+    "result_hashes": [
+      "230872a636421e7d"
+    ],
+    "cache_cell_limit": 0,
+    "rounds": [
+      {
+        "guest_cycles": 623520,
+        "residual": 4.148002117448003e-16,
+        "y_reload_bytes": 483840,
+        "ubar_reload_bytes": 441600,
+        "frontier_cycles": {
+          "final_visibility": 709,
+          "backward_feedback": 220784,
+          "backward_tile": 383,
+          "backward_upper": 23,
+          "backward_spm": 4,
+          "lbar_correction": 218450,
+          "forward_progress": 12288,
+          "forward_combine_or_publish": 1,
+          "lu_or_solve_context": 169,
+          "rhs_b_compute": 145911,
+          "input_dma_spm": 21342,
+          "admission_or_interface": 114
+        },
+        "scheduler_counts": {
+          "output_ring_full": 77125,
+          "sme_context_full": 11064
+        },
+        "cycles": 620178,
+        "cycles_per_cell": 50.47021484375,
+        "guest_cycles_per_cell": 50.7421875,
+        "phase_cycles": {
+          "descriptor": 110,
+          "preprocess_and_forward": 398164,
+          "backward": 221194,
+          "output_retirement": 710
+        },
+        "contexts": 12,
+        "write_ports": 3,
+        "div_ii": 4,
+        "upper_resident_cells": 10079,
+        "upper_spill_cells": 2208,
+        "upper_resident_bytes": 2822120,
+        "ubar_write_bytes": 441600,
+        "spm_capacity": 3407872,
+        "spm_used": 3406312,
+        "cache_bytes": 0,
+        "pe_utilization": 0.12847042502313852
+      }
+    ]
+  }
+}

@@ -4,7 +4,7 @@ import copy
 from pathlib import Path
 import unittest
 
-from single_line_contract import line_storage_bytes
+from single_line_contract import line_storage_bytes, sme_packed_spill_storage
 from check_single_line_onchip import check_cached_ubar
 
 
@@ -60,6 +60,21 @@ class UbarCacheStorageTests(unittest.TestCase):
                                'adaptive', True, private_upper=False,
                                cache_tag_bytes=8),
             (7680, 65 * 408))
+
+
+class PackedSpillStorageTests(unittest.TestCase):
+    def test_exact_capacity_retains_all_vectors_and_upper_blocks(self):
+        available = 192*280 + 193*40 + 32*6*40
+        self.assertEqual(sme_packed_spill_storage(193, 'deferred', 5, 32, 6, available),
+                         (0, 192*280, 193*40))
+
+    def test_tight_capacity_spills_only_complete_tiles(self):
+        self.assertEqual(sme_packed_spill_storage(193, 'deferred', 5, 32, 6, 64976),
+                         (160, 32*280, 33*40))
+
+    def test_rejects_capacity_that_would_spill_partial_tail(self):
+        with self.assertRaisesRegex(ValueError, 'final tile'):
+            sme_packed_spill_storage(64, 'resident', 5, 32, 2, 32*2*240 + 40)
 
 
 class CachedUbarReadinessTests(unittest.TestCase):

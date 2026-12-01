@@ -2115,6 +2115,44 @@ DSACoeffPreprocessWait::generateDisassembly(
     return ss.str();
 }
 
+DSACoeffPreprocessTile::DSACoeffPreprocessTile(
+    ExtMachInst machInst, RegIndex released, RegIndex token, RegIndex ready)
+    : CFDDSABase("cfd_coeff_pre_tile", machInst, CFDDSALusgsCtrlOp),
+      releasedDest(released), tokenReg(token), readyReg(ready)
+{
+    flags[IsInteger] = 1;
+    flags[IsNonSpeculative] = 1;
+    _numSrcRegs = 2;
+    srcRegIdxArr[0] = intRegClass[tokenReg];
+    srcRegIdxArr[1] = intRegClass[readyReg];
+    _numDestRegs = 1;
+    destRegIdxArr[0] = intRegClass[releasedDest];
+    setRegIdxArrays(
+        reinterpret_cast<RegIdArrayPtr>(&DSACoeffPreprocessTile::srcRegIdxArr),
+        reinterpret_cast<RegIdArrayPtr>(&DSACoeffPreprocessTile::destRegIdxArr));
+}
+
+Fault
+DSACoeffPreprocessTile::execute(ExecContext *xc,
+                              trace::InstRecord *traceData) const
+{
+    const uint64_t token = xc->getRegOperand(this, 0);
+    const uint64_t ready = xc->getRegOperand(this, 1);
+    const uint64_t released = cfdCoeffPreprocessTile(xc, token, ready);
+    xc->setRegOperand(this, 0, &released);
+    return NoFault;
+}
+
+std::string
+DSACoeffPreprocessTile::generateDisassembly(
+    Addr pc, const loader::SymbolTable *symtab) const
+{
+    std::ostringstream ss;
+    ss << "cfd_coeff_pre_tile\tx" << (int)releasedDest
+       << ", x" << (int)tokenReg << ", x" << (int)readyReg;
+    return ss.str();
+}
+
 DSACoeffPreprocessCancel::DSACoeffPreprocessCancel(
     ExtMachInst machInst, RegIndex _statusDest, RegIndex _tokenReg)
     : CFDDSABase("cfd_coeff_cancel", machInst, CFDDSALusgsCtrlOp),

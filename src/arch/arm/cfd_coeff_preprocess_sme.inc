@@ -94,7 +94,7 @@ CfdCoeffPreprocessController::advanceSmeLu(
             if (!smeZa.read(diagonal, 1u << k, value, Sme::Lu))
                 return;
             const double pivot = value[k];
-            if (!std::isfinite(pivot) || std::fabs(pivot) <= req.desc.pivotEpsilon) {
+            if (!Sme::validPivot(pivot, req.desc.pivotEpsilon)) {
                 markFailed(req, CfdCoeffPreprocessStatus::LuFailure, "pivot");
                 return;
             }
@@ -1219,7 +1219,8 @@ CfdCoeffPreprocessController::advanceSmeReversePanel(
         // The on-chip job and its destination retain the write. The cold
         // feedback uses the exported registers, and the next generation
         // can see the cache only after all stores have retired.
-        auto &upper = lineCoeffCaches.at(line.desc.lineId).uBar[panel.cell];
+        auto &upper = lineCoeffCaches.at(line.desc.lineId)
+                          .uBar[panel.cell - line.smeUpperSpillCells];
         for (unsigned row = 0; row < N; ++row)
             for (unsigned col = 0; col < N; ++col)
                 upper[row*N+col] = operand.values[col][row];
@@ -1266,6 +1267,8 @@ CfdCoeffPreprocessController::processSmeReversePanels()
             const int64_t cell = line.backwardCell - ahead;
             if (cell < 0)
                 break;
+            if (!cellUsesLocalUpper(line, uint64_t(cell)))
+                continue;
             auto &operand = line.backwardOperands[cell % env.backwardOperandDepth];
             if (operand.cell != uint64_t(cell) || !operand.smePackedReady ||
                 operand.readyColumns)
@@ -1334,13 +1337,15 @@ CfdCoeffPreprocessController::reportSme(
              "CFD SME retirement left a live split backward point");
     sampleSme(line);
     smeOwner = 0;
+    std::fprintf(stderr, "CFD_SME_DIVIDER token=%llu units=%u latency=%u ii=%u\n",
+                 q(line.token), s.divUnits, s.divLatency, s.divIi);
     std::fprintf(stderr, "CFD_SME_CONFIG token=%llu start=%llu done=%llu "
         "aborted=%d lanes=%u reads=%u writes=%u contexts=%u depth=%u peak=%u ingress=%u "
         "za_bytes=%u reserved=%llu fma_latency=%u mul_latency=%u add_latency=%u "
         "div_latency=%u div_ii=%u early_panels=%d chain_steps=%d split_rhs=%d "
         "reverse_contexts=%u upper_split=%u reverse_wavefront=%d "
         "local_ubar=%d defer_upper=%d upper_base=%llu "
-        "upper_bytes=%llu upper_stored=%llu reverse_done=%llu "
+        "upper_bytes=%llu upper_spill_cells=%llu upper_stored=%llu reverse_done=%llu "
         "warm_rhs_width=%u warm_rhs_groups=%zu warm_back_split=%d warm_vertical_rhs=%d "
         "warm_single_tile=%d warm_bypass=%d warm_critical_arb=%d "
         "warm_base_mode=%u inv_sparse_i5=%d inv_exp_thresh=%llu inv_reuse_hint=%llu "
@@ -1349,7 +1354,7 @@ CfdCoeffPreprocessController::reportSme(
         "inv_adaptive_k=%llu inv_policy_enabled=%d cache_tag_bytes=%u "
         "array_mode=%u segments_max=%u panel_pack=%d mixed_kind=%d "
         "panel_b_overlap=%d forward_tile_rotate=%d candidate_window=%u feedback_reg=%d "
-        "return_slot_bytes=%u\n",
+        "cold_frontier_opt=%d return_slot_bytes=%u cold_packed_cells=%llu\n",
         q(line.token), q(smeStart), q(now),
         aborted, s.lanes, s.readPorts, s.writePorts, env.smeContexts, s.depth,
         smeZa.peakReturns(), s.ingressPorts,
@@ -1360,13 +1365,13 @@ CfdCoeffPreprocessController::reportSme(
                              env.smeWarmBypass, env.smeCriticalArb,
                              static_cast<unsigned>(env.smeWarmBaseMode),
                              static_cast<unsigned>(s.arrayMode), s.maxSegments,
-                             s.mixedKind, s.panelPack)),
+                             s.mixedKind, s.panelPack, env.smeColdFrontierOpt)),
         s.fmaLatency,
         s.mulLatency, s.addLatency, s.divLatency, s.divIi,
         env.smeEarlyPanels, env.smeChainSteps, env.smeSplitRhs, env.smeReverseContexts,
         env.smeUpperSplit, env.smeReverseWavefront,
         line.localUbar, line.deferUpper, q(line.smeUpperBase), q(line.smeUpperBytes),
-        q(line.smeUpperStored), q(line.smeReverseDone),
+        q(line.smeUpperSpillCells), q(line.smeUpperStored), q(line.smeReverseDone),
         env.smeWarmRhsWidth, smeWarmRhs.size(), env.smeWarmBackSplit, env.smeWarmVerticalRhs,
         env.smeWarmSingleTile, env.smeWarmBypass, env.smeCriticalArb,
         static_cast<unsigned>(env.smeWarmBaseMode), env.smeInvSparseIdentity,
@@ -1377,8 +1382,8 @@ CfdCoeffPreprocessController::reportSme(
         line.cacheAllocated ? smeCacheTagBytes() : 0,
         static_cast<unsigned>(s.arrayMode), s.maxSegments, s.panelPack, s.mixedKind,
         env.smePanelBOverlap, env.smeForwardTileRotate, env.sme2dCandidateWindow,
-        env.smeFeedbackReg,
-        Sme::returnSlotBytes(static_cast<unsigned>(s.arrayMode)));
+        env.smeFeedbackReg, env.smeColdFrontierOpt,
+        Sme::returnSlotBytes(static_cast<unsigned>(s.arrayMode)), q(line.smeColdPackedCells));
     if (smeZa.is2d()) {
         const auto &s2d = smeZa.statistics2d();
         const uint64_t sweepCycles = now - smeStart + 1;
@@ -1390,7 +1395,8 @@ CfdCoeffPreprocessController::reportSme(
             "pe_active_sum=%llu pe_capacity=%llu pe_issue_capacity=%llu "
             "row_fill_hist=%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu "
             "pack_stall_row=%llu pack_stall_col=%llu pack_stall_readport=%llu "
-            "pack_stall_ingress=%llu fmopa_bundles=%llu fmopa_pe_active=%llu\n",
+            "pack_stall_ingress=%llu fmopa_bundles=%llu fmopa_pe_active=%llu "
+            "wb_avoid=%u filler_wb_deferred=%llu\n",
             q(line.token), static_cast<unsigned>(s.arrayMode), s.maxSegments,
             q(s2d.bundlesTotal), q(s2d.bundlesBySeg[0]), q(s2d.bundlesBySeg[1]),
             q(s2d.bundlesBySeg[2]), q(s2d.bundlesBySeg[3]),
@@ -1399,7 +1405,8 @@ CfdCoeffPreprocessController::reportSme(
             q(s2d.rowFillHist[3]), q(s2d.rowFillHist[4]), q(s2d.rowFillHist[5]),
             q(s2d.rowFillHist[6]), q(s2d.rowFillHist[7]),
             q(s2d.packStallRow), q(s2d.packStallCol), q(s2d.packStallReadPort),
-            q(s2d.packStallIngress), q(s2d.fmopaBundles), q(s2d.fmopaPeActive));
+            q(s2d.packStallIngress), q(s2d.fmopaBundles), q(s2d.fmopaPeActive),
+            unsigned(env.smeAvoidWriteback), q(s2d.fillerWritebackDeferred));
     }
     constexpr const char *names[] = {"lu", "rhs", "forward", "backward", "reverse_rhs"};
     for (unsigned i = 0; i < Sme::PhaseCount; ++i) {

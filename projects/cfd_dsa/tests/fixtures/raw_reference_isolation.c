@@ -12,7 +12,7 @@ int main(void)
         p.u_bar[i] = -456.0;
     }
     Stats stats = {};
-    if (!raw_reference_solve(&p, &stats)) return 1;
+    if (!raw_reference_solve(&p, &stats, CFD_DEFAULT_PIVOT_EPSILON)) return 1;
     for (size_t i = 0; i < 17*N*N; ++i)
         if (p.lu_d[i] != 123.0 || p.u_bar[i] != -456.0) return 2;
     const double residual=raw_recurrence_residual(&p,p.dq_star_raw_ref,p.dq_raw_ref);
@@ -20,7 +20,7 @@ int main(void)
         return 3;
     // The early-error path must also leave both hardware output buffers alone.
     for (size_t i = 0; i < N; ++i) p.d_mat[i] = 0;
-    if (raw_reference_solve(&p, &stats)) return 4;
+    if (raw_reference_solve(&p, &stats, CFD_DEFAULT_PIVOT_EPSILON)) return 4;
     for (size_t i = 0; i < 17*N*N; ++i)
         if (p.lu_d[i] != 123.0 || p.u_bar[i] != -456.0) return 5;
     free_problem(&p);

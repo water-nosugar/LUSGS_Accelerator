@@ -155,7 +155,7 @@ CfdCoeffPreprocessController::startEarlyBackward(LineRequest &line)
     }
     if (!tail || (line.cells>1 && !active)) return false;
     if (!line.tailRead) line.tailRead = startOnchip(line.token,
-        tileOnchipAddr(line,*tail)+(line.cells-1-tail->start)*VectorBytes,N,8,false,0);
+        lineYAddr(line,*tail,line.cells-1),N,8,false,0);
     if (!line.tailRead || !line.tailRead->done) return false;
     if (!active) active=tail;
     if (line.tile != active) {
@@ -191,7 +191,13 @@ void
 CfdCoeffPreprocessController::commitReadyForwardTiles(LineRequest &line)
 {
     for (const auto &t : lineTiles(line)) {
-        if (!t || t->phase != LineTile::Phase::Forward || t->retired != t->count) continue;
+        if (!t || t->phase != LineTile::Phase::Forward)
+            continue;
+        if (env.smePackedSpill && t->start < line.smeUpperSpillCells &&
+            !stepPackedSpill(line, t))
+            continue;
+        if (t->retired != t->count)
+            continue;
         panic_if(t->readyCount != t->count,"CFD forward drain before local data ready");
         t->phase=LineTile::Phase::Resident;
         line.tileForwardCount++;

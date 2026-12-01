@@ -48,6 +48,7 @@ def main() -> int:
     parser.add_argument("--cc", default=os.environ.get(
         "AARCH64_CC", "aarch64-linux-gnu-gcc"))
     parser.add_argument("--opt", default="-O3")
+    parser.add_argument("--output-dir", type=Path, default=OUTPUT_ROOT)
     args = parser.parse_args()
 
     # Opt-in assembly references/baselines needing an SVE/SME-capable assembler.
@@ -58,12 +59,21 @@ def main() -> int:
                          "test_cfd_lusgs_sve_opt_arm"),
         "sme-line-opt": ("lusgs/sme_opt_kernels.S", "-DCFD_OPT_SME_KERNEL",
                          "test_cfd_lusgs_sme_opt_arm"),
+        "cpu-grid-sve": ("lusgs/sve_opt_kernels.S", "-DCFD_OPT_SVE_KERNEL",
+                         "test_cfd_cpu_grid_sve_arm"),
+        "cpu-grid-sme": ("lusgs/sme_opt_kernels.S", "-DCFD_OPT_SME_KERNEL",
+                         "test_cfd_cpu_grid_sme_arm"),
+        "cpu-grid-sve-native": ("lusgs/sve_opt_kernels.S", "-DCFD_OPT_SVE_KERNEL",
+                                "test_cfd_cpu_grid_sve_native"),
+        "cpu-grid-sme-native": ("lusgs/sme_opt_kernels.S", "-DCFD_OPT_SME_KERNEL",
+                                "test_cfd_cpu_grid_sme_native"),
     }
     unknown = sorted(set(args.targets) - set(BENCHMARKS) - set(asm_targets))
     if unknown:
         parser.error("unknown target(s): " + ", ".join(unknown))
     targets = args.targets or list(BENCHMARKS)
-    OUTPUT_ROOT.mkdir(parents=True, exist_ok=True)
+    output_root = args.output_dir.resolve()
+    output_root.mkdir(parents=True, exist_ok=True)
     common_flags = [args.opt, "-static", "-Wall", "-Wextra",
                     "-march=armv8-a+sve"]
 
@@ -75,16 +85,24 @@ def main() -> int:
             if not assembler:
                 parser.error(f"{target} needs an SME-capable llvm-mc (or LLVM_MC)")
             with tempfile.TemporaryDirectory() as tmp:
+                defines = [define_flag]
+                if target in ("cpu-grid-sve", "cpu-grid-sme"):
+                    defines.append("-DCFD_CPU_GRID_GEM5")
+                source = Path(tmp) / "kernel.s"
                 obj = Path(tmp) / "kernel.o"
+                result = subprocess.run([args.cc, "-E", "-P", "-x", "assembler-with-cpp",
+                    *defines, str(SOURCE_ROOT / asm_src), "-o", str(source)], cwd=REPO)
+                if result.returncode:
+                    return result.returncode
                 asm = [assembler, "-triple=aarch64", "-mattr=+sve,+sme,+sme-f64",
-                       "-filetype=obj", "-o", str(obj), str(SOURCE_ROOT / asm_src)]
+                       "-filetype=obj", "-o", str(obj), str(source)]
                 result = subprocess.run(asm, cwd=REPO)
                 if result.returncode:
                     return result.returncode
-                command = [args.cc, *common_flags, "-march=armv8-a", "-ffp-contract=off",
-                           "-fno-tree-vectorize", define_flag,
+                command = [args.cc, *common_flags, "-ffp-contract=off",
+                           "-fno-tree-vectorize", *defines,
                            str(SOURCE_ROOT / "lusgs/test_cfd_cpu_study.c"), str(obj), "-lm",
-                           "-o", str(OUTPUT_ROOT / out_name)]
+                           "-o", str(output_root / out_name)]
                 print("+", " ".join(command))
                 result = subprocess.run(command, cwd=REPO)
                 if result.returncode:
@@ -92,7 +110,7 @@ def main() -> int:
             continue
         source_name, output_name = BENCHMARKS[target]
         source = SOURCE_ROOT / source_name
-        output = OUTPUT_ROOT / output_name
+        output = output_root / output_name
         if not source.is_file():
             print(f"missing source: {source}", file=sys.stderr)
             return 2
@@ -109,7 +127,7 @@ def main() -> int:
         if completed.returncode:
             return completed.returncode
 
-    print(f"Built {len(targets)} benchmark(s) in {OUTPUT_ROOT}")
+    print(f"Built {len(targets)} benchmark(s) in {output_root}")
     return 0
 
 

@@ -19,29 +19,42 @@ def unique(rows, *keys):
     return result
 
 
-def check_sme_upper(directory, text, cells, array, sweeps, aborts, input_file=None):
+def check_sme_upper(directory, text, cells, array, sweeps, aborts, input_file=None,
+                    spill_cells=0):
     configs = {r['token']: {k: int(v) for k, v in r.items() if k != 'token'}
                for r in array}
     successful = {str(s['token']): s for s in sweeps}
+    resident_upper = max(0, cells - 1 - spill_cells)
     ranges = unique(iter_fields(text, 'CFD_UBAR_OUTPUT_RANGE'), 'generation')
     if len(ranges) != len(configs) or any(int(r['bytes']) != cells * 200
             or not int(r['base'], 0) or int(r['base'], 0) % 8 for r in ranges.values()):
         raise ValueError('missing or invalid private Ubar destination ranges')
+    spilled_drains = Counter()
     with (directory / 'coeff_preprocess_trace.csv').open() as source:
         for row in csv.DictReader(source):
             if row['stage'] == 'DRAIN_UBAR_DONE':
-                raise ValueError('private Ubar published an external drain')
+                cell_id = int(row['cell'])
+                if not spill_cells or not 0 <= cell_id < spill_cells:
+                    raise ValueError('private Ubar published an external drain')
+                generation = str(int(row['generation']) - cell_id)
+                spilled_drains[generation] += 1
+                continue
             if row['stage'] != 'SPM_PACKET_ISSUE' or row['requester'] != 'CoeffDrain':
                 continue
             generation = str(int(row['generation']) - int(row['cell']))
             region = ranges[(generation,)]
             address = int(row['address'], 0)
             base = int(region['base'], 0)
-            if address < base + cells*200 and address + int(row['size']) > base:
+            protected_base = base + spill_cells * 200
+            if address < base + cells*200 and address + int(row['size']) > protected_base:
                 raise ValueError('DMA wrote the private Ubar destination')
+    if spill_cells:
+        if any(spilled_drains[gen] != spill_cells for (gen,) in ranges):
+            raise ValueError('incomplete external Ubar drain count for spilled head cells')
     for row in iter_fields(text, 'CFD_TILE_DMA'):
         if row['region'] != '0':
-            raise ValueError('private Ubar reloaded an external matrix tile')
+            if not spill_cells or int(row['first']) >= spill_cells:
+                raise ValueError('private Ubar reloaded an external matrix tile')
 
     transfers = unique(iter_fields(text, 'CFD_SME_UPPER_MEMORY'), 'token', 'cell', 'event')
     uses = unique((r for r in iter_fields(text, 'CFD_BACK_OPERAND')
@@ -75,10 +88,10 @@ def check_sme_upper(directory, text, cells, array, sweeps, aborts, input_file=No
         cell = int(cell_text)
         end = int(row['cycle'])
         stop = int(aborts[token]['cycle']) if token in aborts else cfg['done']
-        stride = cfg['upper_bytes'] // (cells - 1)
-        address = cfg['upper_base'] + stride * cell
-        if not 0 <= cell < cells - 1 or not cfg['start'] <= end <= stop:
+        if not resident_upper or not spill_cells <= cell < cells - 1 or not cfg['start'] <= end <= stop:
             raise ValueError('private Ubar memory event outside its sweep')
+        stride = cfg['upper_bytes'] // resident_upper
+        address = cfg['upper_base'] + stride * (cell - spill_cells)
         if int(row['words']) != stride // 8:
             raise ValueError('private Ubar memory event has the wrong word count')
         if event == 'store':
@@ -113,8 +126,25 @@ def check_sme_upper(directory, text, cells, array, sweeps, aborts, input_file=No
         now = int(row['cycle'])
         if not cfg['start'] <= now <= stop:
             raise ValueError('private upper operand used outside its owner sweep')
-        stride = cfg['upper_bytes'] // (cells - 1)
-        address = cfg['upper_base'] + stride * cell
+        if cell < spill_cells:
+            if event == 'read':
+                if column not in range(5):
+                    raise ValueError('unexpected spilled upper read layout')
+                issued, done = jobs[(row['job'],)], returns[(row['job'],)]
+                if (issued['owner'], done['owner'], int(issued['words']),
+                        int(issued['stride']), issued['op']) != (token, token, 5, 40, 'R'):
+                    raise ValueError('SPM job has incorrect spilled Ubar extent')
+            else:
+                if column not in range(5):
+                    raise ValueError('invalid spilled upper column use')
+                read = uses[(token, cell_text, 'read', column_text)]
+                available = int(returns[(read['job'],)]['cycle'])
+                if row['job'] != read['job'] or now < available:
+                    raise ValueError('spilled upper column consumed before its result arrived')
+            counts[token, event] += 1
+            continue
+        stride = cfg['upper_bytes'] // resident_upper
+        address = cfg['upper_base'] + stride * (cell - spill_cells)
         if event == 'read':
             if (column == -2) != bool(cfg['defer_upper']) or column not in (-2, 0, 1, 2, 3, 4):
                 raise ValueError('unexpected private upper read layout')
@@ -144,15 +174,17 @@ def check_sme_upper(directory, text, cells, array, sweeps, aborts, input_file=No
         stored, finished = counts[token, 'store'], counts[token, 'finish']
         if (stored, finished) != (cfg['upper_stored'], cfg['reverse_done']):
             raise ValueError('private upper event counts differ from the controller')
+        expected_reads = spill_cells * 5 + resident_upper * (1 if cfg['defer_upper'] else 5)
         if token in successful and (counts[token, 'use'] != (cells-1)*5 or
-                counts[token, 'read'] != (cells-1)*(1 if cfg['defer_upper'] else 5)):
+                counts[token, 'read'] != expected_reads):
             raise ValueError('private upper reverse operands were skipped or duplicated')
         leads = lead.get(token, ())
         reports[token] = dict(stored=stored, finished=finished, read_jobs=counts[token, 'read'],
                               columns_used=counts[token, 'use'],
+                              spilled_cells=spill_cells,
                               panels_ready_by_frontier=sum(x >= 0 for x in leads),
                               panel_head_wait_cycles=sum(max(0, -x) for x in leads))
-    result = dict(external_bytes=0, sweeps=reports)
+    result = dict(external_bytes=spill_cells * 200, spill_cells=spill_cells, sweeps=reports)
     if all('upper_split' in cfg for cfg in configs.values()):
         result['matrix_oracle'] = check_matrices(text, configs, transfers, input_file)
     return result
@@ -172,11 +204,15 @@ def check_matrices(text, configs, transfers, input_file):
     if any(len(m) != 25 or not all(math.isfinite(x) for x in m) for m in matrices.values()):
         raise ValueError('private Ubar matrix contains non-finite or missing values')
     if input_file:
-        records = read_dataset(input_file)
-        for t, c in staged:
-            raw = records[int(c)]
-            if matrices[t, c, 'd'] != raw[:25] or matrices[t, c, 'u'] != raw[50:75]:
-                raise ValueError('staged Ubar operands differ from the original dataset')
+        paths = input_file if isinstance(input_file, dict) else {t: input_file for t in configs}
+        for path in set(paths.values()):
+            records = read_dataset(path)
+            for t, c in staged:
+                if paths[t] != path:
+                    continue
+                raw = records[int(c)]
+                if matrices[t, c, 'd'] != raw[:25] or matrices[t, c, 'u'] != raw[50:75]:
+                    raise ValueError('staged Ubar operands differ from the original dataset')
     max_abs = max_residual = max_norm_residual = max_cond_inf = Decimal(0)
     strict_1e12_exceeded = 0
     u_mach = Decimal(1) / Decimal(1 << 53)

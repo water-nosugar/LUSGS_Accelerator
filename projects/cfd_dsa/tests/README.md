@@ -6,6 +6,8 @@
 python3 -B -m unittest discover -s projects/cfd_dsa/tests
 ```
 
+如已编译 ARM gem5，可设置 `CFD_TEST_GEM5=/绝对路径/gem5.opt` 启用客体 FP64 指令回归。该回归执行真实的 `FMOPA.D/FMOPS.D` 以及 SVE/SME LU 主元边界用例。安装 Verilator 后，算术套件另会对照 C++ 与 RTL 的分段发射和回写避让。
+
 | 目录 | 检查范围 |
 |---|---|
 | `arithmetic/` | FP64除法器、RF端口、lane、广播、树归约 |

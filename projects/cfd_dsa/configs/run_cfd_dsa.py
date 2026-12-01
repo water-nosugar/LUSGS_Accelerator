@@ -22,12 +22,14 @@ Options:
   --sme-outer-full-array=<true|false> optional future full-array label (default: false)
   --spm-latency=<lat>   SPM SimpleMemory latency (default: 1ns)
   --spm-bandwidth=<bw>  SPM SimpleMemory bandwidth (default: 64GB/s)
-  --dram-model=<simple|ddr4> system memory model (default: simple)
-  --dram-channels=<1|2|4> Physical DDR4 channels, 64 B striping (default: 1)
+  --target-profile=kp950  Same-clock CPU/SME with a DDR5 timing model
+  --dram-model=<simple|ddr4|ddr5> system memory model (default: simple)
+  --dram-channels=<1|2|4> Physical channels or DDR5 subchannels, 64 B striping
   --dram-latency=<lat> SimpleMemory latency (default: 30ns)
   --dram-bandwidth=<bw> SimpleMemory bandwidth (default: 32GB/s)
   --coeff-publish-lu=<0|1> Publish LU externally (default: 1)
   --coeff-sme-inv-exp-thresh=<0..2048> Pivot exponent spread limit, 2048 disables conditioning checks
+  --coeff-next-input-file=<path> Next checked single-line study snapshot (repeat in sweep order, K=1)
   --coeff-sme-reuse-hint=<K> Expected total sweeps per coefficient version
   --coeff-sme-adaptive-k=<K> Measured crossover for this configuration, 0 selects direct LU
   --coeff-lu-output-transition-test=<0|1> Functional publication/cache-policy test
@@ -79,8 +81,14 @@ Options:
   --coeff-cold-rhs-prefetch=<0|1> Prefetch cold R and issue b before L/U (default: 0)
   --coeff-rf-broadcast=<0|1> Column MUL scalar fanout reads once (default: 0)
   --coeff-rf-split-writeback=<0|1> Serialize vector RF writes (default: 0)
-  --coeff-tile-prefetch-buffers=<0..4> Extra bounded reverse buffers (default: 0)
+  --coeff-tile-prefetch-buffers=<0..8> Extra bounded reverse buffers (default: 0)
   --coeff-tile-cell-order=<0|1> Match y/Ubar reverse-read cell coverage (default: 0)
+  --coeff-stream-read-no-allocate=<0|1> Probe coherent caches without filling packed input misses
+  --coeff-stream-write-no-allocate=<0|1> Combine and stream full result lines without allocation
+  --coeff-stream-spill-no-allocate=<0|1> Stream full packed spill lines without allocation
+  --coeff-grid-tile-cells=<0|32..512> CPU/SME double-buffered input tile (power of two)
+  --coeff-grid-core-stats=<0|1> Also collect statistics from before grid assembly
+  --coeff-grid-fast-host=<0|no-hash|deferred|1> Grid producer ablation; 1 enables SVE
   --coeff-line-output-depth=<0..128> Final FIFO depth; 0 inherits drain depth
   --coeff-onchip-arb-latency=<n> Onchip request arbitration latency (default: 1)
   --coeff-onchip-arb-tasks=<n> Onchip tasks admitted/cycle, 0 unlimited (default: 0)
@@ -161,13 +169,14 @@ Options:
 import m5
 from m5.objects import *
 from m5.objects.IQUnit import IQUnit
-import os, sys, getopt, re
+import math, os, sys, getopt, re
 
 sys.dont_write_bytecode = True
 config_dir = os.path.dirname(os.path.abspath(__file__))
 if config_dir not in sys.path:
     sys.path.insert(0, config_dir)
 from _paths import binary, result
+import kp950_profile
 
 report_focus = os.environ.get('GEM5_CFD_REPORT_FOCUS', 'auto').lower()
 if report_focus not in ('auto', 'patha', 'pathb', 'pathc'):
@@ -328,7 +337,18 @@ coeff_sme_2d_mixed_kind = False
 coeff_sme_2d_panel_b_overlap = False
 coeff_sme_forward_tile_rotate = False
 coeff_sme_2d_candidate_window = 0
+coeff_sme_2d_avoid_writeback = False
 coeff_sme_feedback_reg = False
+coeff_sme_div_units = 1
+coeff_sme_cold_frontier_opt = False
+coeff_sme_ubar_spill = False
+coeff_sme_packed_spill = False
+coeff_sme_spill_write_cap = 16
+coeff_grid_study = ''
+coeff_grid_tile_cells = 0
+coeff_grid_core_stats = False
+coeff_grid_fast_host = '0'
+coeff_sme_ubar_spill_cells = 0
 coeff_sme_read_ports = 8
 coeff_sme_write_ports = 4
 coeff_sme_depth = 32
@@ -344,6 +364,7 @@ _TIMING_PROFILES = {
     't0': dict(fma=5, mul=1, add=1, div=8, div_ii=4),
     't1': dict(fma=5, mul=4, add=4, div=12, div_ii=4),
     't2': dict(fma=8, mul=6, add=6, div=18, div_ii=4),
+    **kp950_profile.TIMINGS,
 }
 coeff_sme_warm_bypass = False
 coeff_sme_critical_arb = False
@@ -380,6 +401,7 @@ coeff_input_pattern = 'baseline'
 coeff_study_cache = 'legacy'
 coeff_input_seed = 1
 coeff_input_file = ''
+coeff_next_input_files = []
 coeff_dma_cache_tag_lat = 50
 coeff_dma_cache_data_lat = 50
 coeff_dma_cache_response_lat = 50
@@ -446,6 +468,8 @@ coeff_tile_cell_order = False
 coeff_onchip_compute_reserve = 0
 coeff_tile_operand_stream = False
 coeff_output_coalesce = False
+coeff_stream_read_no_allocate = coeff_stream_write_no_allocate = False
+coeff_stream_spill_no_allocate = False
 coeff_line_tile_cells = 16
 coeff_line_cache_cells = 0
 coeff_line_tile_buffers = 1
@@ -568,6 +592,7 @@ dram_channels = 1
 dram_latency = '30ns'
 dram_bandwidth = '32GB/s'
 dram_simple_overrides = set()
+kp950_l3_kib = 0
 lusgs_step4_snapshot_test = False
 lusgs_step4_lifecycle_test = False
 lusgs_step4_wrong_path_launch = False
@@ -591,6 +616,9 @@ def parse_bool(value):
     raise ValueError(value)
 
 
+_DRAM_PRESETS = {'ddr4': 'DDR4_2400_8x8', 'ddr5': 'DDR5_6400_4x8'}
+
+
 def build_dram_configuration(model, size, latency, bandwidth,
                              simple_overrides=(), address_range=None):
     """Build one system-memory channel without changing the legacy default.
@@ -600,23 +628,25 @@ def build_dram_configuration(model, size, latency, bandwidth,
     that of the preset, even when only a smaller window is mapped.  SimpleMemory
     knobs are rejected for DDR4 so a sweep cannot silently ignore a parameter.
     """
-    if model not in ('simple', 'ddr4'):
-        raise ValueError('--dram-model must be simple or ddr4')
-    if model == 'ddr4' and simple_overrides:
+    if model not in ('simple', *_DRAM_PRESETS):
+        raise ValueError('--dram-model must be simple, ddr4 or ddr5')
+    if model != 'simple' and simple_overrides:
         raise ValueError('--dram-latency and --dram-bandwidth apply only to '
                          '--dram-model=simple')
     mapping=AddrRange(size) if address_range is None else address_range
     if model == 'simple':
         return SimpleMemory(range=mapping, bandwidth=bandwidth,
                             latency=latency)
-    return MemCtrl(dram=DDR4_2400_8x8(range=mapping))
+    preset = globals()[_DRAM_PRESETS[model]]
+    return MemCtrl(dram=preset(range=mapping))
 
 
 def build_dram_channels(model, size, latency, bandwidth, channels=1,
                         simple_overrides=()):
     """Add physical controllers; keep chip timing and the total mapped window."""
-    if channels not in (1,2,4) or (channels!=1 and model!='ddr4'):
-        raise ValueError('--dram-channels must be 1, 2 or 4; multiple channels require ddr4')
+    allowed = {'simple': (1,), 'ddr4': (1, 2, 4), 'ddr5': (1, 2)}
+    if channels not in allowed.get(model, ()):
+        raise ValueError('DRAM channels must be 1 for simple, 1/2/4 for ddr4 or 1/2 for ddr5')
     if channels==1:
         return [build_dram_configuration(model,size,latency,bandwidth,simple_overrides)]
     # Bits 6..(5+bits) select one of the physical 64-byte stripes.
@@ -634,7 +664,7 @@ def describe_dram_configuration(memory, model, size, latency, bandwidth):
     and quantization.  They are not estimates of workload-dependent bandwidth.
     """
     spec = dict(model='SimpleMemory' if model == 'simple' else 'MemCtrl',
-                preset=None if model == 'simple' else 'DDR4_2400_8x8',
+                preset=_DRAM_PRESETS.get(model),
                 mapped_size_requested=size,
                 mapped_size_bytes=int((memory if model == 'simple'
                                        else memory.dram).range.size()))
@@ -672,8 +702,6 @@ def describe_dram_configuration(memory, model, size, latency, bandwidth):
 def describe_dram_channels(memories, model, size, latency, bandwidth):
     if len(memories)==1:
         return describe_dram_configuration(memories[0],model,size,latency,bandwidth)
-    if len(memories) not in (2,4) or model!='ddr4':
-        raise ValueError('unsupported instantiated channel set')
     controllers=[]
     for memory in memories:
         spec=describe_dram_configuration(memory,model,size,latency,bandwidth)
@@ -682,7 +710,7 @@ def describe_dram_channels(memories, model, size, latency, bandwidth):
             interleaving=dict(start=int(mapping.start),end=int(mapping.end),
                 masks=[int(mask) for mask in mapping.masks],match=int(mapping.intlvMatch)))
         controllers.append(spec)
-    return dict(model='MemCtrl',preset='DDR4_2400_8x8',channels=len(controllers),
+    return dict(model='MemCtrl',preset=_DRAM_PRESETS[model],channels=len(controllers),
         interleave_bytes=64,mapped_size_requested=size,
         mapped_size_bytes=sum(s['mapped_size_bytes'] for s in controllers),
         device_capacity_bytes=sum(s['device_capacity_bytes'] for s in controllers),
@@ -690,12 +718,13 @@ def describe_dram_channels(memories, model, size, latency, bandwidth):
         read_buffer_entries=sum(s['interface']['read_buffer_size'] for s in controllers),
         write_buffer_entries=sum(s['interface']['write_buffer_size'] for s in controllers),
         controllers=controllers,
-        timing_assumption='unmodified DDR4_2400_8x8 timing per physical controller; no latency scaling')
+        timing_assumption=f'unmodified {_DRAM_PRESETS[model]} timing per physical controller; no latency scaling')
 
 try:
     opts, args = getopt.getopt(sys.argv[1:],
                                'hb:m:c:s:w:',
                                 ['help', 'binary=', 'max-ticks=', 'cpu=', 'stats=', 'coeff-study-cache=',
+                                'target-profile=', 'kp950-l3-kib=', 'coeff-sme-div-units=',
                                 'warmup-iters=', 'bench-iters=',
                                 'sme-pipe-lat=', 'sme-pipe-count=',
                                 'sme-pipe-pipelined=',
@@ -825,8 +854,13 @@ try:
                                 'coeff-sme-2d-mixed-kind=',
                                 'coeff-sme-2d-panel-b-overlap=',
                                 'coeff-sme-forward-tile-rotate=',
-                                'coeff-sme-2d-candidate-window=',
+                                'coeff-sme-2d-candidate-window=', 'coeff-sme-2d-avoid-writeback=',
                                 'coeff-sme-feedback-reg=',
+                                'coeff-sme-cold-frontier-opt=',
+                                'coeff-sme-ubar-spill=',
+                                'coeff-sme-packed-spill=', 'coeff-sme-spill-write-cap=',
+                                'coeff-grid-study=', 'coeff-grid-tile-cells=',
+                                'coeff-grid-core-stats=', 'coeff-grid-fast-host=',
                                 'coeff-sme-warm-rhs-width=',
                                 'coeff-sme-warm-back-split=',
                                 'coeff-sme-warm-vertical-rhs=',
@@ -866,7 +900,7 @@ try:
                                 'coeff-dma-issue-bytes=',
                                 'coeff-input-pattern=',
                                 'coeff-input-seed=',
-                                'coeff-input-file=',
+                                'coeff-input-file=', 'coeff-next-input-file=',
                                 'coeff-dma-cache-tag-latency=',
                                 'coeff-dma-cache-data-latency=',
                                 'coeff-dma-cache-response-latency=',
@@ -923,6 +957,8 @@ try:
                                 'coeff-onchip-compute-reserve=',
                                 'coeff-tile-operand-stream=',
                                 'coeff-output-coalesce=',
+                                'coeff-stream-read-no-allocate=', 'coeff-stream-write-no-allocate=',
+                                'coeff-stream-spill-no-allocate=',
                                 'coeff-line-tile-cells=',
                                 'coeff-line-cache-cells=',
                                 'coeff-line-tile-buffers=',
@@ -1137,8 +1173,11 @@ try:
             print("  --coeff-divider-writeback-ii=<n> Detailed divider result writeback interval (default: 1)")
             print("  --coeff-line-final-subtract=<shared|dedicated> Final dq subtraction resource (default: shared)")
             print("  --dram-size=<size>    DRAM capacity (default: 16MB)")
-            print("  --dram-model=<simple|ddr4> Memory model (default: simple)")
-            print("  --dram-channels=<1|2|4> Physical DDR4 channels (default: 1)")
+            print("  --target-profile=<legacy|kp950> CPU, controller clock and cache topology")
+            print("  --kp950-l3-kib=<0|2048|4096|8192> Optional L3 slice in the KP950 model")
+            print("  --coeff-sme-div-units=<1|2> Number of SME reciprocal pipelines")
+            print("  --dram-model=<simple|ddr4|ddr5> Memory model (default: simple)")
+            print("  --dram-channels=<1|2|4> Physical channels or DDR5 subchannels")
             print("  --dram-latency=<lat> SimpleMemory latency (default: 30ns)")
             print("  --dram-bandwidth=<bw> SimpleMemory bandwidth (default: 32GB/s)")
             print("                         ddr4 uses MemCtrl + DDR4_2400_8x8 defaults")
@@ -1438,13 +1477,17 @@ try:
         elif opt == '--coeff-timing-profile':
             coeff_timing_profile = arg.strip().lower()
             if coeff_timing_profile not in _TIMING_PROFILES:
-                raise ValueError('timing profile must be t0, t1 or t2')
+                raise ValueError(f'timing profile must be one of {", ".join(_TIMING_PROFILES)}')
             _prof = _TIMING_PROFILES[coeff_timing_profile]
             coeff_sme_fma_latency = _prof['fma']
             coeff_cluster_mul_lat = _prof['mul']
             coeff_cluster_add_lat = _prof['add']
             coeff_cluster_div_lat = _prof['div']
             coeff_cluster_div_ii = _prof['div_ii']
+        elif opt == '--coeff-sme-div-units':
+            coeff_sme_div_units = int(arg)
+        elif opt == '--kp950-l3-kib':
+            kp950_l3_kib = int(arg)
         elif opt == '--coeff-sme-warm-base-mode':
             coeff_sme_warm_base_mode = arg.strip().lower()
         elif opt == '--coeff-sme-inv-sparse-i5':
@@ -1474,8 +1517,26 @@ try:
             coeff_sme_forward_tile_rotate = parse_bool(arg)
         elif opt == '--coeff-sme-2d-candidate-window':
             coeff_sme_2d_candidate_window = int(arg)
+        elif opt == '--coeff-sme-2d-avoid-writeback':
+            coeff_sme_2d_avoid_writeback = parse_bool(arg)
         elif opt == '--coeff-sme-feedback-reg':
             coeff_sme_feedback_reg = parse_bool(arg)
+        elif opt == '--coeff-sme-cold-frontier-opt':
+            coeff_sme_cold_frontier_opt = parse_bool(arg)
+        elif opt == '--coeff-grid-study':
+            coeff_grid_study = arg
+        elif opt == '--coeff-grid-tile-cells':
+            coeff_grid_tile_cells = int(arg)
+        elif opt == '--coeff-grid-core-stats':
+            coeff_grid_core_stats = parse_bool(arg)
+        elif opt == '--coeff-grid-fast-host':
+            coeff_grid_fast_host = arg
+        elif opt == '--coeff-sme-packed-spill':
+            coeff_sme_packed_spill = parse_bool(arg)
+        elif opt == '--coeff-sme-spill-write-cap':
+            coeff_sme_spill_write_cap = int(arg)
+        elif opt == '--coeff-sme-ubar-spill':
+            coeff_sme_ubar_spill = parse_bool(arg)
         elif opt == '--coeff-sme-read-ports':
             coeff_sme_read_ports = int(arg)
         elif opt == '--coeff-sme-write-ports':
@@ -1539,6 +1600,8 @@ try:
             coeff_input_seed = int(arg)
         elif opt == '--coeff-input-file':
             coeff_input_file = os.path.abspath(arg)
+        elif opt == '--coeff-next-input-file':
+            coeff_next_input_files.append(os.path.abspath(arg))
         elif opt == '--coeff-dma-cache-tag-latency':
             coeff_dma_cache_tag_lat = int(arg)
         elif opt == '--coeff-dma-cache-data-latency':
@@ -1691,6 +1754,12 @@ try:
             coeff_tile_operand_stream = parse_bool(arg)
         elif opt == '--coeff-output-coalesce':
             coeff_output_coalesce = parse_bool(arg)
+        elif opt == '--coeff-stream-read-no-allocate':
+            coeff_stream_read_no_allocate = parse_bool(arg)
+        elif opt == '--coeff-stream-write-no-allocate':
+            coeff_stream_write_no_allocate = parse_bool(arg)
+        elif opt == '--coeff-stream-spill-no-allocate':
+            coeff_stream_spill_no_allocate = parse_bool(arg)
         elif opt == '--coeff-line-tile-cells':
             coeff_line_tile_cells = int(arg)
         elif opt == '--coeff-line-cache-cells':
@@ -1957,6 +2026,59 @@ except getopt.GetoptError as e:
     print(f"Error: {e}")
     sys.exit(1)
 
+explicit = dict(opts)
+target_profile = explicit.get('--target-profile', 'legacy')
+if target_profile not in ('legacy', 'kp950'):
+    raise ValueError('--target-profile must be legacy or kp950')
+kp950_enabled = target_profile == 'kp950'
+cpu_clock = '2GHz'
+cpu_clock_mhz = 2000
+kp950_fp_latencies = {}
+kp950_cpu_fu = {}
+if kp950_enabled:
+    cpu_clock_mhz = kp950_profile.CPU_CLOCK_MHZ
+    cpu_clock = f'{cpu_clock_mhz}MHz'
+    if cpu_type != 'o3' or kp950_l3_kib not in (0, 2048, 4096, 8192):
+        raise ValueError('KP950 requires O3 and an L3 slice of 0, 2048, 4096 or 8192 KiB')
+    coeff_timing_profile = coeff_timing_profile or 'kp950-nom'
+    if coeff_timing_profile not in kp950_profile.TIMINGS:
+        raise ValueError('KP950 requires kp950-nom or kp950-cons timing')
+    timing = kp950_profile.TIMINGS[coeff_timing_profile]
+    # Explicit operands win in either CLI order. Historical profiles retain
+    # their existing application order.
+    coeff_sme_fma_latency = int(explicit.get('--coeff-sme-fma-latency', timing['fma']))
+    coeff_cluster_mul_lat = int(explicit.get('--coeff-cluster-mul-lat', timing['mul']))
+    coeff_cluster_add_lat = int(explicit.get('--coeff-cluster-add-lat', timing['add']))
+    coeff_cluster_div_lat = int(explicit.get('--coeff-cluster-div-lat', timing['div']))
+    coeff_cluster_div_ii = int(explicit.get('--coeff-cluster-div-ii', timing['div_ii']))
+    mova_lat = int(explicit.get('--mova-lat', timing['mova']))
+    kp950_fp_latencies = kp950_profile.cpu_fp_latencies(timing)
+    if explicit.get('--dram-model', 'ddr5') != 'ddr5':
+        raise ValueError('KP950 requires the DDR5 timing preset')
+    dram_model = 'ddr5'
+    dram_channels = int(explicit.get('--dram-channels', kp950_profile.DDR5_CHANNELS))
+    dram_size = explicit.get('--dram-size', '1GiB')
+    endpoint = kp950_profile.VECTOR_CACHE
+    coeff_dma_cache_size = int(explicit.get('--coeff-dma-cache-size', endpoint['size']))
+    coeff_dma_cache_tag_lat = int(explicit.get('--coeff-dma-cache-tag-latency', endpoint['tag_latency']))
+    coeff_dma_cache_data_lat = int(explicit.get('--coeff-dma-cache-data-latency', endpoint['data_latency']))
+    coeff_dma_cache_response_lat = int(explicit.get('--coeff-dma-cache-response-latency', endpoint['response_latency']))
+    coeff_dma_cache_mshrs = int(explicit.get('--coeff-dma-cache-mshrs', endpoint['mshrs']))
+    coeff_dma_cache_write_buffers = int(explicit.get('--coeff-dma-cache-write-buffers', endpoint['write_buffers']))
+    if coeff_spm_model == 'dma' and coeff_spm_outstanding > coeff_dma_cache_mshrs:
+        raise ValueError('KP950 DMA fragment credits exceed coherent vector-cache MSHRs')
+    if coeff_grid_study:
+        coeff_sme_warm_rhs_width = 0
+        coeff_sme_warm_vertical_rhs = coeff_sme_warm_single_tile = False
+        coeff_sme_warm_bypass = coeff_sme_warm_back_split = coeff_sme_critical_arb = False
+        coeff_sme_warm_base_mode = 'direct'
+        coeff_sme_inv_sparse_i5 = False
+        coeff_warm_forward_tree = coeff_warm_rhs_tree = False
+        coeff_line_cache_cells = 0
+        coeff_sme_reuse_hint, coeff_sme_adaptive_k = 1, 0
+elif kp950_l3_kib or coeff_timing_profile in kp950_profile.TIMINGS:
+    raise ValueError('KP950 options require --target-profile=kp950')
+
 if spm_access_mode == 'local':
     # Backward-compatible alias for the v6.2 upper-bound local model.
     spm_access_mode = 'local-ideal'
@@ -2060,8 +2182,8 @@ if trsm5_coeff3_lat <= 0 or trsm5_coeff3_count <= 0:
 if pretransform_vec5_lat <= 0:
     print("ERROR: --vec5-lat must be positive")
     sys.exit(1)
-if pretransform_diag_epsilon <= 0.0:
-    print("ERROR: --pretransform-diag-epsilon must be positive")
+if not math.isfinite(pretransform_diag_epsilon) or pretransform_diag_epsilon <= 0.0:
+    print("ERROR: --pretransform-diag-epsilon must be positive and finite")
     sys.exit(1)
 if lusgs_lines <= 0:
     print("ERROR: --lusgs-lines must be positive")
@@ -2245,9 +2367,12 @@ if coeff_input_pattern != 'baseline' and not stream_mode:
     print("ERROR: raw input patterns require the raw streaming benchmark")
     sys.exit(1)
 coeff_input_files = {}
+if coeff_next_input_files and (not coeff_input_file or coeff_study_cache == 'legacy' or
+        coefficient_update_interval != 1 or len(coeff_next_input_files) != bench_iters - 1):
+    raise ValueError('per-sweep datasets require a study with K=1 and one file per sweep')
 if coeff_study_cache not in ('legacy', 'prepared', 'evicted'):
     raise ValueError('coeff-study-cache must be legacy, prepared or evicted')
-if coeff_study_cache != 'legacy' and (not coeff_input_file or not stream_mode or
+if coeff_study_cache != 'legacy' and ((not coeff_input_file and not coeff_grid_study) or not stream_mode or
         lusgs_lines != 1 or not lusgs_check or coeff_recovery_test or
         coeff_cache_contract_test or coeff_cancel_test):
     raise ValueError('study conditioning requires checked single-line dataset without fault contracts')
@@ -2259,11 +2384,10 @@ if coeff_input_file:
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tools'))
     from single_line_dataset import read_dataset, sha256
     try:
-        dataset_records = read_dataset(coeff_input_file)
-        if len(dataset_records) != lusgs_cells:
-            raise ValueError('input file cells differ from --lusgs-cells')
-        coeff_input_files[coeff_input_file] = sha256(coeff_input_file)
-        del dataset_records
+        for path in [coeff_input_file, *coeff_next_input_files]:
+            if len(read_dataset(path)) != lusgs_cells:
+                raise ValueError('input file cells differ from --lusgs-cells')
+            coeff_input_files[path] = sha256(path)
     except (OSError, ValueError) as exc:
         print("ERROR: invalid input dataset:", exc)
         sys.exit(1)
@@ -2429,10 +2553,10 @@ if coeff_lu_supply_first and (coeff_compute_model != 'shared' or
         coeff_line_opt_level < 7 or not coeff_lu_lookahead):
     print('ERROR: LU supply priority requires bounded shared LU lookahead')
     sys.exit(1)
-if (not 0 <= coeff_tile_prefetch_buffers <= 4 or
+if (not 0 <= coeff_tile_prefetch_buffers <= 8 or
         (coeff_tile_prefetch_buffers and (coeff_line_storage != 'tiled' or
          coeff_line_tile_buffers != 2 or coeff_line_opt_level < 10 or not coeff_onchip_timing))):
-    print('ERROR: extra tile prefetch buffers must be 0..4 and require timed early-backward double buffering')
+    print('ERROR: extra tile prefetch buffers must be 0..8 and require timed early-backward double buffering')
     sys.exit(1)
 if coeff_preprocess_broadcast and (not coeff_rf_broadcast or not coeff_rf_read_words or
         not coeff_rf_write_words or coeff_compute_model != 'shared' or
@@ -2586,8 +2710,8 @@ if coeff_sme_2d_segments is None:
 if coeff_sme_array_mode_id == 0:
     if (coeff_sme_2d_segments != 1 or coeff_sme_2d_panel_pack or
             coeff_sme_2d_mixed_kind or coeff_sme_2d_panel_b_overlap or
-            coeff_sme_2d_candidate_window):
-        raise ValueError('SME 2D segments, panel-pack, panel-b-overlap, mixed-kind and candidate-window options require a 2D array mode')
+            coeff_sme_2d_candidate_window or coeff_sme_cold_frontier_opt):
+        raise ValueError('SME 2D segments, panel-pack, panel-b-overlap, mixed-kind, candidate-window and cold-frontier-opt options require a 2D array mode')
 else:
     if coeff_compute_backend != 'sme-za':
         raise ValueError('SME 2D array modes require --coeff-compute-backend=sme-za')
@@ -2614,6 +2738,8 @@ else:
         raise ValueError('SME 2D panel-B overlap requires --coeff-sme-2d-panel-pack=1')
     if not 0 <= coeff_sme_2d_candidate_window <= 32:
         raise ValueError('SME 2D candidate window must be in 0..32')
+if coeff_sme_2d_avoid_writeback and not coeff_sme_2d_mixed_kind:
+    raise ValueError('SME writeback avoidance requires 2d-rs mixed-kind issue')
 if coeff_sme_forward_tile_rotate and (coeff_compute_backend != 'sme-za' or
         not coeff_tile_prefetch_buffers or coeff_line_opt_level < 10):
     raise ValueError('SME forward tile rotation requires sme-za, prefetch tile buffers and opt level >= 10')
@@ -2639,8 +2765,48 @@ if coeff_sme_warm_back_split and (coeff_compute_backend != 'sme-za' or
     raise ValueError('warm backward row split requires SME, ingress and timed operands')
 if coeff_sme_ubar_mode not in ('external', 'resident', 'deferred'):
     raise ValueError('SME Ubar mode must be external, resident or deferred')
+controller_ticks = kp950_profile.controller_ticks(cpu_clock_mhz) if kp950_enabled else 500
+if coeff_sme_div_units not in (1, 2):
+    raise ValueError('--coeff-sme-div-units must be 1 or 2')
 if coeff_sme_ubar_mode != 'external' and coeff_compute_backend != 'sme-za':
     raise ValueError('the private Ubar bank requires the SME backend')
+if coeff_grid_study and (coeff_grid_study not in ('throughput', 'converge') or
+        coeff_compute_backend != 'sme-za' or coeff_sme_ubar_mode == 'external' or
+        coefficient_update_interval != 1 or coeff_sme_reuse_hint != 1 or coeff_sme_adaptive_k or
+        coeff_sme_warm_base_mode != 'direct' or coeff_publish_lu or
+        coeff_record_policy != 'cold-summary' or coeff_input_file or
+        coeff_cancel_test or coeff_recovery_test or coeff_cache_contract_test or
+        coeff_lu_output_transition_test or not lusgs_check):
+    raise ValueError('grid study requires checked cold-summary private SME direct streaming at K=1')
+if any((coeff_stream_read_no_allocate, coeff_stream_write_no_allocate,
+        coeff_stream_spill_no_allocate, coeff_grid_tile_cells, coeff_grid_core_stats)) and (
+        not kp950_enabled or not coeff_grid_study or coeff_spm_model != 'dma'):
+    raise ValueError('coherent streaming DMA policies require the KP950 grid study')
+if coeff_grid_fast_host != '0' and (
+        coeff_grid_fast_host not in ('no-hash', 'deferred', '1')
+        or not kp950_enabled or not coeff_grid_study):
+    raise ValueError('fast host requires the KP950 grid study and a supported host mode')
+if coeff_stream_read_no_allocate and not coeff_sme_packed_input:
+    raise ValueError('streaming reads require packed SME input')
+if coeff_stream_write_no_allocate and (
+        not coeff_output_coalesce or coeff_drain_width != 64 or coeff_line_output_depth < 3):
+    raise ValueError('streaming writes require a 64-byte output combiner with at least three entries')
+if coeff_stream_spill_no_allocate and not coeff_sme_packed_spill:
+    raise ValueError('streaming spill writes require packed spill')
+if coeff_grid_tile_cells and (
+        coeff_grid_tile_cells not in (32, 64, 128, 256, 512)
+        or not coeff_sme_packed_input or not coeff_interface_timing
+        or coeff_study_cache != 'legacy'):
+    raise ValueError('grid tile input requires 32..512 power-of-two cells, packed input and a timed interface')
+spill_write_buffer_limit = min(coeff_dma_cache_write_buffers, 64 if kp950_enabled else 32)
+if coeff_sme_packed_spill and (not coeff_grid_study or not coeff_sme_ubar_spill or
+        not coeff_sme_forward_tile_rotate or coeff_line_tile_cells != 32 or
+        not coeff_tile_operand_stream or coeff_line_tile_dma_width != 64 or
+        coeff_tile_reload != 'reverse-stream' or
+        not 1 <= coeff_sme_spill_write_cap < min(spill_write_buffer_limit, coeff_spm_outstanding)):
+    raise ValueError('packed spill requires rotating 32-point tiles, reverse streaming, and a bounded write cap')
+if coeff_sme_ubar_spill and (coeff_compute_backend != 'sme-za' or coeff_sme_ubar_mode == 'external'):
+    raise ValueError('segmented Ubar spill requires SME and a private Ubar mode')
 if coeff_sme_packed_input and (coeff_compute_backend != 'sme-za' or
         coeff_spm_layout != 'legacy' or coeff_spm_write_width != 64 or
         coeff_cold_rhs_prefetch):
@@ -2674,7 +2840,7 @@ if coeff_compute_backend == 'sme-za':
             coeff_local_products or coeff_vector_local or coeff_lane_mvm or
             coeff_warm_rhs_tree or coeff_arithmetic_mode != 'legacy'):
         raise ValueError('SME ZA owns the arithmetic lanes and intermediate state')
-    if not (1 <= coeff_sme_contexts <= 8 and 6 <= coeff_sme_lanes <= 64 and
+    if not (1 <= coeff_sme_contexts <= 16 and 6 <= coeff_sme_lanes <= 64 and
             3 <= coeff_sme_read_ports <= 32 and 1 <= coeff_sme_write_ports <= 16 and
             1 <= coeff_sme_depth <= 128 and 0 <= coeff_sme_ingress_ports <= 4):
         raise ValueError('SME ZA contexts, lanes, ports or return capacity out of range')
@@ -2730,7 +2896,8 @@ if coeff_line_storage == 'tiled':
     reserve += 512 * (coeff_back_operand_depth - 2)
     if coeff_compute_backend == 'sme-za':
         from single_line_contract import (
-            sme_upper_resident_bytes, sme_za_reserved_bytes, sme_za_return_slot_bytes,
+            sme_upper_resident_bytes, sme_upper_spill_cells, sme_packed_spill_storage,
+            sme_za_reserved_bytes, sme_za_return_slot_bytes,
         )
         coeff_sme_return_slot_bytes = sme_za_return_slot_bytes(coeff_sme_array_mode_id)
         reserve += sme_za_reserved_bytes(
@@ -2740,21 +2907,37 @@ if coeff_line_storage == 'tiled':
             coeff_sme_warm_bypass, coeff_sme_critical_arb,
             coeff_sme_warm_base_mode_id,
             coeff_sme_array_mode_id, coeff_sme_2d_segments,
-            coeff_sme_2d_mixed_kind, coeff_sme_2d_panel_pack)
-        reserve += sme_upper_resident_bytes(lusgs_cells, coeff_sme_ubar_mode,
-                                            coeff_sme_upper_split)
+            coeff_sme_2d_mixed_kind, coeff_sme_2d_panel_pack,
+            cold_frontier_opt=coeff_sme_cold_frontier_opt)
+        buffers = coeff_line_tile_buffers + coeff_tile_prefetch_buffers
+        available = coeff_line_spm_bytes - reserve
+        if coeff_sme_packed_spill:
+            coeff_sme_ubar_spill_cells, upper_bytes, tail_y_bytes = sme_packed_spill_storage(
+                lusgs_cells, coeff_sme_ubar_mode, coeff_sme_upper_split,
+                coeff_line_tile_cells, buffers, available)
+            reserve += tail_y_bytes
+        else:
+            coeff_sme_ubar_spill_cells, upper_bytes = sme_upper_spill_cells(
+                lusgs_cells, coeff_sme_ubar_mode, coeff_sme_upper_split,
+                coeff_line_tile_cells, buffers, available, spill_enabled=coeff_sme_ubar_spill)
+        reserve += upper_bytes
     if coeff_line_tile_buffers not in (1, 2) or coeff_line_cache_cells < 0 or not 1 <= coeff_line_tile_dma_width <= 1024:
         print("ERROR: tile buffers must be 1 or 2, cache cells nonnegative and DMA width in [1,1024]")
         sys.exit(1)
     from single_line_contract import line_storage_bytes
-    cache_requested = ((bench_iters if bench_iters_user_set else 1) > 1 or
-        coefficient_update_interval > 1 or coeff_cache_contract_test or coeff_recovery_test or
-        coeff_lu_output_transition_test)
+    k1_no_reuse = (coefficient_update_interval == 1 and coeff_sme_reuse_hint == 1 and
+                   not coeff_cache_contract_test and not coeff_recovery_test and
+                   not coeff_lu_output_transition_test)
+    cache_requested = (not k1_no_reuse and
+        ((bench_iters if bench_iters_user_set else 1) > 1 or
+         coefficient_update_interval > 1 or coeff_cache_contract_test or
+         coeff_recovery_test or coeff_lu_output_transition_test))
     resident, cache_bytes = line_storage_bytes(lusgs_cells,coeff_line_tile_cells,
         coeff_line_tile_buffers+coeff_tile_prefetch_buffers,coeff_line_cache_cells,coeff_line_spm_bytes-reserve,
         coeff_base_solve == 'direct',coeff_cache_policy,cache_requested,
         private_upper=coeff_sme_ubar_mode != 'external',
-        cache_tag_bytes=coeff_sme_cache_tag_bytes)
+        cache_tag_bytes=coeff_sme_cache_tag_bytes,
+        upper_spill_cells=coeff_sme_ubar_spill_cells)
     coeff_line_cache_allowed = bool(cache_bytes)
     if coeff_lu_output_transition_test and not coeff_line_cache_allowed:
         print("ERROR: LU output transition test requires finite cache capacity for the entire fixture line")
@@ -3086,7 +3269,8 @@ os.environ['GEM5_CFD_LOCAL_SPM_REAL_BACKPRESSURE'] = (
     'true' if local_spm_real_backpressure else 'false')
 os.environ['GEM5_CFD_ZA_STATE_MODE'] = za_state_mode
 os.environ['GEM5_CFD_ZA_STATE_MODE'] = za_state_mode
-os.environ['GEM5_CFD_TICKS_PER_CYCLE'] = '500'
+os.environ['GEM5_CFD_TICKS_PER_CYCLE'] = str(controller_ticks)
+os.environ['GEM5_CFD_SME_DIV_UNITS'] = str(coeff_sme_div_units)
 os.environ['GEM5_CFD_LMAT_LAT'] = str(lmat_lat)
 os.environ['GEM5_CFD_READPORT_COUNT'] = str(readport_count)
 os.environ['GEM5_CFD_PATHA_DOTP_LAT'] = str(patha_dotp_lat)
@@ -3149,7 +3333,16 @@ if coeff_compute_backend == 'sme-za':
         'GEM5_CFD_SME_2D_PANEL_B_OVERLAP': '1' if coeff_sme_2d_panel_b_overlap else '0',
         'GEM5_CFD_SME_FORWARD_TILE_ROTATE': '1' if coeff_sme_forward_tile_rotate else '0',
         'GEM5_CFD_SME_2D_CANDIDATE_WINDOW': str(coeff_sme_2d_candidate_window),
+        'GEM5_CFD_SME_2D_AVOID_WRITEBACK': str(int(coeff_sme_2d_avoid_writeback)),
         'GEM5_CFD_SME_FEEDBACK_REG': '1' if coeff_sme_feedback_reg else '0',
+        'GEM5_CFD_SME_COLD_FRONTIER_OPT': '1' if coeff_sme_cold_frontier_opt else '0',
+        'GEM5_CFD_SME_COLD_PANEL_PACK': '1' if (
+            kp950_enabled and coeff_grid_study and coeff_sme_2d_panel_pack) else '0',
+        'GEM5_CFD_SME_UBAR_SPILL': '1' if coeff_sme_ubar_spill else '0',
+        'GEM5_CFD_GRID_STUDY': '1' if coeff_grid_study else '0',
+        'GEM5_CFD_SME_PACKED_SPILL': '1' if coeff_sme_packed_spill else '0',
+        'GEM5_CFD_SME_SPILL_WRITE_CAP': str(coeff_sme_spill_write_cap),
+        'GEM5_CFD_SME_SPILL_WRITE_BUFFER_LIMIT': str(spill_write_buffer_limit),
         'GEM5_CFD_SME_CONTEXTS': str(coeff_sme_contexts),
         'GEM5_CFD_SME_LANES': str(coeff_sme_lanes),
         'GEM5_CFD_SME_READ_PORTS': str(coeff_sme_read_ports),
@@ -3235,6 +3428,9 @@ os.environ['GEM5_CFD_ONCHIP_ARB_TASKS'] = str(coeff_onchip_arb_tasks)
 os.environ['GEM5_CFD_ONCHIP_COMPUTE_RESERVE'] = str(coeff_onchip_compute_reserve)
 os.environ['GEM5_CFD_TILE_OPERAND_STREAM'] = '1' if coeff_tile_operand_stream else '0'
 os.environ['GEM5_CFD_OUTPUT_COALESCE'] = '1' if coeff_output_coalesce else '0'
+os.environ['GEM5_CFD_STREAM_READ_NO_ALLOCATE'] = str(int(coeff_stream_read_no_allocate))
+os.environ['GEM5_CFD_STREAM_WRITE_NO_ALLOCATE'] = str(int(coeff_stream_write_no_allocate))
+os.environ['GEM5_CFD_STREAM_SPILL_NO_ALLOCATE'] = str(int(coeff_stream_spill_no_allocate))
 os.environ['GEM5_CFD_LINE_TIMED_INTERFACE'] = '1' if coeff_interface_timing else '0'
 os.environ['GEM5_CFD_LINE_INTERFACE_WIDTH'] = str(coeff_interface_width)
 os.environ['GEM5_CFD_LINE_SPM_BYTES'] = str(coeff_line_spm_bytes)
@@ -3467,7 +3663,7 @@ if not invoked_by_split_wrapper:
 print(f"Binary:     {binary_path}")
 print(f"Max ticks:  {max_ticks}")
 print(f"CPU type:   {cpu_type}")
-print(f"CPU freq:   2GHz")
+print(f"CPU freq:   {cpu_clock}")
 print(f"Bench iters:{bench_iters}")
 if report_focus == 'pathb':
     print(f"SME PathB pipe: opLat={sme_pipe_lat}, count={sme_pipe_count}, "
@@ -3543,7 +3739,9 @@ if report_focus != 'patha':
     print(f"MOVA:       opLat={mova_lat}")
 
 system = System()
-system.clk_domain = SrcClockDomain(clock='2GHz', voltage_domain=VoltageDomain())
+system.clk_domain = SrcClockDomain(
+    clock=f'{controller_ticks}ps' if kp950_enabled else cpu_clock,
+    voltage_domain=VoltageDomain())
 system.mem_mode = 'timing'
 system.cache_line_size = 64
 
@@ -3580,7 +3778,9 @@ SVE_VL_SE_QUADS = 4
 if SVE_VL_SE_QUADS < 3:
     print("ERROR: sve_vl_se must be >= 3 (>=384 bits) for 5xFP64 lanes.")
     sys.exit(1)
-cpu_isa = ArmISA(sve_vl_se=SVE_VL_SE_QUADS, sme_vl_se=SVE_VL_SE_QUADS)
+cpu_isa = ArmISA(
+    sve_vl_se=kp950_profile.SVE_QUADS if kp950_enabled else SVE_VL_SE_QUADS,
+    sme_vl_se=kp950_profile.SME_QUADS if kp950_enabled else SVE_VL_SE_QUADS)
 if cpu_type == 'o3':
     system.cpu = O3CPU(
         isa=[cpu_isa],
@@ -3634,6 +3834,8 @@ if cpu_type == 'o3':
         for fu in fu_pool.FUList:
             for op_desc in getattr(fu, 'opList', []):
                 op_class = str(op_desc.opClass)
+                if op_class in kp950_fp_latencies:
+                    op_desc.opLat = kp950_fp_latencies[op_class]
                 if 'CFDSMEPipeStep' in op_class:
                     fu.count = sme_pipe_count
                     op_desc.opLat = sme_pipe_lat
@@ -3706,6 +3908,9 @@ if cpu_type == 'o3':
                     op_desc.opLat = mova_lat
                     op_desc.pipelined = True
                     mova_fu_configured = True
+                if kp950_enabled and op_class in (*kp950_fp_latencies, 'MatrixMov'):
+                    kp950_cpu_fu[op_class] = dict(cycles=int(op_desc.opLat),
+                        count=int(fu.count), pipelined=bool(op_desc.pipelined))
 if cpu_type == 'o3' and report_focus == 'pathb' and not pipe_fu_configured:
     print("Warning: CFDSMEPipeStep FUDesc was not found for Path B sweep override")
 if cpu_type == 'o3' and report_focus == 'pathc' and not outer_fu_configured:
@@ -3757,8 +3962,11 @@ class L2Cache(Cache):
     def connectCPUSideBus(self, bus): self.cpu_side = bus.mem_side_ports
     def connectMemSideBus(self, bus): self.mem_side = bus.cpu_side_ports
 
-system.l1i = L1ICache()
-system.l1d = L1DCache()
+kp950_caches = ({name: dict(size=capacity, **kp950_profile.CACHE_TIMING[name])
+                 for name, capacity in kp950_profile.CACHES.items()}
+                if kp950_enabled else {})
+system.l1i = L1ICache(**kp950_caches.get('l1i', {}))
+system.l1d = L1DCache(**kp950_caches.get('l1d', {}))
 system.l1i.connectCPU(system.cpu)
 system.l1d.connectCPU(system.cpu)
 
@@ -3770,19 +3978,31 @@ system.l1d.connectBus(system.toL2Bus)
 # and invalidate a dirty CPU line. Match configs/common/Caches.py IOCache
 # parameters so both reads and writes use the classic coherence protocol.
 if coeff_spm_model == 'dma':
-    system.coeff_dma_cache = Cache(
+    vector_cache = Cache(
         size=f'{coeff_dma_cache_size}B', assoc=8, tag_latency=coeff_dma_cache_tag_lat, data_latency=coeff_dma_cache_data_lat,
         response_latency=coeff_dma_cache_response_lat, mshrs=coeff_dma_cache_mshrs, tgts_per_mshr=12,
         write_buffers=coeff_dma_cache_write_buffers,
         addr_ranges=system.mem_ranges)
-    system.cpu.local_spm.dma_port = system.coeff_dma_cache.cpu_side
-    system.coeff_dma_cache.mem_side = system.toL2Bus.cpu_side_ports
+    if kp950_enabled:
+        system.coeff_vector_cache = vector_cache
+    else:
+        system.coeff_dma_cache = vector_cache
+    system.cpu.local_spm.dma_port = vector_cache.cpu_side
+    vector_cache.mem_side = system.toL2Bus.cpu_side_ports
 else:
     system.cpu.local_spm.dma_port = system.toL2Bus.cpu_side_ports
 
-system.l2 = L2Cache()
+system.l2 = L2Cache(**kp950_caches.get('l2', {}))
 system.l2.connectCPUSideBus(system.toL2Bus)
-system.l2.connectMemSideBus(system.membus)
+if kp950_l3_kib:
+    system.toL3Bus = L2XBar(width=64, clk_domain=system.clk_domain)
+    system.l3 = Cache(size=f'{kp950_l3_kib}KiB', assoc=16,
+        mshrs=128, tgts_per_mshr=20, **kp950_profile.CACHE_TIMING['l3'])
+    system.l2.connectMemSideBus(system.toL3Bus)
+    system.l3.cpu_side = system.toL3Bus.mem_side_ports
+    system.l3.mem_side = system.membus.cpu_side_ports
+else:
+    system.l2.connectMemSideBus(system.membus)
 
 # ================================================================
 # SPM (Scratchpad Memory) Configuration
@@ -3807,7 +4027,7 @@ print(f"\n=== Memory Configuration ===")
 if dram_model == 'simple':
     print(f"DRAM:        {dram_size} SimpleMemory @ {dram_latency}, {dram_bandwidth}")
 else:
-    print(f"DRAM:        {dram_size} mapped window; {dram_channels} MemCtrl + DDR4_2400_8x8, 64-bit bus/channel")
+    print(f"DRAM:        {dram_size} mapped window; {dram_channels} MemCtrl + {_DRAM_PRESETS[dram_model]}")
 print(f"SPM Size:    {SPM_SIZE/1024:.0f} KB")
 print(f"SPM Address: 0x{SPM_BASE:08X} - 0x{SPM_BASE + SPM_SIZE - 1:08X}")
 print(f"SPM Latency: {spm_latency} deterministic")
@@ -3999,12 +4219,30 @@ if not coeff_publish_lu:
     process_cmd.extend(['--coeff-publish-lu', '0'])
 if coeff_sme_ubar_mode != 'external':
     process_cmd.extend(['--coeff-local-ubar', '1'])
+    if coeff_sme_ubar_spill_cells:
+        process_cmd.extend(['--coeff-local-ubar-spill-cells',
+                            str(coeff_sme_ubar_spill_cells)])
+if coeff_grid_study:
+    process_cmd.extend(['--coeff-grid-study', coeff_grid_study,
+                        '--coeff-grid-output', os.path.abspath(result('grid'))])
+    if kp950_enabled:
+        process_cmd.extend(['--coeff-grid-clock-mhz', str(cpu_clock_mhz)])
+    if coeff_grid_tile_cells:
+        process_cmd.extend(['--coeff-grid-tile-cells', str(coeff_grid_tile_cells)])
+    if coeff_grid_core_stats:
+        process_cmd.extend(['--coeff-grid-core-stats', '1'])
+    if coeff_grid_fast_host != '0':
+        process_cmd.extend(['--coeff-grid-fast-host', coeff_grid_fast_host])
+if coeff_sme_packed_spill:
+    process_cmd.extend(['--coeff-sme-packed-spill', '1'])
 if coeff_sme_packed_input:
     process_cmd.extend(['--coeff-sme-packed-input', '1'])
 if coeff_lu_output_transition_test:
     process_cmd.extend(['--coeff-lu-output-transition-test', '1'])
 if coeff_input_file:
     process_cmd.extend(['--coeff-input-file', coeff_input_file])
+    for path in coeff_next_input_files:
+        process_cmd.extend(['--coeff-next-input-file', path])
 if coeff_study_cache != 'legacy':
     process_cmd.extend(['--coeff-study-cache', coeff_study_cache])
 if 'cpu_study_args' in globals():
@@ -4029,7 +4267,17 @@ with open(result('resolved_experiment.json'),'w') as resolved_file:
         process_cmd=process_cmd,options=resolved_options,
         cpu_study_settings=globals().get('cpu_study_settings'),
         controller_environment={k:v for k,v in os.environ.items() if k.startswith('GEM5_CFD_')},
-        clock='2GHz',memory=describe_dram_channels(
+        target_profile=target_profile,
+        kp950=(dict(status='pre-calibration', cpu_clock_mhz=cpu_clock_mhz,
+            controller_ticks=controller_ticks, cpu_fp_ops=kp950_cpu_fu,
+            sve_bits=128*kp950_profile.SVE_QUADS, sme_bits=128*kp950_profile.SME_QUADS,
+            caches=dict(kp950_profile.CACHES, l3_kib=kp950_l3_kib),
+            vector_cache=dict(size=coeff_dma_cache_size, tag_latency=coeff_dma_cache_tag_lat,
+                data_latency=coeff_dma_cache_data_lat, response_latency=coeff_dma_cache_response_lat,
+                mshrs=coeff_dma_cache_mshrs, write_buffers=coeff_dma_cache_write_buffers)
+                if coeff_spm_model == 'dma' else None)
+            if kp950_enabled else None),
+        clock=cpu_clock,memory=describe_dram_channels(
             dram_memories, dram_model, dram_size, dram_latency, dram_bandwidth)),
         resolved_file,indent=2,sort_keys=True)
 

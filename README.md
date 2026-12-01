@@ -2,8 +2,26 @@
 
 本仓库是在 gem5 v25.1.0.0 基础上实现的 CFD 5×5 block LU-SGS
 体系结构研究项目。项目入口、构建方法和实验管理见
-[`projects/cfd_dsa/README.md`](projects/cfd_dsa/README.md)，方案标签说明见
-[`projects/cfd_dsa/docs/GIT_SCHEME_TAGS.md`](projects/cfd_dsa/docs/GIT_SCHEME_TAGS.md)。
+[`projects/cfd_dsa/README.md`](projects/cfd_dsa/README.md)，文档索引见
+[`projects/cfd_dsa/docs/README.md`](projects/cfd_dsa/docs/README.md)，历史方案标签见
+[`projects/cfd_dsa/docs/history/GIT_SCHEME_TAGS.md`](projects/cfd_dsa/docs/history/GIT_SCHEME_TAGS.md)。
+
+## 当前项目进度与主线方案（2026-12-01）
+
+主线已完成从单线静态缓存（V30–V36）到**全冷轮（K=1）+ 大网格流式打包溢出 + 面向鲲鹏 950 同频 SME/SVE 系统协同**的完整演进与修正复验（已移除 U55C FPGA 专用路径与独立 Dot5 融合核，全部计算统一收归 8×8 定制 2D SME 阵列与 `fbr1` 树形递推）：
+
+- **主线文档与最新数据**
+  - [KP950 SME 主报告（L0–L5、数值口径、硬件边界与复现）](projects/cfd_dsa/docs/CFD_DSA_KP950_SME.md)
+  - [KP950 P1/P2 实测报告（队列调度、SVE 组装、256 点 Tile 双缓冲与 Dot5 成对对照）](projects/cfd_dsa/docs/CFD_DSA_KP950_P1_P2.md)
+  - [大网格流式打包溢出与多轮闭环（65K/131K）](projects/cfd_dsa/docs/CFD_DSA_GRID_PHASE12_20261130.md)
+  - [单线全冷轮瓶颈分析（11/27）](projects/cfd_dsa/docs/CFD_DSA_SINGLE_LINE_ALL_COLD_20261127.md) · [分段溢出第 4 步消融（12K）](projects/cfd_dsa/docs/CFD_DSA_SINGLE_LINE_STEP4_20261127.md)
+  - [V36 2D 行分段与混合打包验收基线](projects/cfd_dsa/docs/CFD_DSA_SME_V36_VERIFIED_20261124.md)
+  - [KP950 修正重测完整摘要 JSON](results/cfd_dsa/analysis/kp950-sme/corrected-summary.json)
+- **核心验证结果（2.5 GHz / 双 DDR5-6400 子通道 / 512 KiB SPM / 后置快照连续计时）**
+  - **4K 整线（8 MiB L3，P2 SVE）**：控制器求解 `46.78` 拍/点、求解 ROI `46.88` 拍/点、整轮 `300.72` 拍/点（相对同配置 `L0-SVE` 求解快 `9.26×`，整轮快 `2.12×`）。
+  - **256 点 Tile 双缓冲 + P2 SVE**：4K（无 L3）/ 16K（4 MiB L3）/ 64K（4 MiB L3）整轮分别为 `254.39` / `225.63` / `357.52` 拍/点，三组规模前扫系数 DDR 读均为 `0 B/点`。
+  - **大网格高溢出与闭环收敛**：131,072 点（92.6% 溢出）后扫 `data_wait = 0`；4K/16K 动态非线性闭环均在第 8 轮收敛至相对外残差约 `5.05e-11`。
+  - **回归与 RTL 验证**：112 组 KP950 复测独立复验通过，559 项项目单元测试全部通过，S=2 与 S=3 RTL 选择器（含回写避让）分别通过 2,048 组 Verilator 候选测试。
 
 ## gem5 Simulator
 

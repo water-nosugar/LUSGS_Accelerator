@@ -9,6 +9,18 @@ import unittest
 CONFIG = _support.PROJECT_ROOT / 'configs' / 'run_cfd_dsa.py'
 
 
+def select_helpers(names):
+    """Load memory builders and their shared preset names without SimObjects."""
+    selected = []
+    for node in ast.parse(CONFIG.read_text()).body:
+        if isinstance(node, ast.FunctionDef) and node.name in names:
+            selected.append(node)
+        if isinstance(node, ast.Assign) and any(
+                isinstance(x, ast.Name) and x.id == '_DRAM_PRESETS' for x in node.targets):
+            selected.append(node)
+    return compile(ast.Module(body=selected, type_ignores=[]), str(CONFIG), 'exec')
+
+
 class ConvertedValue:
     def __init__(self, actual, requested_float=None):
         self.actual = actual
@@ -23,11 +35,6 @@ class ConvertedValue:
 
 class MemoryConfigurationTests(unittest.TestCase):
     def setUp(self):
-        tree = ast.parse(CONFIG.read_text())
-        selected = [node for node in tree.body if isinstance(node, ast.FunctionDef)
-                    and node.name in ('build_dram_configuration',
-                                      'describe_dram_configuration')]
-        self.assertEqual(len(selected), 2)
         self.calls = []
 
         def constructor(kind):
@@ -40,9 +47,10 @@ class MemoryConfigurationTests(unittest.TestCase):
         self.namespace = dict(AddrRange=lambda size: ('range', size),
             SimpleMemory=constructor('SimpleMemory'),
             MemCtrl=constructor('MemCtrl'),
-            DDR4_2400_8x8=constructor('DDR4_2400_8x8'))
-        exec(compile(ast.Module(body=selected, type_ignores=[]),
-                     str(CONFIG), 'exec'), self.namespace)
+            DDR4_2400_8x8=constructor('DDR4_2400_8x8'),
+            DDR5_6400_4x8=constructor('DDR5_6400_4x8'))
+        exec(select_helpers(('build_dram_configuration', 'describe_dram_configuration')),
+             self.namespace)
         self.build = self.namespace['build_dram_configuration']
         self.describe = self.namespace['describe_dram_configuration']
 
@@ -73,6 +81,11 @@ class MemoryConfigurationTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     self.build(model, '128MiB', '30ns', '32GB/s', overrides)
         self.assertEqual(self.calls, [])
+
+    def test_ddr5_uses_native_subchannel_preset(self):
+        mapping = ('stripe', 1)
+        obj = self.build('ddr5', '128MiB', '30ns', '32GB/s', address_range=mapping)
+        self.assertEqual(vars(obj.dram), dict(kind='DDR5_6400_4x8', range=mapping))
 
     def test_simple_snapshot_records_quantized_parameters(self):
         memory = SimpleNamespace(range=SimpleNamespace(size=lambda: 134217728),

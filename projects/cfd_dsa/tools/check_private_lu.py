@@ -3,12 +3,7 @@ from collections import Counter, defaultdict
 import csv
 import json
 from pathlib import Path
-import re
-
-
-def fields(text, prefix):
-    return [dict(re.findall(r'(\w+)=([^\s]+)', line))
-            for line in text.splitlines() if line.startswith(prefix+' ')]
+from trace_text import fields
 
 
 def validate_private_lu(text, config, trace):
@@ -81,8 +76,7 @@ def validate_private_lu(text, config, trace):
             token=schedule['token'] if success else next(bad_tokens), aborted=not success)
     events = defaultdict(dict)
     issues, responses = {}, {}
-    all_rows = list(trace)
-    for row in all_rows:
+    for row in trace:
         request = row['requestId']
         if row['stage'] == 'REQUEST_ALLOC':
             if request in events:
@@ -228,12 +222,12 @@ def check_private_lu(directory, config=None):
     directory = Path(directory)
     config = resolved_options(directory) if config is None else config
     with (directory/'coeff_preprocess_trace.csv').open() as f:
-        trace = [row for row in csv.DictReader(f) if row['stage'] in (
+        trace = (row for row in csv.DictReader(f) if row['stage'] in (
             'REQUEST_ALLOC','REQUEST_COMPLETE','REQUEST_AUTO_RETIRE','HANDOFF_PRODUCE',
             'DIRECT_BASE_READY','LU_COMPLETE','LU_CACHE_REUSE','DRAIN_LU_DONE',
             'REQUEST_FAILED','CANCEL_PENDING','CANCEL_COMPLETE','REQUEST_DETACH',
-            'DRAIN_READY','DRAIN_GRANT','SPM_PACKET_ISSUE','SPM_PACKET_RESPONSE')]
-    return validate_private_lu((directory/'simout.txt').read_text(), config, trace)
+            'DRAIN_READY','DRAIN_GRANT','SPM_PACKET_ISSUE','SPM_PACKET_RESPONSE'))
+        return validate_private_lu((directory/'simout.txt').read_text(), config, trace)
 
 
 if __name__ == '__main__':

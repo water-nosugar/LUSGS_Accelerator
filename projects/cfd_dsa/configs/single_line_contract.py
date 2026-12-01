@@ -12,6 +12,7 @@ def sme_za_reserved_bytes(contexts, depth, ingress_ports=0, reverse_contexts=0,
                           critical_arb=False, warm_base_mode=0,
                           array_mode=0, max_segments=1,
                           mixed_kind=False, panel_pack=False, *,
+                          cold_frontier_opt=False,
                           return_slot_bytes=None):
     """ZA tiles and tags, resident microprograms, return slots and control."""
     warm_contexts = 2 * contexts if warm_single_tile else contexts
@@ -21,7 +22,8 @@ def sme_za_reserved_bytes(contexts, depth, ingress_ports=0, reverse_contexts=0,
         (128 if array_mode == 1 else
          256 if array_mode == 2 else
          256 + max(0, max_segments - 1) * 128 if array_mode == 3 else 0) +
-        (128 if mixed_kind else 0) + (128 if panel_pack else 0)
+        (128 if mixed_kind else 0) + (128 if panel_pack else 0) +
+        (128 if cold_frontier_opt else 0)
     )
     return ((3 * contexts + 2) * 576 + (contexts + 2) * 128 +
             depth * return_slot_bytes + ingress_ports * 128 + 512 + reverse_contexts * 704 +
@@ -44,10 +46,50 @@ def sme_deferred_panel_work(split):
     return 10 + tail + lower, 5 * (10 + lower), 5 * tail
 
 
-def sme_upper_resident_bytes(cells, mode, split=3):
+def sme_upper_resident_bytes(cells, mode, split=3, spill_cells=0):
     """Private FP64 matrices and the compact factors needed by the reverse panel."""
     stride = {'external': 0, 'resident': 200, 'deferred': 200 + 8*sme_deferred_panel_work(split)[0]}[mode]
-    return max(0, cells - 1) * stride
+    return max(0, cells - 1 - spill_cells) * stride
+
+
+def sme_upper_spill_cells(cells, mode, split, tile_cells, buffers, available_bytes,
+                          spill_enabled=False):
+    """Return (spill_cells, upper_bytes) for a finite private Ubar SPM budget."""
+    if mode == 'external' or cells <= 1:
+        return 0, 0
+    stride = 200 if mode == 'resident' else 200 + 8 * sme_deferred_panel_work(split)[0]
+    total_upper = cells - 1
+    tile_span = min(cells, tile_cells)
+    y_bytes = tile_span * 40 * buffers
+    if total_upper * stride + y_bytes <= available_bytes:
+        return 0, total_upper * stride
+    if not spill_enabled:
+        return 0, total_upper * stride
+    yu_bytes = tile_span * 240 * buffers
+    rem = available_bytes - yu_bytes
+    if rem < 0:
+        return 0, total_upper * stride
+    max_tail = rem // stride
+    need_spill = max(0, total_upper - max_tail)
+    aligned_spill = min(total_upper, ((need_spill + tile_cells - 1) // tile_cells) * tile_cells)
+    return aligned_spill, (total_upper - aligned_spill) * stride
+
+
+def sme_packed_spill_storage(cells, mode, split, tile_cells, buffers, available):
+    """Bound an aligned packed spill prefix and the private Ubar and y tail."""
+    stride = sme_upper_resident_bytes(2, mode, split)
+    tile = min(cells, tile_cells)
+    upper = (cells - 1) * stride
+    if upper + cells * 40 + tile * buffers * 40 <= available:
+        return 0, upper, cells * 40
+    remaining = available - tile * buffers * 240
+    if remaining < 40:
+        raise ValueError('packed spill needs rotating tiles and at least one tail vector')
+    tail = (remaining + stride) // (stride + 40)
+    first = ((cells - tail + tile_cells - 1) // tile_cells) * tile_cells
+    if not 0 < first < cells:
+        raise ValueError('packed spill requires room for the final tile in the private tail')
+    return first, (cells - first - 1) * stride, (cells - first) * 40
 
 
 def input_slot_count_valid(level, slots, extended=False, sme=False):
@@ -83,7 +125,7 @@ def coefficient_cache_bytes(cells, maximum, available, direct, policy='full',
 
 def line_storage_bytes(cells, tile_cells, buffers, maximum, available, direct,
                        policy='full', enabled=True, private_upper=False,
-                       cache_tag_bytes=0):
+                       cache_tag_bytes=0, upper_spill_cells=0):
     """Jointly allocate tiles/cache; a full cache is the sole Ubar owner.
 
     ``available`` excludes bounded controller/queue state. If a full cache
@@ -94,10 +136,11 @@ def line_storage_bytes(cells, tile_cells, buffers, maximum, available, direct,
         raise ValueError('cache policy must be full or adaptive')
     resident_y = min(cells, tile_cells)*40*buffers
     if private_upper:
+        resident_priv = min(cells, tile_cells)*(240 if upper_spill_cells else 40)*buffers
         entry = (400 + cache_tag_bytes) * cells
         cache = (entry if enabled and cells <= maximum and
-                 resident_y + entry <= available else 0)
-        return resident_y, cache
+                 resident_priv + entry <= available else 0)
+        return resident_priv, cache
     full = (600 + cache_tag_bytes) * cells
     if enabled and cells <= maximum and resident_y + full <= available:
         return resident_y, full

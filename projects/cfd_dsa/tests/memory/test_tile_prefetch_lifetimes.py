@@ -138,5 +138,30 @@ class PrefetchOwnershipTests(unittest.TestCase):
             check_numeric(valid.replace('output_digest=123456789abcdef0 residual_max=0',
                                         'output_digest=fedcba9876543210 residual_max=0'), [1])
 
+    def test_segmented_ubar_spill_contract_and_cold_frontier_reserve(self):
+        from single_line_contract import (
+            line_storage_bytes, sme_upper_spill_cells, sme_za_reserved_bytes,
+        )
+        # 4096 cells fit fully in 3.25 MiB (available ~2.88 MiB)
+        spill0, bytes0 = sme_upper_spill_cells(4096, 'deferred', 5, 32, 6, 2_878_848, True)
+        self.assertEqual((spill0, bytes0), (0, 4095 * 280))
+        # 12288 cells exceed 3.25 MiB: head spills aligned to 32-cell tiles, tail stays resident
+        spill12k, bytes12k = sme_upper_spill_cells(12288, 'deferred', 5, 32, 6, 2_878_848, True)
+        self.assertGreater(spill12k, 0)
+        self.assertEqual(spill12k % 32, 0)
+        self.assertEqual(bytes12k, (12287 - spill12k) * 280)
+        res_tiles, cache_b = line_storage_bytes(
+            12288, 32, 6, 0, 2_878_848 - bytes12k, True, 'adaptive', False,
+            private_upper=True, upper_spill_cells=spill12k)
+        self.assertEqual(res_tiles, 32 * 240 * 6)
+        self.assertEqual(cache_b, 0)
+        self.assertLessEqual(bytes12k + res_tiles, 2_878_848)
+        # Cold frontier optimization adds exactly 128 B control reservation
+        r0 = sme_za_reserved_bytes(8, 32, 3, 8, array_mode=3, max_segments=3,
+                                   mixed_kind=True, panel_pack=True, cold_frontier_opt=False)
+        r1 = sme_za_reserved_bytes(8, 32, 3, 8, array_mode=3, max_segments=3,
+                                   mixed_kind=True, panel_pack=True, cold_frontier_opt=True)
+        self.assertEqual(r1 - r0, 128)
+
 
 if __name__=='__main__':unittest.main()

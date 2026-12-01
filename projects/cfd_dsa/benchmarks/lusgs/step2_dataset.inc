@@ -33,8 +33,10 @@ load_raw_dataset(Problem *p, const Config *cfg, double *input_records)
         p->cells > UINT64_MAX/720 ||
         dataset_le(header+32,8) != p->cells*720)
         dataset_error(file, "invalid format or configured dimensions");
-    p->dataset_oracle_y = xcalloc(p->cells*N, sizeof(double), "dataset_oracle_y");
-    p->dataset_oracle_dq = xcalloc(p->cells*N, sizeof(double), "dataset_oracle_dq");
+    if (!p->dataset_oracle_y)
+        p->dataset_oracle_y = xcalloc(p->cells*N, sizeof(double), "dataset_oracle_y");
+    if (!p->dataset_oracle_dq)
+        p->dataset_oracle_dq = xcalloc(p->cells*N, sizeof(double), "dataset_oracle_dq");
     enum { InputWords = 3 * N * N + N };
     uint64_t checksum = 14695981039346656037ULL;
     for (size_t cell = 0; cell < p->cells; ++cell) {

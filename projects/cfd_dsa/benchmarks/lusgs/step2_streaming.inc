@@ -349,13 +349,23 @@ report_lu_output_range(const Problem *p, const Config *cfg, uint64_t generation)
 // The private ABI promises that the external LU destination is untouched.
 // Debug reconstruction below must never turn this buffer into a CPU output.
 static int
-validate_local_matrix_poison(const Problem *p, const double *matrix,
-                             const char *name)
+validate_local_matrix_poison_range(const Problem *p, const double *matrix,
+                                   const char *name, size_t spill_cells)
 {
     const double poison = NAN;
     uint64_t expected;
     memcpy(&expected, &poison, sizeof(expected));
-    for (size_t i = 0; i < p->lines*p->cells*N*N; ++i) {
+    const size_t total = p->lines * p->cells;
+    if (spill_cells > total)
+        spill_cells = total;
+    for (size_t i = 0; i < spill_cells * N * N; ++i) {
+        if (!isfinite(matrix[i])) {
+            fprintf(stderr, "CFD_LOCAL_%s_MISSING_SPILL_WRITE index=%lu\n",
+                    name, (unsigned long)i);
+            return 0;
+        }
+    }
+    for (size_t i = spill_cells * N * N; i < total * N * N; ++i) {
         uint64_t actual;
         memcpy(&actual, &matrix[i], sizeof(actual));
         if (actual != expected) {
@@ -365,6 +375,13 @@ validate_local_matrix_poison(const Problem *p, const double *matrix,
         }
     }
     return 1;
+}
+
+static int
+validate_local_matrix_poison(const Problem *p, const double *matrix,
+                             const char *name)
+{
+    return validate_local_matrix_poison_range(p, matrix, name, 0);
 }
 
 static int
@@ -853,6 +870,8 @@ run_pretransform_raw_stream_line_once(
     // asynchronous controller traces; flushing is outside the measured solve.
     fflush(stdout);
     const uint64_t study_round = study_condition_cache(p, cfg);
+    // Pair cumulative snapshots around the solve for per-round DRAM traffic.
+    if (cfg->next_input_count) gem5_m5_dump_stats();
     const uint64_t total_start = read_cycle_counter();
 
     for (size_t line = 0; line < p->lines; ++line) {
@@ -1056,6 +1075,7 @@ run_pretransform_raw_stream_line_once(
     }
 
     const uint64_t compute_finish = read_cycle_counter();
+    if (cfg->next_input_count) gem5_m5_dump_stats();
     stats->streaming_total_cycles += compute_finish - total_start;
     if (study_round)
         printf("CFD_STUDY_ACCEL_ROI round=%llu start=%llu finish=%llu cycles=%llu "
@@ -1226,7 +1246,8 @@ run_pretransform_raw_stream_line_once(
     if (!cfg->coeff_publish_lu)
         all_valid &= validate_local_lu_poison(p);
     if (cfg->coeff_local_ubar)
-        all_valid &= validate_local_matrix_poison(p, p->u_bar, "UBAR");
+        all_valid &= validate_local_matrix_poison_range(
+            p, p->u_bar, "UBAR", (size_t)cfg->coeff_local_ubar_spill_cells);
     if (all_valid && coefficient_dirty)
         all_valid &= validate_streaming_coefficients(
             p, cfg, stats, check, NULL);
@@ -1276,7 +1297,7 @@ run_lu_output_transition_test(const Config *original)
     apply_raw_input_pattern(&p, &cfg);
     load_step2_dataset(&p, &cfg);
     Stats reference = {};
-    int valid = raw_reference_solve(&p, &reference);
+    int valid = raw_reference_solve(&p, &reference, cfg.pretransform_diag_epsilon);
     if (valid)
         valid &= validate_dataset_oracle(
             &p, p.dq_star_raw_ref, p.dq_raw_ref, "cpu");
@@ -1642,6 +1663,11 @@ run_pretransform_raw_stream_line(Problem *p, const Config *cfg, Stats *stats,
         cfg->coefficient_update_interval : 1;
     int all_valid = 1;
     for (uint64_t sweep = 0; sweep < cfg->sweeps; ++sweep) {
+        if (sweep && cfg->next_input_count) {
+            Config snapshot = *cfg;
+            snapshot.coeff_input_file = cfg->next_input_files[sweep - 1];
+            load_step2_dataset(p, &snapshot);
+        }
         const uint64_t version = 1 + sweep / interval;
         const int dirty = (sweep % interval) == 0;
         all_valid &= run_pretransform_raw_stream_line_once(

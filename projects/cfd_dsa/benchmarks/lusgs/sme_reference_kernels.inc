@@ -10,14 +10,16 @@ static void gather_column(const double *a, unsigned col, unsigned first,
         v[i] = a[(first + i) * N + col];
 }
 
-static int factor(const double *d, double *lu, double *reciprocal)
+static int factor(const double *d, double *lu, double *reciprocal, double epsilon)
 {
     memcpy(lu, d, N * N * sizeof(double));
     for (unsigned k = 0; k < N; ++k) {
         double *pivot = lu + k * N;
-        if (!isfinite(pivot[k]) || pivot[k] == 0)
+        if (!cfd_valid_pivot(pivot[k], epsilon))
             return 0;
         reciprocal[k] = 1.0 / pivot[k];
+        if (!isfinite(reciprocal[k]))
+            return 0;
         const unsigned tail = N - 1 - k;
         if (tail) {
             double column[N];

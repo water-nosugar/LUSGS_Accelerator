@@ -26,12 +26,14 @@ def max_block_cond_inf(records, precision=80):
         return float(kappa_max)
 
 
-def check_dataset(directory):
-    directory = Path(directory)
-    manifest = json.loads((directory/'manifest.json').read_text())
-    resolved = json.loads((directory/'resolved_experiment.json').read_text())
-    options = resolved['options']
-    path = Path(options['coeff_input_file'])
+def dataset_paths(resolved):
+    cmd = resolved.get('process_cmd', ())
+    return [Path(resolved['options']['coeff_input_file']),
+            *(Path(cmd[i+1]) for i, flag in enumerate(cmd)
+              if flag == '--coeff-next-input-file')]
+
+
+def check_input(path, manifest, resolved):
     records = read_dataset(path)
     digest = sha256(path)
     if manifest['input_files'].get(str(path)) != digest or resolved['input_files'].get(str(path)) != digest:
@@ -50,22 +52,36 @@ def check_dataset(directory):
     expected = oracle([row[:80] for row in records], precision)
     if expected != [row[80:] for row in records]:
         raise ValueError('embedded oracle differs from fresh Decimal calculation')
+    return dict(input_sha256=digest, cells=len(records), precision=precision,
+                kappa_max=max_block_cond_inf(records, precision),
+                fnv64=f"{fnv64(path.read_bytes()[HEADER.size:]):016x}")
+
+
+def check_dataset(directory):
+    directory = Path(directory)
+    manifest = json.loads((directory/'manifest.json').read_text())
+    resolved = json.loads((directory/'resolved_experiment.json').read_text())
+    options = resolved['options']
+    snapshots = [check_input(path, manifest, resolved) for path in dataset_paths(resolved)]
     text = (directory/'simout.txt').read_text()
     inputs = fields(text, 'CFD_DATASET_INPUT')
-    checksum = f"{fnv64(path.read_bytes()[HEADER.size:]):016x}"
-    if len(inputs) != 1 or inputs[0]['fnv64'] != checksum or int(inputs[0]['cells']) != len(records):
-        raise ValueError('guest did not load the expected dataset')
+    if (len(inputs) != len(snapshots) or any(row['fnv64'] != snap['fnv64'] or
+            int(row['cells']) != snap['cells'] for row, snap in zip(inputs, snapshots))):
+        raise ValueError('guest did not load the expected dataset sequence')
     checks = fields(text, 'CFD_DATASET_NUMERIC')
     # bench_iters is not part of the historical resolved-options namespace.
     schedules = fields(text, 'CFD_LINE_SCHEDULE')
     sweeps = len(schedules)
     if not sweeps or Counter(row['phase'] for row in checks) != {'cpu':1,'accelerator':sweeps}:
         raise ValueError('missing CPU or per-sweep independent oracle comparison')
-    kappa_max = max_block_cond_inf(records, precision)
-    expected_tol = max(1e-10, 64.0 * (2.0 ** -53) * kappa_max)
-    res_limit = 1e-12 if expected_tol > 1e-10 else 1e-10
+    if len(snapshots) > 1 and len(snapshots) != sweeps:
+        raise ValueError('per-sweep dataset count differs from completed sweeps')
+    inputs_per_sweep = iter(snapshots if len(snapshots) > 1 else snapshots * sweeps)
     for row in checks:
-        if int(row['values']) != 10*len(records) or int(row['mismatches']) != 0 or any(
+        snap = next(inputs_per_sweep) if row['phase'] == 'accelerator' else snapshots[-1]
+        expected_tol = max(1e-10, 64.0 * (2.0 ** -53) * snap['kappa_max'])
+        res_limit = 1e-12 if expected_tol > 1e-10 else 1e-10
+        if int(row['values']) != 10*snap['cells'] or int(row['mismatches']) != 0 or any(
             not math.isfinite(float(row[k])) or float(row[k]) < 0 for k in ('max_abs','max_rel')):
             raise ValueError('independent dataset oracle comparison failed')
         if 'tol' in row:
@@ -94,13 +110,18 @@ def check_dataset(directory):
                 raise ValueError('invalid accelerator study timing/conditioning')
     strict_mis = {row['phase']: int(row['strict_1e10_exceeded'])
                   for row in checks if 'strict_1e10_exceeded' in row}
-    return dict(input_sha256=digest, cells=len(records), sweeps=sweeps,
-                oracle=f'{precision}-digit Decimal, partial pivoting; original binary64 inputs',
-                kappa_max=kappa_max, forward_tol=expected_tol,
-                strict_1e10_mismatches=strict_mis,
-                max_abs=max(float(row['max_abs']) for row in checks),
-                max_rel=max(float(row['max_rel']) for row in checks),
-                fnv64=checksum)
+    first = snapshots[0]
+    kappa_max = max(snap['kappa_max'] for snap in snapshots)
+    result = dict(input_sha256=first['input_sha256'], cells=first['cells'], sweeps=sweeps,
+                  oracle=f"{first['precision']}-digit Decimal, partial pivoting; original binary64 inputs",
+                  kappa_max=kappa_max, forward_tol=max(1e-10, 64 * 2.0**-53 * kappa_max),
+                  strict_1e10_mismatches=strict_mis,
+                  max_abs=max(float(row['max_abs']) for row in checks),
+                  max_rel=max(float(row['max_rel']) for row in checks),
+                  fnv64=first['fnv64'])
+    if len(snapshots) > 1:
+        result['per_sweep_inputs'] = snapshots
+    return result
 
 
 if __name__ == '__main__':

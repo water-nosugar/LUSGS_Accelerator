@@ -86,7 +86,7 @@ parse_args(int argc, char **argv, Config *cfg)
     cfg->vec5_lat = 2;
     cfg->vec5_count = 1;
     cfg->pretransform_fallback_trsv5 = 1;
-    cfg->pretransform_diag_epsilon = 1.0e-12;
+    cfg->pretransform_diag_epsilon = CFD_DEFAULT_PIVOT_EPSILON;
     cfg->pretransform_per_sweep = 0;
     cfg->trsm5_inv_lbar_enable = 1;
     cfg->trsm5_inv_lbar_lat = 200;
@@ -118,11 +118,13 @@ parse_args(int argc, char **argv, Config *cfg)
     cfg->coeff_streaming_enable = 0;
     cfg->coeff_stream_line_autonomous = 0;
     cfg->coeff_base_solve = "inverse";
+    cfg->coeff_line_cache_allowed = 1;
     cfg->coeff_line_opt_level = 0;
     cfg->coeff_warm_summary = 0;
     cfg->coeff_poison_outputs = 1;
     cfg->coeff_publish_lu = 1;
     cfg->coeff_local_ubar = 0;
+    cfg->coeff_local_ubar_spill_cells = 0;
     cfg->coeff_sme_packed_input = 0;
     cfg->coeff_lu_output_transition_test = 0;
     cfg->coeff_recovery_test = 0;
@@ -132,6 +134,15 @@ parse_args(int argc, char **argv, Config *cfg)
     cfg->coeff_input_pattern = "baseline";
     cfg->coeff_input_seed = 1;
     cfg->coeff_input_file = NULL;
+    cfg->coeff_grid_study = NULL;
+    cfg->coeff_grid_output = NULL;
+    cfg->coeff_grid_verify = 0;
+    cfg->coeff_grid_clock_mhz = cfg->coeff_grid_tile_cells = 0;
+    cfg->coeff_grid_core_stats = 0;
+    cfg->coeff_grid_fast_host = NULL;
+    cfg->coeff_sme_packed_spill = 0;
+    cfg->next_input_files = NULL;
+    cfg->next_input_count = 0;
     cfg->coeff_study_cache = "legacy";
     cfg->coeff_stream_window = 8;
     cfg->coeff_stream_retire_mode = "auto";
@@ -513,6 +524,9 @@ parse_args(int argc, char **argv, Config *cfg)
                          "--coeff-local-ubar")) != NULL) {
             cfg->coeff_local_ubar = parse_bool_arg(value);
         } else if ((value = option_value(argc, argv, &idx, arg,
+                         "--coeff-local-ubar-spill-cells")) != NULL) {
+            cfg->coeff_local_ubar_spill_cells = strtoull(value, NULL, 10);
+        } else if ((value = option_value(argc, argv, &idx, arg,
                          "--coeff-sme-packed-input")) != NULL) {
             cfg->coeff_sme_packed_input = parse_bool_arg(value);
         } else if ((value = option_value(argc, argv, &idx, arg,
@@ -533,9 +547,43 @@ parse_args(int argc, char **argv, Config *cfg)
                          "--coeff-recovery-test")) != NULL) {
             cfg->coeff_recovery_test = parse_bool_arg(value);
         } else if ((value = option_value(argc, argv, &idx, arg,
+                         "--coeff-grid-study")) != NULL) {
+            cfg->coeff_grid_study = value;
+        } else if ((value = option_value(argc, argv, &idx, arg,
+                         "--coeff-grid-output")) != NULL) {
+            cfg->coeff_grid_output = value;
+        } else if ((value = option_value(argc, argv, &idx, arg,
+                         "--coeff-grid-verify")) != NULL) {
+            cfg->coeff_grid_verify = parse_bool_arg(value);
+        } else if ((value = option_value(argc, argv, &idx, arg,
+                         "--coeff-grid-clock-mhz")) != NULL) {
+            if (!parse_uint64(value, &cfg->coeff_grid_clock_mhz) ||
+                !cfg->coeff_grid_clock_mhz || cfg->coeff_grid_clock_mhz > 10000)
+                exit(2);
+        } else if ((value = option_value(argc, argv, &idx, arg,
+                         "--coeff-grid-tile-cells")) != NULL) {
+            if (!parse_uint64(value, &cfg->coeff_grid_tile_cells))
+                exit(2);
+        } else if ((value = option_value(argc, argv, &idx, arg,
+                         "--coeff-grid-core-stats")) != NULL) {
+            cfg->coeff_grid_core_stats = parse_bool_arg(value);
+        } else if ((value = option_value(argc, argv, &idx, arg,
+                         "--coeff-grid-fast-host")) != NULL) {
+            cfg->coeff_grid_fast_host = value;
+        } else if ((value = option_value(argc, argv, &idx, arg,
+                         "--coeff-sme-packed-spill")) != NULL) {
+            cfg->coeff_sme_packed_spill = parse_bool_arg(value);
+        } else if ((value = option_value(argc, argv, &idx, arg,
                          "--coeff-input-file")) != NULL) {
             if (!*value) exit(2);
             cfg->coeff_input_file = value;
+        } else if ((value = option_value(argc, argv, &idx, arg,
+                         "--coeff-next-input-file")) != NULL) {
+            if (!*value) exit(2);
+            if (!cfg->next_input_files)
+                cfg->next_input_files = xcalloc_raw(argc, sizeof(*cfg->next_input_files),
+                                                    "next_input_files");
+            cfg->next_input_files[cfg->next_input_count++] = value;
         } else if ((value = option_value(argc, argv, &idx, arg,
                          "--coeff-study-cache")) != NULL) {
             if (strcmp(value,"legacy") && strcmp(value,"prepared") && strcmp(value,"evicted")) {
@@ -890,6 +938,12 @@ parse_args(int argc, char **argv, Config *cfg)
         fprintf(stderr, "raw optprep modes require --trsm5-coeff3-enable=1\n");
         exit(2);
     }
+    if (cfg->next_input_count &&
+        (cfg->next_input_count != cfg->sweeps - 1 || cfg->coefficient_update_interval != 1 ||
+         !strcmp(cfg->coeff_study_cache, "legacy") || !cfg->coeff_input_file)) {
+        fprintf(stderr, "per-sweep datasets require a study with K=1 and one file per sweep\n");
+        exit(2);
+    }
     if (cfg->coeff_input_file &&
         (!cfg->run_step2_pretransform_raw_stream || cfg->lines != 1 ||
          strcmp(cfg->coeff_input_pattern,"baseline") || cfg->coeff_recovery_test ||
@@ -898,7 +952,7 @@ parse_args(int argc, char **argv, Config *cfg)
         exit(2);
     }
     if (strcmp(cfg->coeff_study_cache, "legacy") &&
-        (!cfg->coeff_input_file || !cfg->run_step2_pretransform_raw_stream ||
+        ((!cfg->coeff_input_file && !cfg->coeff_grid_study) || !cfg->run_step2_pretransform_raw_stream ||
          !cfg->coeff_stream_line_autonomous || strcmp(cfg->coeff_base_solve, "direct") ||
          strcmp(cfg->coeff_stream_ubar_consumer, "direct") || cfg->lines != 1 ||
          cfg->lusgs_pretransform_auto || cfg->coeff_cancel_test ||

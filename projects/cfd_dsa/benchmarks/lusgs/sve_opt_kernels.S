@@ -5,6 +5,8 @@
 // storage for unit-stride warm TRSV and MVM scans.
 
 .text
+#include "grid_phase_time.inc"
+#include "step2_pivot_asm.inc"
 
 // Helper macro: transpose 5x5 FP64 matrix from [sp, #0] (row-major)
 // to [dst_reg] (column-major: col*5 + row), using x9..x13 and d26..d30.
@@ -72,12 +74,13 @@
 // int sve_opt_preprocess_line(
 //     size_t cells, int transformed,
 //     const double *d_mat, const double *l_mat, const double *u_mat,
-//     double *lu_col, double *recip, double *lbar_col, double *ubar_col)
+//     double *lu_col, double *recip, double *lbar_col, double *ubar_col, double pivot_floor)
 // x0=cells, w1=transformed, x2=d_mat, x3=l_mat, x4=u_mat,
 // x5=lu_col, x6=recip, x7=lbar_col, [sp+0]=ubar_col (9th arg on stack!)
 .global sve_opt_preprocess_line
 .type sve_opt_preprocess_line,%function
 sve_opt_preprocess_line:
+    fmov x17, d0                // pivot floor, preserved across SMSTART
     ldr x15, [sp]               // 9th arg: ubar_col
     sub sp, sp, #288
     stp x19, x20, [sp, #208]
@@ -127,13 +130,7 @@ sve_opt_preprocess_line:
     ld1d {z4.d}, p0/z, [x10]
 
     // Pivot k=0: d0 = z0.d[0]
-    fmov x11, d0
-    and x12, x11, x14
-    cmp x12, x14
-    b.eq .Lprep_fail
-    fcmp d0, #0.0
-    b.eq .Lprep_fail
-    fdiv d16, d31, d0
+    CFD_PIVOT_RECIPROCAL d0, .Lprep_fail
     str d16, [x25, #0]
     dup z16.d, z16.d[0]
     fmul z0.d, p1/m, z0.d, z16.d
@@ -144,13 +141,7 @@ sve_opt_preprocess_line:
 
     // Pivot k=1: z1.d[1]
     dup z16.d, z1.d[1]
-    fmov x11, d16
-    and x12, x11, x14
-    cmp x12, x14
-    b.eq .Lprep_fail
-    fcmp d16, #0.0
-    b.eq .Lprep_fail
-    fdiv d16, d31, d16
+    CFD_PIVOT_RECIPROCAL d16, .Lprep_fail
     str d16, [x25, #8]
     dup z16.d, z16.d[0]
     fmul z1.d, p2/m, z1.d, z16.d
@@ -160,13 +151,7 @@ sve_opt_preprocess_line:
 
     // Pivot k=2: z2.d[2]
     dup z16.d, z2.d[2]
-    fmov x11, d16
-    and x12, x11, x14
-    cmp x12, x14
-    b.eq .Lprep_fail
-    fcmp d16, #0.0
-    b.eq .Lprep_fail
-    fdiv d16, d31, d16
+    CFD_PIVOT_RECIPROCAL d16, .Lprep_fail
     str d16, [x25, #16]
     dup z16.d, z16.d[0]
     fmul z2.d, p3/m, z2.d, z16.d
@@ -175,13 +160,7 @@ sve_opt_preprocess_line:
 
     // Pivot k=3: z3.d[3]
     dup z16.d, z3.d[3]
-    fmov x11, d16
-    and x12, x11, x14
-    cmp x12, x14
-    b.eq .Lprep_fail
-    fcmp d16, #0.0
-    b.eq .Lprep_fail
-    fdiv d16, d31, d16
+    CFD_PIVOT_RECIPROCAL d16, .Lprep_fail
     str d16, [x25, #24]
     dup z16.d, z16.d[0]
     fmul z3.d, p4/m, z3.d, z16.d
@@ -189,13 +168,7 @@ sve_opt_preprocess_line:
 
     // Pivot k=4: z4.d[4]
     dup z16.d, z4.d[4]
-    fmov x11, d16
-    and x12, x11, x14
-    cmp x12, x14
-    b.eq .Lprep_fail
-    fcmp d16, #0.0
-    b.eq .Lprep_fail
-    fdiv d16, d31, d16
+    CFD_PIVOT_RECIPROCAL d16, .Lprep_fail
     str d16, [x25, #32]
 
     // Store LU rows to [sp] and transpose to lu_col (column-major)
@@ -279,6 +252,15 @@ sve_opt_preprocess_line:
 .global sve_opt_sweep_pretransform_line
 .type sve_opt_sweep_pretransform_line,%function
 sve_opt_sweep_pretransform_line:
+    mov x17, xzr
+    b .Lsve_sweep
+.size sve_opt_sweep_pretransform_line, .-sve_opt_sweep_pretransform_line
+
+.global sve_opt_sweep_timed
+.type sve_opt_sweep_timed,%function
+sve_opt_sweep_timed:
+    ldr x17, [sp]               // ninth argument: forward-end timestamp
+.Lsve_sweep:
     // All p0..p15 and z0..z7, z16..z31 are caller-saved in AAPCS64 SVE!
     // Predicates set ONCE for the entire line:
     // p0  = 0x1f (lanes 0..4)
@@ -377,6 +359,7 @@ sve_opt_sweep_pretransform_line:
     b .Lsve_fwd_loop
 
 .Lsve_back_init:
+    GRID_MARK_FORWARD_END
     // Store dq[cells - 1] = y[cells - 1] (already in z25!)
     sub x9, x0, #1              // cursor = cells - 1
     mov x12, #40
@@ -414,5 +397,5 @@ sve_opt_sweep_pretransform_line:
 
 .Lsve_done:
     ret
-.size sve_opt_sweep_pretransform_line, .-sve_opt_sweep_pretransform_line
+.size sve_opt_sweep_timed, .-sve_opt_sweep_timed
 .section .note.GNU-stack,"",%progbits

@@ -240,10 +240,11 @@ CfdCoeffPreprocessController::prepareCachedUbar(Request &req)
     if (!env.onchipTiming)
         return true;
     auto &line = *lineRequests.at(childLineTokens.at(req.token));
-    if (!line.tileYOnly || line.coefficientCacheHit || req.cacheUbarPublished)
-        return true;
     const uint64_t cell = req.desc.cellId;
-    if (line.localUbar && cell+1 == line.cells)
+    const bool localCell = cellUsesLocalUpper(line, cell);
+    if ((!line.tileYOnly && !localCell) || line.coefficientCacheHit || req.cacheUbarPublished)
+        return true;
+    if (line.localUbar && !localCell)
         return true;
     const bool ready = req.smeDeferUpper ? req.smeUpperPartial && req.luDone :
         (cell+1 < line.cells ? req.record.uBarReadyCycle != 0 : req.solveDone);
@@ -260,7 +261,8 @@ CfdCoeffPreprocessController::prepareCachedUbar(Request &req)
     if (!store || !store->done)
         return false;
     if (req.smeDeferUpper) {
-        auto factors = line.smeUpperFactors.begin() + cell*smeUpperFactorWords();
+        const uint64_t localIdx = cell - line.smeUpperSpillCells;
+        auto factors = line.smeUpperFactors.begin() + localIdx*smeUpperFactorWords();
         unsigned index = 0;
         for (unsigned k = env.smeUpperSplit; k < N; ++k)
             factors[index++] = req.reciprocal[k];
@@ -271,7 +273,7 @@ CfdCoeffPreprocessController::prepareCachedUbar(Request &req)
             for (unsigned col = row+1; col < N; ++col)
                 factors[index++] = req.lu[row*N+col];
         assert(index == smeUpperFactorWords());
-        lineCoeffCaches.at(line.desc.lineId).uBar[cell] = req.uBar;
+        lineCoeffCaches.at(line.desc.lineId).uBar[localIdx] = req.uBar;
         req.cacheUbarPublished = true;
     } else {
         publishCachedUbar(line,req,store->id);
@@ -301,11 +303,12 @@ CfdCoeffPreprocessController::prepareOnchipCommit(Request &req)
     auto &memory = onchipContexts[req.token];
     const uint64_t cell = req.desc.cellId;
     const Addr base = tileOnchipAddr(line,*tile);
-    if (!memory.commit[0]) memory.commit[0] = startOnchip(line.token,base+(cell-tile->start)*VectorBytes,N,8,true,1);
+    if (!memory.commit[0]) memory.commit[0] = startOnchip(line.token,lineYAddr(line,*tile,cell),N,8,true,1);
     if (!memory.commit[0] || !memory.commit[0]->done) return false;
-    if (line.tileYOnly && cell+1 < line.cells && !prepareCachedUbar(req))
+    const bool localCell = cellUsesLocalUpper(line, cell);
+    if ((line.tileYOnly || localCell) && cell+1 < line.cells && !prepareCachedUbar(req))
         return false;
-    if (cell+1 < line.cells && !cachedUbar(line)) {
+    if (cell+1 < line.cells && !cachedUbar(line) && !localCell) {
         if (!memory.commit[1]) memory.commit[1] = startOnchip(line.token,
             base+tile->y.size()*VectorBytes+(cell-tile->start)*MatrixBytes,N*N,8,true,1);
         if (!memory.commit[1] || !memory.commit[1]->done) return false;
@@ -313,11 +316,14 @@ CfdCoeffPreprocessController::prepareOnchipCommit(Request &req)
     if (env.lineOptLevel >= 10 && !req.localTilePublished) {
         const auto index = cell-tile->start;
         tile->y[index] = req.dqStar;
-        if (!line.tileYOnly)
+        if (env.smePackedSpill && cell >= line.smeUpperSpillCells)
+            line.tailY[cell-line.smeUpperSpillCells] = req.dqStar;
+        if (!line.tileYOnly && !localCell)
             tile->u[index] = req.uBar;
+        const bool ubarIsLocal = line.tileYOnly || localCell;
         markLocalTileReady(line,tile,cell,memory.commit[0]->id,
-            !line.tileYOnly && memory.commit[1] ? memory.commit[1]->id : 0,
-            line.tileYOnly && req.cacheUbarPublished && memory.commit[1] ?
+            !ubarIsLocal && memory.commit[1] ? memory.commit[1]->id : 0,
+            ubarIsLocal && req.cacheUbarPublished && memory.commit[1] ?
                 memory.commit[1]->id : 0);
         req.localTilePublished = true;
     }

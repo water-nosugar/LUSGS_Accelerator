@@ -1,17 +1,13 @@
 """Physical channel mapping, effective resource snapshots and independent audit."""
 import _support
-import ast
 import copy
 from pathlib import Path
 from types import SimpleNamespace
 import unittest
-from memory.test_memory_config import ConvertedValue
+from memory.test_memory_config import ConvertedValue, select_helpers
 from reporting.test_single_line_config_audit import fixture
 from single_line_config_audit import audit_configuration
 from cfd_reporting import dram_statistics
-
-CONFIG=_support.PROJECT_ROOT/'configs/run_cfd_dsa.py'
-
 
 class Range:
     def __init__(self,*args,**kwargs):
@@ -43,13 +39,10 @@ def namespace():
             mem_sched_policy='frfcfs',static_frontend_latency=ConvertedValue(10000),
             static_backend_latency=ConvertedValue(10000),write_high_thresh_perc=85,
             write_low_thresh_perc=50,min_writes_per_switch=16,min_reads_per_switch=16,**kwargs)
-    tree=ast.parse(CONFIG.read_text())
     names={'build_dram_configuration','describe_dram_configuration','build_dram_channels','describe_dram_channels'}
-    selected=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name in names]
-    assert len(selected)==4,'physical-channel helpers are not integrated'
     result=dict(AddrRange=Range,DDR4_2400_8x8=dram,MemCtrl=controller,
         SimpleMemory=lambda **kw:SimpleNamespace(**kw))
-    exec(compile(ast.Module(body=selected,type_ignores=[]),str(CONFIG),'exec'),result)
+    exec(select_helpers(names),result)
     return result,calls
 
 

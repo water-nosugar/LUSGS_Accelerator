@@ -2,6 +2,10 @@
 
 | 阅读目的 | 文档 |
 |---|---|
+| 最新 KP950 预标定仿真 | [L0–L5、数值口径与复现](CFD_DSA_KP950_SME.md) · [P1/P2、Tile 和 Dot5 成对对照](CFD_DSA_KP950_P1_P2.md) |
+| 大网格流式打包溢出与多轮闭环 | [65K/131K 高溢出与非线性闭环](CFD_DSA_GRID_PHASE12_20261130.md) |
+| 单线全冷轮与分段溢出摸底 | [全冷轮瓶颈与存储分析](CFD_DSA_SINGLE_LINE_ALL_COLD_20261127.md) · [第 4 步消融与 12K 溢出](CFD_DSA_SINGLE_LINE_STEP4_20261127.md) |
+| V36 2D SME 阵列验收基线 | [V36 验证报告](CFD_DSA_SME_V36_VERIFIED_20261124.md) · [V35 加固说明](CFD_DSA_SME_V35_HARDENED_20261124.md) |
 | 第四轮 LU/RHS 预处理与有限流水 | [双乘积槽、因子保持及最终验证](CFD_DSA_LU_RHS_OPT_20261029.md) |
 | 项目使用与目录 | [项目README](../README.md) |
 | 当前单线实现 | [单线主线](CFD_DSA_SINGLE_LINE.md) |

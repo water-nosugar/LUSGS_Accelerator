@@ -1,6 +1,7 @@
 """Native checks for masked ZA dependencies and finite writeback."""
 
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -208,7 +209,8 @@ class SmeZaTests(unittest.TestCase):
             )
 
     def test_gem5_rtl_writeback_conflict_and_grant_equivalence(self):
-        verilator = Path('/home/zyy/.local/bin/verilator-cli')
+        installed = shutil.which('verilator') or shutil.which('verilator-cli')
+        verilator = Path(installed) if installed else Path.home() / '.local/bin/verilator-cli'
         rtl_issue = _support.REPO_ROOT / 'fpga/cfd_lusgs/rtl/sme_za_rs_issue.sv'
         rtl_slot = _support.REPO_ROOT / 'fpga/cfd_lusgs/rtl/sme_za_return_slot.sv'
         if not verilator.exists() or not rtl_issue.exists() or not rtl_slot.exists():
@@ -243,10 +245,12 @@ static void setBits(uint32_t *words, unsigned bitOffset, unsigned width, uint64_
 int main() {
     Vsme_za_rs_issue dut;
 
-    auto driveAndCompare = [&](Sme &mk, const std::vector<CandMeta> &offers) {
+    auto driveAndCompare = [&](Sme &mk, const std::vector<CandMeta> &offers,
+                               bool avoidFillerWriteback = false) {
         const unsigned end = std::min<unsigned>(offers.size(), 8u);
         dut.return_credit = !mk.queueFull();
         dut.mixed_kind = mk.config().mixedKind;
+        dut.avoid_filler_writeback = avoidFillerWriteback;
         dut.read_credits = mk.freeReads();
         dut.ingress_credits = mk.freeIngress();
         for (int w = 0; w < 6; ++w) dut.nominal_writeback[w] = 0;
@@ -300,7 +304,7 @@ int main() {
 
         // Call PRODUCTION gem5 2D bundle selector directly!
         const auto choice = gem5::ArmISA::selectSme2dBundle(
-            mk, offers.data(), offers.size(), 8u);
+            mk, offers.data(), offers.size(), 8u, avoidFillerWriteback);
         for (unsigned slot = 0; slot < 3; ++slot) {
             const bool rtlValid = ((dut.grant_valid >> slot) & 1u) != 0;
             const unsigned rtlIdx = (dut.grant_index >> (slot * 3)) & 7u;
@@ -352,6 +356,11 @@ int main() {
         const auto choice = driveAndCompare(mk, offers);
         assert(choice.chosenCount == 2);
         assert(choice.chosen[0] == 1u && choice.chosen[1] == 0u);
+        assert(driveAndCompare(mk, offers, true).chosenCount == 2);
+        offers[0].critGroup = 1;
+        assert(driveAndCompare(mk, offers, false).chosenCount == 2);
+        const auto avoided = driveAndCompare(mk, offers, true);
+        assert(avoided.chosenCount == 1 && avoided.chosen[0] == 1u);
     }
 
     // 2. Multi-cycle stateful lockstep across real CfdSmeZa::tick() + selectSme2dBundle()
@@ -452,7 +461,7 @@ int main() {
             }
             if (offers.empty())
                 continue;
-            const auto choice = driveAndCompare(mk, offers);
+            const auto choice = driveAndCompare(mk, offers, modeIdx == 1);
             if (choice.chosenCount > 0) {
                 std::array<Sme::Segment2d, 4> bundle{};
                 for (unsigned k = 0; k < choice.chosenCount; ++k)
@@ -521,7 +530,9 @@ int main() {
             out = Path(directory)
             cpp = out / 'rtl_gem5_equiv.cc'
             cpp.write_text(harness)
-            vinc = Path('/home/zyy/.local/lib/python3.10/site-packages/verilator/include')
+            root = subprocess.check_output(
+                [str(verilator), '--getenv', 'VERILATOR_ROOT'], text=True).strip()
+            vinc = Path(root) / 'include'
             for rtl, prefix in ((rtl_issue, 'Vsme_za_rs_issue'), (rtl_slot, 'Vsme_za_return_slot')):
                 subprocess.run([
                     str(verilator), '--cc',

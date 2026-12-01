@@ -494,6 +494,21 @@ class DSACoeffPreprocessWait : public CFDDSABase
         const loader::SymbolTable *) const override;
 };
 
+class DSACoeffPreprocessTile : public CFDDSABase
+{
+  private:
+    RegIndex releasedDest, tokenReg, readyReg;
+    RegId srcRegIdxArr[2];
+    RegId destRegIdxArr[1];
+
+  public:
+    DSACoeffPreprocessTile(ExtMachInst, RegIndex released, RegIndex token,
+                         RegIndex ready);
+    Fault execute(ExecContext *, trace::InstRecord *) const override;
+    std::string generateDisassembly(Addr,
+        const loader::SymbolTable *) const override;
+};
+
 class DSACoeffPreprocessCancel : public CFDDSABase
 {
   protected:

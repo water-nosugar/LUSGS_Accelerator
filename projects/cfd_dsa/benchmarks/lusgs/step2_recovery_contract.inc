@@ -27,7 +27,8 @@ run_recovery_contract_test(const Config *original)
                 vec_at(p.rhs,&p,0,cell)[lane] += 0.0625;
         Stats reference = {}, stats = {};
         PretransformCheck check = {};
-        int ok = raw_reference_solve(&p,&reference);
+        // Step zero injects a stricter threshold for the device only.
+        int ok = raw_reference_solve(&p, &reference, CFD_DEFAULT_PIVOT_EPSILON);
         if (ok)
             ok = run_pretransform_raw_stream_line_once(&p,&cfg,&stats,
                 p.dq_star_pretransform_raw_stream,p.dq_pretransform_raw_stream,

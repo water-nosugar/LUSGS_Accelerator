@@ -1,0 +1,8 @@
+{
+  "catalog_file": "/home/zyy/gem5/results/cfd_dsa/analysis/round42-four-ddr-rf-read64-20261104/selected-recipes-v1.json",
+  "catalog_sha256": "ad3ac28c3a1c0ff7ef31c88314c0cadaae46b07bdbbc38b1cfc47e80a6f591fc",
+  "source_files": 252,
+  "native_sha256": "628b38ad21f39c293ddd9404a5766f269de61c507edf512ca53bf2c8557a5f6a",
+  "last_selected_round": "round42-four-ddr-rf-read64-20261104",
+  "published_at_utc": "2026-11-08T13:57:52.057468+00:00"
+}

@@ -60,7 +60,8 @@ def lifecycle_reserve(config):
 
 
 def check_prefetch_lifetimes(text, config, aborted=(), abort_start=None,
-                             schedules=None, forward_rotate=None, directory=None):
+                             schedules=None, forward_rotate=None, directory=None,
+                             upper_spill_cells=0):
     """Prove fixed buffer IDs and DMA/store fences across range reuse."""
     extra = int(config.get('--coeff-tile-prefetch-buffers', '0'))
     if not extra:
@@ -104,10 +105,13 @@ def check_prefetch_lifetimes(text, config, aborted=(), abort_start=None,
             windows.sort()
             with trace_path.open(newline='') as src:
                 for row in csv.DictReader(src):
-                    if row.get('stage') != 'DRAIN_DQSTAR_VECTOR_DONE':
+                    stage = row.get('stage')
+                    if stage not in ('DRAIN_DQSTAR_VECTOR_DONE', 'DRAIN_UBAR_DONE'):
+                        continue
+                    cell = int(row['cell'])
+                    if stage == 'DRAIN_UBAR_DONE' and not (upper_spill_cells and cell < upper_spill_cells):
                         continue
                     cyc = int(row['cycle'])
-                    cell = int(row['cell'])
                     first = (cell // tile_cells) * tile_cells
                     matched = [tok for lo, hi, tok in windows if lo <= cyc <= hi]
                     assert len(matched) == 1, f'ambiguous or orphan write completion at cycle {cyc}'
@@ -267,7 +271,11 @@ def check_prefetch_lifetimes(text, config, aborted=(), abort_start=None,
                     'tile overwritten before all DMA/SPM landings'
                 )
                 if old['spans'] is not None:
-                    verify_spans(old['spans'], old['expected'])
+                    for reg, exp_reg in old['expected_by_region'].items():
+                        if exp_reg:
+                            verify_spans(old['spans'][reg], exp_reg)
+                        else:
+                            assert not old['spans'][reg], f'unexpected DMA packets in region {reg}'
             elif key in forward_ranges:
                 first, _, _ = forward_ranges[key]
                 old_key = (token, str(first))
@@ -295,9 +303,19 @@ def check_prefetch_lifetimes(text, config, aborted=(), abort_start=None,
                         'reload reused forward slot before external write DMA response'
                     )
             tile_y_only = (layouts[token]['tile_y_only'] == '1') if token in layouts else True
-            expected = int(row['cells']) * (40 if tile_y_only else 240)
+            first_i = int(row['first'])
+            cells_i = int(row['cells'])
+            exp_y = cells_i * 40
+            if tile_y_only:
+                exp_u = 0
+            elif upper_spill_cells:
+                exp_u = min(cells_i, max(0, upper_spill_cells - first_i)) * 200
+            else:
+                exp_u = cells_i * 200
+            expected = exp_y + exp_u
             ranges[key] = dict(first=row['first'], issued=0, completed=0, expected=expected,
-                               spans=[] if directory is not None else None,
+                               expected_by_region={0: exp_y, 1: exp_u},
+                               spans={0: [], 1: []} if directory is not None else None,
                                tile_y_only=tile_y_only)
         elif prefix == 'CFD_TILE_DMA':
             owners = [key for key, value in ranges.items()
@@ -323,8 +341,8 @@ def check_prefetch_lifetimes(text, config, aborted=(), abort_start=None,
                 ranges[owner]['issued'] += amount
                 if has_offset:
                     if ranges[owner]['spans'] is None:
-                        ranges[owner]['spans'] = []
-                    ranges[owner]['spans'].append((offset, amount))
+                        ranges[owner]['spans'] = {0: [], 1: []}
+                    ranges[owner]['spans'][region].append((offset, amount))
             else:
                 issued = packets.pop(pkt_key, None)
                 assert issued is not None, 'unmatched tile DMA response'
@@ -340,11 +358,19 @@ def check_prefetch_lifetimes(text, config, aborted=(), abort_start=None,
         if tok in aborted_tokens:
             assert value['issued'] == value['completed']
             if value['spans'] is not None:
-                verify_spans(value['spans'], value['expected'], partial_ok=True)
+                for reg, exp_reg in value['expected_by_region'].items():
+                    if exp_reg:
+                        verify_spans(value['spans'][reg], exp_reg, partial_ok=True)
+                    else:
+                        assert not value['spans'][reg], f'unexpected aborted DMA packets in region {reg}'
         else:
             assert value['issued'] == value['completed'] == value['expected']
             if value['spans'] is not None:
-                verify_spans(value['spans'], value['expected'], partial_ok=False)
+                for reg, exp_reg in value['expected_by_region'].items():
+                    if exp_reg:
+                        verify_spans(value['spans'][reg], exp_reg, partial_ok=False)
+                    else:
+                        assert not value['spans'][reg], f'unexpected DMA packets in region {reg}'
 
     expected_tokens = (
         set(schedules.keys()) if schedules is not None
@@ -460,7 +486,7 @@ def check_case(path):
                 reload_tiles=prefix//t,reserved=reserve,resident=resident,
                 capacity=capacity,write_issued=write_bytes,write_completed=write_bytes,
                 read_issued=prefix*read_width,read_completed=prefix*read_width,
-                host_line_arrays=0,cache_bytes=allocation if cache_fit and cache_requested else 0)
+                cache_bytes=allocation if cache_fit and cache_requested else 0)
             if new_layout:
                 expected_values['tile_y_only']=int(y_only)
             if any(int(r[k])!=v for k,v in expected_values.items()):
@@ -649,7 +675,7 @@ def check_contract(path,config):
             cache_bytes=600*n,capacity=int(config['--coeff-line-spm-bytes']),
             forward_tiles=(n+t-1)//t,reload_tiles=prefix//t,
             write_issued=backing,write_completed=backing,
-            read_issued=width*prefix,read_completed=width*prefix,host_line_arrays=0,
+            read_issued=width*prefix,read_completed=width*prefix,
             cache_read=40*n if inv_warm or (case['mode']=='direct' and
                 ((hit and n>1 and y_only and int(config.get('--coeff-rhs-lookahead','0'))>0) or
                  (not hit and config.get('--coeff-cold-rhs-prefetch','0')=='1'))) else 0,

@@ -47,24 +47,70 @@ CfdCoeffPreprocessController::initializeLineTile(LineRequest &line)
             env.smeCriticalArb, static_cast<unsigned>(env.smeWarmBaseMode),
             static_cast<unsigned>(env.smeConfig.arrayMode),
             env.smeConfig.maxSegments, env.smeConfig.mixedKind,
-            env.smeConfig.panelPack);
+            env.smeConfig.panelPack, env.smeColdFrontierOpt);
     line.tileReserve += 512 * (env.backwardOperandDepth-2);
-    if (line.localUbar) {
-        const unsigned stride = MatrixBytes + 8*smeUpperFactorWords();
-        panic_if(line.tileReserve > env.lineSpmBytes ||
-                 line.cells-1 > (env.lineSpmBytes-line.tileReserve)/stride,
-                 "CFD private Ubar bank exceeds the line SPM budget");
-        line.smeUpperBase = line.tileReserve;
-        line.smeUpperBytes = (line.cells-1) * stride;
-        line.tileReserve += line.smeUpperBytes;
-    }
     const uint64_t cells = std::min<uint64_t>(env.lineTileCells, line.cells);
     const unsigned buffers = env.tileBuffers + env.tilePrefetchBuffers;
     const uint64_t yBytes = cells * VectorBytes * buffers;
-    line.tileYOnly = line.localUbar || (line.coefficientCacheEnabled &&
-        line.cells <= env.lineCacheCells &&
-        line.tileReserve + yBytes + (3*MatrixBytes + smeCacheTagBytes()) *
-            line.cells <= env.lineSpmBytes);
+    const uint64_t yuBytes = cells * (VectorBytes + MatrixBytes) * buffers;
+    if (line.localUbar) {
+        const unsigned stride = MatrixBytes + 8*smeUpperFactorWords();
+        const uint64_t totalUpperCells = line.cells > 1 ? line.cells - 1 : 0;
+        const bool fitsFull = line.tileReserve <= env.lineSpmBytes &&
+            yBytes <= env.lineSpmBytes - line.tileReserve &&
+            totalUpperCells <= (env.lineSpmBytes - line.tileReserve - yBytes) / stride;
+        if (env.smePackedSpill) {
+            const uint64_t available = env.lineSpmBytes >= line.tileReserve ?
+                env.lineSpmBytes - line.tileReserve : 0;
+            if (yBytes <= available && line.cells*VectorBytes <= available-yBytes &&
+                totalUpperCells <= (available-yBytes-line.cells*VectorBytes)/stride) {
+                line.smeUpperSpillCells = 0;
+            } else {
+                panic_if(yuBytes > available || available-yuBytes < VectorBytes,
+                         "CFD packed spill cannot hold tile buffers and tail y");
+                const uint64_t maxTail = (available-yuBytes+stride)/(stride+VectorBytes);
+                const uint64_t tileStep = env.lineTileCells;
+                const uint64_t need = maxTail < line.cells ? line.cells-maxTail : 0;
+                const uint64_t spill = ((need + tileStep-1)/tileStep)*tileStep;
+                panic_if(!spill || spill >= line.cells,
+                         "CFD packed spill cannot retain the final tile");
+                line.smeUpperSpillCells = spill;
+            }
+            line.smeUpperBase = line.tileReserve;
+            line.smeUpperBytes = (totalUpperCells-line.smeUpperSpillCells)*stride;
+            line.tailYBase = line.tileReserve + line.smeUpperBytes;
+            const uint64_t tail = line.cells-line.smeUpperSpillCells;
+            line.tileReserve = line.tailYBase+tail*VectorBytes;
+            line.tailY.resize(tail);
+        } else if (fitsFull || !env.smeUbarSpill) {
+            panic_if(line.tileReserve > env.lineSpmBytes ||
+                     totalUpperCells > (env.lineSpmBytes - line.tileReserve) / stride,
+                     "CFD private Ubar bank exceeds the line SPM budget");
+            line.smeUpperSpillCells = 0;
+            line.smeUpperBase = line.tileReserve;
+            line.smeUpperBytes = totalUpperCells * stride;
+            line.tileReserve += line.smeUpperBytes;
+        } else {
+            panic_if(line.tileReserve + yuBytes > env.lineSpmBytes,
+                     "CFD finite line SPM cannot hold reserved state and spilled tile buffers");
+            const uint64_t rem = env.lineSpmBytes - line.tileReserve - yuBytes;
+            const uint64_t maxTail = rem / stride;
+            const uint64_t needSpill = totalUpperCells > maxTail ? totalUpperCells - maxTail : 0;
+            const uint64_t tileStep = env.lineTileCells;
+            const uint64_t alignedSpill = std::min<uint64_t>(
+                totalUpperCells, ((needSpill + tileStep - 1) / tileStep) * tileStep);
+            const uint64_t residentUpper = totalUpperCells - alignedSpill;
+            line.smeUpperSpillCells = alignedSpill;
+            line.smeUpperBase = line.tileReserve;
+            line.smeUpperBytes = residentUpper * stride;
+            line.tileReserve += line.smeUpperBytes;
+        }
+    }
+    line.tileYOnly = (line.localUbar && line.smeUpperSpillCells == 0) ||
+        (!line.localUbar && line.coefficientCacheEnabled &&
+         line.cells <= env.lineCacheCells &&
+         line.tileReserve + yBytes + (3*MatrixBytes + smeCacheTagBytes()) *
+             line.cells <= env.lineSpmBytes);
     line.tileAllocated = cells *
         (VectorBytes + (line.tileYOnly ? 0 : MatrixBytes)) * buffers;
     panic_if(!cells || line.tileReserve + line.tileAllocated > env.lineSpmBytes,
@@ -101,11 +147,13 @@ CfdCoeffPreprocessController::initializeLineTile(LineRequest &line)
             (unsigned long long)line.token,VectorBytes,MatrixBytes);
 }
 
-std::array<std::shared_ptr<LineTile>, 6>
+std::array<std::shared_ptr<LineTile>, 2 + MaxPrefetchTiles>
 CfdCoeffPreprocessController::lineTiles(const LineRequest &line) const
 {
-    return {line.tile, line.prefetchTile, line.aheadTiles[0], line.aheadTiles[1],
-            line.aheadTiles[2], line.aheadTiles[3]};
+    std::array<std::shared_ptr<LineTile>, 2 + MaxPrefetchTiles> tiles{
+        line.tile, line.prefetchTile};
+    std::copy_n(line.aheadTiles.begin(), env.tilePrefetchBuffers, tiles.begin() + 2);
+    return tiles;
 }
 
 void
@@ -130,6 +178,8 @@ CfdCoeffPreprocessController::refillForwardTiles(LineRequest &line)
         tile.lastWriteCycle = 0;
         tile.readyMask.fill(0);
         tile.readyCount = 0;
+        tile.spillIssued = tile.spillCompleted = 0;
+        tile.spillRead.reset();
         tile.phase = LineTile::Phase::Forward;
         std::fill(tile.y.begin(), tile.y.end(), std::array<double, N>{});
         std::fill(tile.u.begin(), tile.u.end(), std::array<double, N*N>{});
@@ -191,8 +241,13 @@ CfdCoeffPreprocessController::prepareLineCache(LineRequest &line)
             cache.smeBaseTags.resize(line.cells, SmeCacheBase::Direct);
         cache.lBar.resize(line.cells);
     }
-    if (cache.hasUbar)
-        cache.uBar.resize(line.cells - line.localUbar);
+    if (cache.hasUbar) {
+        const uint64_t upperCount = line.localUbar ?
+            (line.cells > 1 + line.smeUpperSpillCells ?
+             line.cells - 1 - line.smeUpperSpillCells : 0) :
+            line.cells;
+        cache.uBar.resize(upperCount);
+    }
 }
 
 void
@@ -205,7 +260,9 @@ CfdCoeffPreprocessController::publishCachedUbar(LineRequest &line, Request &req,
     panic_if(!cache.hasUbar || cache.version != line.coefficientVersion ||
              cache.cells != line.cells || line.abortPending,
              "CFD publishing Ubar into the wrong coefficient cache");
-    cache.uBar[req.desc.cellId] = req.uBar;
+    const uint64_t ubarIdx = line.localUbar ?
+        (req.desc.cellId - line.smeUpperSpillCells) : req.desc.cellId;
+    cache.uBar[ubarIdx] = req.uBar;
     req.cacheUbarPublished = true;
     if (env.traceEnable)
         std::fprintf(stderr,"CFD_UBAR_CACHE_READY cycle=%llu token=%llu cell=%llu "
@@ -248,20 +305,22 @@ CfdCoeffPreprocessController::commitTileChild(LineRequest &line, Request &req)
     }
     panic_if(!tile || tile->phase != LineTile::Phase::Forward || cell < tile->start ||
              cell >= tile->start+tile->count, "CFD retired child outside forward buffers");
+    const bool extUbar = (!line.localUbar || cell < line.smeUpperSpillCells) &&
+        cell + 1 < line.cells && (!line.coefficientCacheHit || env.lineOptLevel < 3);
     tile->y[cell-tile->start] = req.dqStar;
-    if (!line.tileYOnly)
+    if (!line.tileYOnly && (!line.localUbar || cell < line.smeUpperSpillCells))
         tile->u[cell-tile->start] = req.uBar;
     if (!env.onchipTiming || env.lineOptLevel < 10)
         recordForwardOutputDigest(line, cell, tile->y[cell-tile->start]);
     tile->retired++;
     line.committedChildren++;
-    const uint64_t bytes = VectorBytes + (!line.localUbar && cell+1 < line.cells &&
-        (!line.coefficientCacheHit || env.lineOptLevel < 3) ? MatrixBytes : 0);
+    const uint64_t bytes = env.smePackedSpill ? 0 :
+        VectorBytes + (extUbar ? MatrixBytes : 0);
     line.tileWriteIssued += bytes;
     line.tileWriteCompleted += bytes;
     const uint64_t writeDone = std::max(
         req.record.dqStarPublishCycle,
-        line.tileYOnly ? uint64_t(0) : req.record.uBarDrainDone);
+        extUbar ? req.record.uBarDrainDone : uint64_t(0));
     tile->lastWriteCycle = std::max(tile->lastWriteCycle, writeDone);
     line.tileLastResponse = std::max({line.tileLastResponse,
         req.record.dqStarPublishCycle, req.record.uBarDrainDone});
@@ -453,12 +512,97 @@ CfdCoeffPreprocessController::drainCachedCell(LineRequest &line)
     return true;
 }
 
+// The two SRAM regions occupy one aligned [Ubar tile | y tile] DRAM span.
+// Both regions have an integral number of cache lines at 32 cells per tile.
+bool
+CfdCoeffPreprocessController::stepPackedSpill(
+    LineRequest &line, const std::shared_ptr<LineTile> &tile)
+{
+    const uint64_t uBytes = tile->count*MatrixBytes;
+    const uint64_t total = uBytes+tile->count*VectorBytes;
+    if (tile->spillIssued == total)
+        return tile->spillCompleted == total;
+    panic_if(tile->count != env.lineTileCells ||
+             tile->start+tile->count > line.smeUpperSpillCells,
+             "CFD packed spill must cover one full head tile");
+    const uint64_t offset = tile->spillIssued;
+    const bool upper = offset < uBytes;
+    const uint64_t part = upper ? offset : offset-uBytes;
+    constexpr unsigned bytes = 64;
+    // A full cache line may straddle cells. Start its SRAM read as soon as
+    // every contributing cell is ready, while the rest of the tile fills.
+    const unsigned stride = upper ? MatrixBytes : VectorBytes;
+    const unsigned first = part/stride;
+    const unsigned last = (part+bytes-1)/stride;
+    const uint64_t required = (1ull << (last+1)) - (1ull << first);
+    if ((tile->readyMask[0] & required) != required)
+        return false;
+    const Addr local = tileOnchipAddr(line,*tile) + part +
+        (upper ? tile->y.size()*VectorBytes : 0);
+    const Addr addr = line.desc.uBarOutAddr +
+        tile->start*(MatrixBytes+VectorBytes) + offset;
+    if (!tile->spillRead)
+        tile->spillRead = startOnchip(line.token,local,bytes/8,8,false,1);
+    if (!tile->spillRead || !tile->spillRead->done)
+        return false;
+
+    auto *spm = getCfdLocalSpm();
+    if (line.spillLive >= env.smeSpillWriteCap ||
+        spm->dmaOutstandingFull(env.spmOutstanding)) {
+        ++line.spillWriteStalls;
+        return false;
+    }
+    auto *data = upper ? reinterpret_cast<uint8_t *>(tile->u.data()) :
+        reinterpret_cast<uint8_t *>(tile->y.data());
+    const uint64_t owner = line.token;
+    const auto packet = spm->issueDma(tc, true, addr, bytes, data+part,
+        env.spmOutstanding, [this, owner, tile, offset](uint64_t id) {
+            auto &line = *lineRequests.at(owner);
+            panic_if(!line.spillLive, "CFD packed spill write credit underflow");
+            --line.spillLive;
+            tile->spillCompleted += bytes;
+            line.tileWriteCompleted += bytes;
+            line.tileLastResponse = tile->lastWriteCycle = cycle();
+            if (env.traceEnable)
+                std::fprintf(stderr, "CFD_PACKED_SPILL_DMA token=%llu event=response "
+                    "cycle=%llu first=%llu offset=%llu bytes=%u packet=%llu\n",
+                    (unsigned long long)owner, (unsigned long long)cycle(),
+                    (unsigned long long)tile->start, (unsigned long long)offset,
+                    bytes, (unsigned long long)id);
+        }, env.streamSpillNoAllocate ? CfdDmaAccess::StreamWrite :
+                                       CfdDmaAccess::Normal);
+    if (!packet.accepted) {
+        panic_if(!packet.outstandingFull, "CFD packed spill translation failed");
+        ++line.spillWriteStalls;
+        return false;
+    }
+    tile->spillRead.reset();
+    tile->spillIssued += bytes;
+    line.tileWriteIssued += bytes;
+    ++line.spillPackets;
+    line.spillPeak = std::max(line.spillPeak, ++line.spillLive);
+    if (env.traceEnable)
+        std::fprintf(stderr, "CFD_PACKED_SPILL_DMA token=%llu event=issue "
+            "cycle=%llu first=%llu offset=%llu bytes=%u packet=%llu\n",
+            (unsigned long long)owner, (unsigned long long)cycle(),
+            (unsigned long long)tile->start, (unsigned long long)offset,
+            bytes, (unsigned long long)packet.packetId);
+    return false;
+}
+
 void
 CfdCoeffPreprocessController::beginTileRead(LineRequest &line,
     const std::shared_ptr<LineTile> &tile, uint64_t first)
 {
     tile->start = first;
     tile->count = std::min<uint64_t>(env.lineTileCells, line.cells-first);
+    if (env.smePackedSpill && first >= line.smeUpperSpillCells) {
+        // The reverse operand engine still pays the on-chip read at tailYBase.
+        std::copy_n(line.tailY.begin()+first-line.smeUpperSpillCells,
+                    tile->count, tile->y.begin());
+        tile->phase = LineTile::Phase::Resident;
+        return;
+    }
     tile->phase = LineTile::Phase::Read;
     tile->readyMask.fill(0);
     tile->readyCount = 0;
@@ -466,13 +610,17 @@ CfdCoeffPreprocessController::beginTileRead(LineRequest &line,
     tile->completed[0] = tile->completed[1] = 0;
     std::fill(tile->y.begin(), tile->y.end(), std::array<double, N>{});
     std::fill(tile->u.begin(), tile->u.end(), std::array<double, N*N>{});
+    const uint64_t uCells = cachedUbar(line) ? 0 :
+        (!line.localUbar ? tile->count :
+         (first < line.smeUpperSpillCells ?
+          std::min<uint64_t>(tile->count, line.smeUpperSpillCells - first) : 0));
     if (env.traceEnable)
         std::fprintf(stderr, "CFD_TILE_EVENT cycle=%llu token=%llu event=reload_start "
             "first=%llu cells=%llu prefetch=%d storage=%u stream=%d\n", (unsigned long long)cycle(),
             (unsigned long long)line.token, (unsigned long long)first,
             (unsigned long long)tile->count, tile != line.tile, tile->storageIndex,
-            env.reverseTileReload && (line.tileYOnly || env.tileOperandStream) &&
-            tile->count*(line.tileYOnly ? N : N+N*N)<=tile->readyMask.size()*64);
+            env.reverseTileReload && (!uCells || env.tileOperandStream) &&
+            tile->count * N + uCells * N * N <= tile->readyMask.size()*64);
 }
 
 void
@@ -484,11 +632,14 @@ CfdCoeffPreprocessController::stepTileRead(LineRequest &line,
     CfdLocalSpm *spm = getCfdLocalSpm();
     panic_if(!spm, "CFD finite tiles require local SPM DMA");
     const uint64_t token = line.token;
-    const uint64_t sizes[] = {tile->count*VectorBytes,
-                             cachedUbar(line) ? 0 : tile->count*MatrixBytes};
+    const uint64_t uCells = cachedUbar(line) ? 0 :
+        (!line.localUbar ? tile->count :
+         (tile->start < line.smeUpperSpillCells ?
+          std::min<uint64_t>(tile->count, line.smeUpperSpillCells - tile->start) : 0));
+    const uint64_t sizes[] = {tile->count*VectorBytes, uCells*MatrixBytes};
     const bool cellOrdered = env.tileCellOrder && sizes[1] &&
         env.reverseTileReload && env.tileOperandStream &&
-        tile->count*(N+N*N) <= tile->readyMask.size()*64;
+        tile->count*N + uCells*N*N <= tile->readyMask.size()*64;
     const unsigned firstRegion = cellOrdered ? CfdTileStream::firstRegion(
         tile->issued[0],tile->issued[1],sizes[0],sizes[1]) : cycle()&1;
     const uint64_t orderY = tile->issued[0], orderU = tile->issued[1];
@@ -496,15 +647,19 @@ CfdCoeffPreprocessController::stepTileRead(LineRequest &line,
     for (unsigned pass = 0; pass < 2; ++pass) {
         // Match issued cell coverage when enabled; otherwise retain legacy
         // packet alternation. The second region may use spare issue credits.
-        const unsigned region = env.tileOperandStream && !line.tileYOnly ?
+        const unsigned region = env.tileOperandStream && sizes[1] ?
             (pass+firstRegion)%2 : pass;
         done &= tile->completed[region] == sizes[region];
         if (tile->issued[region] == sizes[region]) continue;
-        const Addr base = region == 0 ? line.desc.reserved[3] : line.desc.uBarOutAddr;
         const unsigned stride = region == 0 ? VectorBytes : MatrixBytes;
+        const Addr base = env.smePackedSpill ?
+            line.desc.uBarOutAddr + tile->start*(MatrixBytes+VectorBytes) +
+                (region == 0 ? tile->count*MatrixBytes : 0) :
+            (region == 0 ? line.desc.reserved[3] : line.desc.uBarOutAddr) +
+                tile->start*stride;
         const bool streaming = env.reverseTileReload &&
-            (line.tileYOnly || env.tileOperandStream) &&
-            tile->count*(line.tileYOnly ? N : N+N*N)<=tile->readyMask.size()*64;
+            (!sizes[1] || env.tileOperandStream) &&
+            tile->count*N + uCells*N*N <= tile->readyMask.size()*64;
         uint64_t offset=tile->issued[region];
         unsigned bytes;
         if (streaming) {
@@ -512,15 +667,15 @@ CfdCoeffPreprocessController::stepTileRead(LineRequest &line,
             bytes=std::min<uint64_t>({64,env.tileDmaWidth,remaining});
             // Find the largest suffix inside one translated cache-line/page
             // fragment. The splitter is bounded to eight 8-byte candidates.
-            while (spm->dmaChunkSize(tc,base+tile->start*stride+remaining-bytes,bytes)!=bytes)
+            while (spm->dmaChunkSize(tc,base+remaining-bytes,bytes)!=bytes)
                 bytes-=8;
             panic_if(!bytes,"CFD reverse tile splitter made no progress");
             offset=remaining-bytes;
         } else {
-            bytes=spm->dmaChunkSize(tc,base+tile->start*stride+offset,
+            bytes=spm->dmaChunkSize(tc,base+offset,
                 std::min<uint64_t>(env.tileDmaWidth,sizes[region]-tile->issued[region]));
         }
-        const Addr addr = base + tile->start*stride + offset;
+        const Addr addr = base + offset;
         uint8_t *data = region == 0 ? reinterpret_cast<uint8_t *>(tile->y.data()) :
             reinterpret_cast<uint8_t *>(tile->u.data());
         data += offset;
@@ -649,8 +804,7 @@ CfdCoeffPreprocessController::processLineTiles()
                         if (!line.tailRead)
                             line.tailRead = startOnchip(
                                 line.token,
-                                tileOnchipAddr(line, *tail) +
-                                    (line.cells - 1 - tail->start) * VectorBytes,
+                                lineYAddr(line, *tail, line.cells-1),
                                 N, 8, false, 0);
                         if (!line.tailRead || !line.tailRead->done)
                             continue;

@@ -88,15 +88,17 @@ CfdCoeffPreprocessController::sampleFrontierState()
                 if (env.smeContexts && line->backwardCell >= 0) {
                     const auto cell = line->backwardCell;
                     const auto &operand = line->backwardOperands[cell%env.backwardOperandDepth];
+                    const bool cellDeferred =
+                        cellUsesLocalUpper(*line, uint64_t(cell)) && line->deferUpper;
                     if (line->outputWrites.size() >= env.lineOutputDepth)
                         state = "backward_output_queue";
                     else if (!backwardTileBound(*line->tile, cell))
                         state = "backward_tile";
                     else if (operand.cell != uint64_t(cell) || !operand.yReady ||
-                             (line->deferUpper ? !operand.smePackedReady :
+                             (cellDeferred ? !operand.smePackedReady :
                               operand.readyColumns != 0x1f))
                         state = "backward_spm";
-                    else if (line->deferUpper && operand.readyColumns != 0x1f)
+                    else if (cellDeferred && operand.readyColumns != 0x1f)
                         state = "backward_upper";
                 }
                 break;

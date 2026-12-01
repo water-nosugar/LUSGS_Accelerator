@@ -97,6 +97,9 @@ enum CfdCoeffPreprocessFlags : uint64_t
     // D/L/U/R are the fields of a cache-line-aligned 640-byte cell record.
     // The four addresses still identify the respective fields of cell zero.
     CFD_COEFF_PRE_PACKED_COLD_INPUT = 1ull << 27,
+    // Cold line: cellId gives the tile size, dAddr starts a two-tile ring.
+    // The descriptor publishes tile zero; later tiles use a doorbell.
+    CFD_COEFF_PRE_TILE_INPUT = 1ull << 28,
 };
 
 constexpr uint64_t CfdLineSummaryMagic = 0x43464453554d3031ull;
@@ -386,6 +389,8 @@ bool cfdCoeffPreprocessEventEnabled();
 uint64_t cfdCoeffPreprocessLaunch(ExecContext *xc, Addr descriptorAddr);
 uint64_t cfdCoeffPreprocessWait(uint64_t token);
 uint64_t cfdCoeffPreprocessCancel(uint64_t token);
+uint64_t cfdCoeffPreprocessTile(ExecContext *xc, uint64_t token,
+                               uint64_t readyCells);
 
 } // namespace ArmISA
 } // namespace gem5

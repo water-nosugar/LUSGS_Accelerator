@@ -30,7 +30,7 @@ run_cache_contract_test(const Config *original)
         }
         Stats reference = {}, stats = {};
         PretransformCheck check = {};
-        int ok = raw_reference_solve(&p, &reference);
+        int ok = raw_reference_solve(&p, &reference, cfg.pretransform_diag_epsilon);
         if (ok)
             ok = run_pretransform_raw_stream_line_once(&p, &cfg, &stats,
                 p.dq_star_pretransform_raw_stream, p.dq_pretransform_raw_stream,
