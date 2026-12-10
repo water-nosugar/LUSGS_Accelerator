@@ -1,0 +1,67 @@
+架构：                              aarch64
+CPU 运行模式：                      64-bit
+字节序：                            Little Endian
+CPU:                                608
+在线 CPU 列表：                     0-607
+厂商 ID：                           HiSilicon
+BIOS Vendor ID:                     HiSilicon
+BIOS Model name:                    Kunpeng 920 72F8
+型号：                              0
+每个核的线程数：                    1
+每个座的核数：                      304
+座：                                2
+步进：                              0x0
+Frequency boost:                    disabled
+CPU 最大 MHz：                      2000.0000
+CPU 最小 MHz：                      1200.0000
+BogoMIPS：                          200.00
+标记：                              fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm jscvt fcma lrcpc dcpop sha3 sm3 sm4 asimddp sha512 sve asimdfhm dit uscat ilrcpc flagm ssbs sb dcpodp sve2 sveaes svepmull svebitperm svesha3 svesm4 flagm2 frint svei8mm svebf16 i8mm bf16 dgh ecv afp rpres sme smef64f64 smei8i32 smef16f32 smeb16f32 smef32f32 smefa64 wfxt
+L1d 缓存：                          19 MiB (608 instances)
+L1i 缓存：                          19 MiB (608 instances)
+L2 缓存：                           456 MiB (608 instances)
+NUMA 节点：                         32
+NUMA 节点0 CPU：                    0-37
+NUMA 节点1 CPU：                    38-75
+NUMA 节点2 CPU：                    76-113
+NUMA 节点3 CPU：                    114-151
+NUMA 节点4 CPU：                    152-189
+NUMA 节点5 CPU：                    190-227
+NUMA 节点6 CPU：                    228-265
+NUMA 节点7 CPU：                    266-303
+NUMA 节点8 CPU：                    304-341
+NUMA 节点9 CPU：                    342-379
+NUMA 节点10 CPU：                   380-417
+NUMA 节点11 CPU：                   418-455
+NUMA 节点12 CPU：                   456-493
+NUMA 节点13 CPU：                   494-531
+NUMA 节点14 CPU：                   532-569
+NUMA 节点15 CPU：                   570-607
+NUMA 节点16 CPU：                   
+NUMA 节点17 CPU：                   
+NUMA 节点18 CPU：                   
+NUMA 节点19 CPU：                   
+NUMA 节点20 CPU：                   
+NUMA 节点21 CPU：                   
+NUMA 节点22 CPU：                   
+NUMA 节点23 CPU：                   
+NUMA 节点24 CPU：                   
+NUMA 节点25 CPU：                   
+NUMA 节点26 CPU：                   
+NUMA 节点27 CPU：                   
+NUMA 节点28 CPU：                   
+NUMA 节点29 CPU：                   
+NUMA 节点30 CPU：                   
+NUMA 节点31 CPU：                   
+Vulnerability Gather data sampling: Not affected
+Vulnerability Itlb multihit:        Not affected
+Vulnerability L1tf:                 Not affected
+Vulnerability Mds:                  Not affected
+Vulnerability Meltdown:             Not affected
+Vulnerability Mmio stale data:      Not affected
+Vulnerability Retbleed:             Not affected
+Vulnerability Spec rstack overflow: Not affected
+Vulnerability Spec store bypass:    Not affected
+Vulnerability Spectre v1:           Mitigation; __user pointer sanitization
+Vulnerability Spectre v2:           Mitigation; CSV2, but not BHB
+Vulnerability Srbds:                Not affected
+Vulnerability Tsx async abort:      Not affected

@@ -1,0 +1,17 @@
+bin/probe: OK
+bin/sme-a: OK
+bin/sme-a-dinv: OK
+bin/sme-a-prep8: OK
+bin/sme-p3-s3: OK
+bin/sme-p3-s4: OK
+bin/sme-p4-s5: OK
+bin/sme-p4-s5-res: OK
+bin/sme-p5-s6: OK
+bin/sve-a: OK
+run.py: OK
+run-native.sh: OK
+data/112777.cfd5bsr: OK
+data/112777.raw.bsr: OK
+data/4338.cfd5bsr: OK
+data/4338.raw.bsr: OK
+data/smoke.cfd5bsr: OK

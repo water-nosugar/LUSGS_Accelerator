@@ -1,0 +1,62 @@
+gem5 Simulator System.  https://www.gem5.org
+gem5 is copyrighted software; use the --copyright option for details.
+
+gem5 version 25.1.0.0
+gem5 compiled Dec  7 2026 17:15:38
+gem5 started Dec 10 2026 09:00:51
+gem5 executing on zyy-Lenovo-Legion-R7000P2021, pid 22386
+command line: /home/zyy/.t3/projects/sme-t3code/work/kp920-72f8-aligned/bin/gem5-sme-ooo.opt --outdir=/home/zyy/.t3/projects/sme-t3code/block-lusgs-sme/results/gem5-o3-unified/o3-4338-sme-a-prep8 /home/zyy/.t3/projects/sme-t3code/gem5/projects/cfd_dsa/configs/lusgs/run_cfd_bsr_study.py --target-profile kp920-72f8-aligned --cpu o3 --max-ticks 8000000000000 --binary /home/zyy/.t3/projects/sme-t3code/block-lusgs-sme/bin/sme-a-prep8-gem5 --dataset /home/zyy/.t3/projects/sme-t3code/work/fastsolver-bsr-first-opt/solverfilename11-step10-4338.cfd5bsr --assembled-snapshot /home/zyy/.t3/projects/sme-t3code/work/fastsolver-bsr-retest/4338.raw.bsr
+
+=== CFD DSA -- gem5 Simulation ===
+Binary:     /home/zyy/.t3/projects/sme-t3code/block-lusgs-sme/bin/sme-a-prep8-gem5
+Max ticks:  8000000000000
+CPU type:   o3
+CPU freq:   2000MHz
+Bench iters:10000000
+O3 window:  IQ=192, ROB=384
+SPM mode:   generic
+Path A:     spm_mode=direct, read_width=40B, store_mode=pred40, store_stride=40B, acc_mode=internal-buffer, buf_depth=2, dotp_lat=7, dotp_count=1, pack_count=1, unroll=8, streaming=0, kernel=baseline, input_depth=2, stream_ports=1, store_q=4, async_store=0, matld_readports=8
+lmat5_spm:  opLat=1, ReadPort count=8, pipelined=True
+warn: Base 10 memory/cache size 64GB/s will be cast to base 2 size 64GiB/s.
+
+=== Memory Configuration ===
+DRAM:        64GiB mapped window; 2 MemCtrl + DDR5_5600_8x4
+SPM Size:    256 KB
+SPM PA:      0x1000000000 - 0x100003FFFF
+SPM Latency: 1ns deterministic
+SPM Bandwidth:64GB/s
+=========================
+
+Global frequency set at 1000000000000 ticks per second
+warn: No dot file generated. Please install pydot to generate the dot file and pdf.
+src/mem/physical.cc:94: warn: Not reserving swap space. May cause SIGSEGV on actual usage
+src/base/statistics.hh:279: warn: One of the stats is a legacy stat. Legacy stat is a stat that does not belong to any statistics::Group. Legacy stat is deprecated.
+src/base/stats/storage.hh:278: warn: Bucket size (4) does not divide range [1:32] into equal-sized buckets. Rounding up.
+src/base/stats/storage.hh:278: warn: Bucket size (4) does not divide range [1:8] into equal-sized buckets. Rounding up.
+system.remote_gdb: Listening for connections on port 7005
+Mapped SPM VA 0x70000000 -> PA 0x1000000000 (256 KB, uncacheable)
+Starting simulation...
+src/sim/syscall_emul.cc:86: warn: ignoring syscall set_robust_list(...)
+src/sim/syscall_emul.cc:97: warn: ignoring syscall rseq(...)
+      (further warnings will be suppressed)
+src/sim/mem_state.cc:443: info: Increasing stack size by one page.
+src/sim/syscall_emul.hh:1127: warn: readlink() called on '/proc/self/exe' may yield unexpected results in various settings.
+      Returning '/home/zyy/.t3/projects/sme-t3code/block-lusgs-sme/bin/sme-a-prep8-gem5'
+src/arch/arm/insts/pseudo.cc:174: warn: 	instruction 'bti' unimplemented
+src/sim/syscall_emul.cc:86: warn: ignoring syscall mprotect(...)
+src/sim/syscall_emul.cc:86: warn: ignoring syscall madvise(...)
+CFD5BSR1 step=10 cells=4338 levels=64 lower=12255 upper=12255
+BSR_BENCHMARK backend=sme-a-prep8
+BSR_ROI_ORDER prepare,sweep,solve
+fallback_blocks=0 min_unpivoted_abs=39.315239910152464
+BSR_LAYOUT backend=sme-a-prep8 fp64_lanes=8 packed_offdiag_bytes=4902000 mvm_fmops_per_sweep=122550 diagonal=za-trsv diagonal_fmop_per_sweep=69408 za_io=direct
+oracle_y relative_l2=1.9507658883931779e-16 max_abs=2.6020852139652106e-18
+oracle_dq relative_l2=1.7276652099076693e-16 max_abs=2.6020852139652106e-18
+BSR_SOLVE_NS sweep=4806535 update=58689 residual=2386135 norm=614
+linear_sweeps=7 first_relative_residual=0.078183913074837005 relative_residual=3.1429350204628039e-07 tolerance=1e-06
+checked_relative_residual=3.1429350204325997e-07
+oracle_residual relative_l2=3.2670883593303002e-16 max_abs=7.734360544123871e-16
+CFD_BSR_LUSGS_PASS
+
+Simulation complete: exiting with last active thread context @ tick 23950314500
+Stats saved to /home/zyy/.t3/projects/sme-t3code/block-lusgs-sme/results/gem5-o3-unified/o3-4338-sme-a-prep8/stats.txt

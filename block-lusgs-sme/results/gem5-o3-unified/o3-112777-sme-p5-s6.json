@@ -1,0 +1,37 @@
+{
+  "cpu": "o3",
+  "profile": "kp920-72f8-aligned",
+  "roi_ms": {
+    "prepare": 86.747849,
+    "single_sweep": 17.122913,
+    "solve": 195.8758415,
+    "total": 282.6236905
+  },
+  "phase_ms": null,
+  "iterations": 10,
+  "prepare_memory": {
+    "arena_bytes": 132427776,
+    "offdiag_allocated_bytes": 69421952,
+    "inverse_bytes": 22555400,
+    "diagonal_norm_bytes": 902216,
+    "vector_bytes": 36088640,
+    "pack_scratch_bytes": 2979768,
+    "pack_reused_bytes": 2979768,
+    "solver_peak_requested_bytes": 133330392,
+    "precision_retries": 0
+  },
+  "sme_svl_bits": null,
+  "first_relative_residual": 0.36083110695989057,
+  "checked_relative_residual": 2.1179533872343317e-07,
+  "oracle": {
+    "y": 6.6296415076492836e-09,
+    "dq": 7.794898111047944e-09,
+    "residual": 3.4695338945979296e-16
+  },
+  "hashes": {
+    "simulator": "494e75b4dfbb1590da3b3fbdae12c979452016a9523f27bd96fb482f854f7d22",
+    "guest": "0047182242a9e79d437d710a785d29083c21d5393f35b2920165508fed633db9",
+    "payload": "a99b1d31fc0d74582bb02c4e9ef0928ce159ea944148d33e67e7ec7800ab43e9",
+    "snapshot": "d28fdc77b747cef726d183398d7f4fe04203668ac85f551f1556918ea1e2ce74"
+  }
+}

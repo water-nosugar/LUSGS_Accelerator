@@ -1,0 +1,14 @@
+CFD5BSR1 step=10 cells=4338 levels=64 lower=12255 upper=12255
+BSR_BENCHMARK backend=sme-p5-s6
+BSR_PREPARE_RUSAGE process_peak_rss_kib=13252 minor_faults=1001 major_faults=0
+factor_seconds=0.012421256 sweep_seconds=0.001059874 fallback_blocks=0 min_unpivoted_abs=39.315239910152464
+BSR_LAYOUT backend=sme-p5-s6 mode=s5-sell4-pretransform-fused-b2 fp64_lanes=8 packed_offdiag_bytes=4960200 vector_stride_bytes=64 fused_forward=1 persistent_streaming=1 offdiag_precision=fp64
+BSR_PREPARE_MEMORY arena_bytes=7380992 offdiag_allocated_bytes=4961088 inverse_bytes=867600 diagonal_norm_bytes=34704 vector_bytes=1388160 pack_scratch_bytes=105408 pack_reused_bytes=105408 solver_peak_requested_bytes=7416096 precision_retries=1
+BSR_PREPARE_NS plan=171230 arena=369710 inverse=3761100 index=1021740 transform=6708160 validate=14590
+oracle_y relative_l2=1.9092006401772642e-16 max_abs=2.4338891524382005e+32
+oracle_dq relative_l2=1.8531253971984824e-16 max_abs=3.2451855365842673e+32
+BSR_SOLVE_NS sweep=2669280 update=0 residual=1518350 norm=550
+linear_sweeps=7 first_relative_residual=0.19029312571602586 relative_residual=3.0648116492071509e-07 tolerance=1e-06 linear_seconds=0.004471012
+checked_relative_residual=3.0648116491227599e-07
+oracle_residual relative_l2=3.4028043385785898e-16 max_abs=9.8653640312161725e+34
+CFD_BSR_LUSGS_PASS

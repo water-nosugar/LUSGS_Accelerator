@@ -1,0 +1,349 @@
+{
+  "cases": {
+    "4338": {
+      "native": {
+        "sme-a-dinv": {
+          "prepare": 3.876931,
+          "single_sweep": 0.769382,
+          "solve": 7.041639,
+          "total": 10.949517,
+          "sweep": 3.7827755,
+          "residual_norm": 2.880605,
+          "iterations": 7,
+          "residual": 3.1429350205248136e-07,
+          "packed_offdiag_bytes": 4902000,
+          "vs_s5": 1.3751657964225272
+        },
+        "sme-p4-s5": {
+          "prepare": 4.09696,
+          "single_sweep": 0.7486554999999999,
+          "solve": 3.8923125,
+          "total": 7.962325000000001,
+          "sweep": 2.6321,
+          "residual_norm": 1.09969,
+          "iterations": 7,
+          "residual": 3.1429350203226707e-07,
+          "packed_offdiag_bytes": 4960200,
+          "vs_s5": 1.0
+        },
+        "sme-p4-s5-res": {
+          "prepare": 4.245449,
+          "single_sweep": 0.8441765,
+          "solve": 3.4630855,
+          "total": 7.6960235,
+          "sweep": 2.64307,
+          "residual_norm": 0.672415,
+          "iterations": 7,
+          "residual": 3.1429350203226707e-07,
+          "packed_offdiag_bytes": 4960200,
+          "vs_s5": 0.9665548065420589
+        },
+        "sme-p4-s5-pack": {
+          "prepare": 6.225059,
+          "single_sweep": 0.7353649999999999,
+          "solve": 3.4335195,
+          "total": 9.6646635,
+          "sweep": 2.650745,
+          "residual_norm": 0.655555,
+          "iterations": 7,
+          "residual": 3.1429350203226707e-07,
+          "packed_offdiag_bytes": 4960200,
+          "vs_s5": 1.2137991729802537
+        },
+        "sme-p5-s6": {
+          "prepare": 3.9878129999999996,
+          "single_sweep": 0.638819,
+          "solve": 2.6799079999999997,
+          "total": 6.7320095,
+          "sweep": 1.862495,
+          "residual_norm": 0.64784,
+          "iterations": 7,
+          "residual": 3.153139353797632e-07,
+          "packed_offdiag_bytes": 2480100,
+          "vs_s5": 0.8454828834542674
+        },
+        "sve-a": {
+          "prepare": 3.216886,
+          "single_sweep": 0.6766759999999999,
+          "solve": 6.3138845,
+          "total": 9.493303,
+          "sweep": 3.0864325,
+          "residual_norm": 2.8731345,
+          "iterations": 7,
+          "residual": 3.1429350204325997e-07,
+          "packed_offdiag_bytes": 4902000,
+          "vs_s5": 1.1922777580668962
+        }
+      },
+      "o3": {
+        "sme-a-dinv": {
+          "prepare": 11.460989,
+          "single_sweep": 0.4249405,
+          "solve": 5.285654,
+          "total": 16.746643,
+          "iterations": 7,
+          "residual": 3.1429350205248136e-07,
+          "source": "gem5-phase5-xJ5bU22E/o3-4338-sme-a-dinv.json",
+          "vs_s5": 1.6849281239132234
+        },
+        "sme-p4-s5": {
+          "prepare": 7.864942,
+          "single_sweep": 0.441273,
+          "solve": 2.0741425,
+          "total": 9.9390845,
+          "iterations": 7,
+          "residual": 3.1429350203226707e-07,
+          "source": "gem5-phase5-xJ5bU22E/o3-4338-sme-p4-s5.json",
+          "vs_s5": 1.0
+        },
+        "sme-p4-s5-res": {
+          "prepare": 8.116518,
+          "single_sweep": 0.4420015,
+          "solve": 2.310244,
+          "total": 10.426762,
+          "iterations": 7,
+          "residual": 3.1429350203226707e-07,
+          "source": "gem5-phase5-xJ5bU22E/o3-4338-sme-p4-s5-res.json",
+          "vs_s5": 1.049066641902481
+        },
+        "sme-p4-s5-pack": {
+          "prepare": 7.998585,
+          "single_sweep": 0.445463,
+          "solve": 2.5453135,
+          "total": 10.543898500000001,
+          "iterations": 7,
+          "residual": 3.1429350203226707e-07,
+          "source": "gem5-phase5-xJ5bU22E/o3-4338-sme-p4-s5-pack.json",
+          "vs_s5": 1.0608520835093012
+        },
+        "sme-p5-s6": {
+          "prepare": 2.477188,
+          "single_sweep": 0.4297545,
+          "solve": 2.2910415,
+          "total": 4.7682295,
+          "iterations": 7,
+          "residual": 3.153139353797632e-07,
+          "source": "gem5-phase5-retuned-I3mCOxN6/o3-4338-sme-p5-s6.json",
+          "vs_s5": 0.4797453427425836
+        },
+        "sve-a": {
+          "prepare": 1.2478615,
+          "single_sweep": 0.622749,
+          "solve": 6.2721185,
+          "total": 7.51998,
+          "iterations": 7,
+          "residual": 3.1429350204325997e-07,
+          "source": "gem5-phase5-xJ5bU22E/o3-4338-sve-a.json",
+          "vs_s5": 0.7566069088153945
+        }
+      },
+      "atomic": {
+        "sme-a-dinv": {
+          "prepare": 10.1215865,
+          "single_sweep": 2.5505075,
+          "solve": 32.865879,
+          "total": 42.9874655,
+          "iterations": 7,
+          "residual": 3.1429350205248136e-07,
+          "source": "gem5-phase5-xJ5bU22E/atomic-4338-sme-a-dinv.json",
+          "vs_s5": 1.5291497529258404
+        },
+        "sme-p4-s5": {
+          "prepare": 10.926481,
+          "single_sweep": 3.2245385,
+          "solve": 17.185524,
+          "total": 28.112005000000003,
+          "iterations": 7,
+          "residual": 3.1429350203226707e-07,
+          "source": "gem5-phase5-xJ5bU22E/atomic-4338-sme-p4-s5.json",
+          "vs_s5": 1.0
+        },
+        "sme-p4-s5-res": {
+          "prepare": 11.0038445,
+          "single_sweep": 3.2257975,
+          "solve": 17.381862,
+          "total": 28.3857065,
+          "iterations": 7,
+          "residual": 3.1429350203226707e-07,
+          "source": "gem5-phase5-xJ5bU22E/atomic-4338-sme-p4-s5-res.json",
+          "vs_s5": 1.009736107403225
+        },
+        "sme-p4-s5-pack": {
+          "prepare": 10.8967465,
+          "single_sweep": 3.227722,
+          "solve": 21.798552,
+          "total": 32.6952985,
+          "iterations": 7,
+          "residual": 3.1429350203226707e-07,
+          "source": "gem5-phase5-xJ5bU22E/atomic-4338-sme-p4-s5-pack.json",
+          "vs_s5": 1.1630368769499009
+        },
+        "sme-p5-s6": {
+          "prepare": 7.253214,
+          "single_sweep": 2.5227685,
+          "solve": 13.3767415,
+          "total": 20.6299555,
+          "iterations": 7,
+          "residual": 3.153139353797632e-07,
+          "source": "gem5-phase5-retuned-I3mCOxN6/atomic-4338-sme-p5-s6.json",
+          "vs_s5": 0.7338485995573777
+        },
+        "sve-a": {
+          "prepare": 10.261659,
+          "single_sweep": 2.752317,
+          "solve": 34.3257195,
+          "total": 44.5873785,
+          "iterations": 7,
+          "residual": 3.1429350204325997e-07,
+          "source": "gem5-phase5-xJ5bU22E/atomic-4338-sve-a.json",
+          "vs_s5": 1.5860618443970822
+        }
+      }
+    },
+    "112777": {
+      "native": {
+        "sme-a-dinv": {
+          "prepare": 85.051427,
+          "single_sweep": 17.369522,
+          "solve": 294.92059650000004,
+          "total": 380.1835865,
+          "sweep": 155.814194,
+          "residual_norm": 131.2507405,
+          "iterations": 10,
+          "residual": 2.1176063407844736e-07,
+          "packed_offdiag_bytes": 136573200,
+          "vs_s5": 1.3608650138124632
+        },
+        "sme-p4-s5": {
+          "prepare": 92.4363915,
+          "single_sweep": 16.945566000000003,
+          "solve": 186.97878099999997,
+          "total": 279.36906500000003,
+          "sweep": 124.417695,
+          "residual_norm": 57.73063,
+          "iterations": 10,
+          "residual": 2.1176063407854087e-07,
+          "packed_offdiag_bytes": 138842800,
+          "vs_s5": 1.0
+        },
+        "sme-p4-s5-res": {
+          "prepare": 93.23658549999999,
+          "single_sweep": 17.0574935,
+          "solve": 161.62977299999997,
+          "total": 255.02940900000004,
+          "sweep": 124.60668,
+          "residual_norm": 32.236015,
+          "iterations": 10,
+          "residual": 2.1176063407851027e-07,
+          "packed_offdiag_bytes": 138842800,
+          "vs_s5": 0.9128763379724953
+        },
+        "sme-p4-s5-pack": {
+          "prepare": 141.252343,
+          "single_sweep": 16.843480500000002,
+          "solve": 161.304499,
+          "total": 302.4213625,
+          "sweep": 124.790255,
+          "residual_norm": 31.58633,
+          "iterations": 10,
+          "residual": 2.1176063407851027e-07,
+          "packed_offdiag_bytes": 138842800,
+          "vs_s5": 1.0825155695030155
+        },
+        "sme-p5-s6": {
+          "prepare": 85.6142765,
+          "single_sweep": 14.640561,
+          "solve": 142.110975,
+          "total": 227.81811699999997,
+          "sweep": 105.29278,
+          "residual_norm": 32.019705,
+          "iterations": 10,
+          "residual": 2.1179533872343317e-07,
+          "packed_offdiag_bytes": 69421400,
+          "vs_s5": 0.8154736710021918
+        },
+        "sve-a": {
+          "prepare": 67.494884,
+          "single_sweep": 18.0144265,
+          "solve": 288.83467100000007,
+          "total": 356.15754300000003,
+          "sweep": 156.3849795,
+          "residual_norm": 124.6131505,
+          "iterations": 10,
+          "residual": 2.117606340791427e-07,
+          "packed_offdiag_bytes": 136573200,
+          "vs_s5": 1.2748639259683243
+        }
+      },
+      "o3": {},
+      "atomic": {
+        "sme-a-dinv": {
+          "prepare": 428.804336,
+          "single_sweep": 204.8291625,
+          "solve": 4061.66576,
+          "total": 4490.470096,
+          "iterations": 10,
+          "residual": 2.1176063407844736e-07,
+          "source": "gem5-phase5-xJ5bU22E/atomic-112777-sme-a-dinv.json",
+          "vs_s5": 1.554314292920886
+        },
+        "sme-p4-s5": {
+          "prepare": 465.2320945,
+          "single_sweep": 234.2865085,
+          "solve": 2423.804001,
+          "total": 2889.0360955,
+          "iterations": 10,
+          "residual": 2.1176063407854087e-07,
+          "source": "gem5-phase5-xJ5bU22E/atomic-112777-sme-p4-s5.json",
+          "vs_s5": 1.0
+        },
+        "sme-p4-s5-res": {
+          "prepare": 464.6567935,
+          "single_sweep": 234.3903725,
+          "solve": 2445.7391735,
+          "total": 2910.395967,
+          "iterations": 10,
+          "residual": 2.1176063407851027e-07,
+          "source": "gem5-phase5-xJ5bU22E/atomic-112777-sme-p4-s5-res.json",
+          "vs_s5": 1.0073934249327208
+        },
+        "sme-p4-s5-pack": {
+          "prepare": 433.3795085,
+          "single_sweep": 234.469889,
+          "solve": 2445.6246565,
+          "total": 2879.0041650000003,
+          "iterations": 10,
+          "residual": 2.1176063407851027e-07,
+          "source": "gem5-phase5-xJ5bU22E/atomic-112777-sme-p4-s5-pack.json",
+          "vs_s5": 0.9965275856138919
+        },
+        "sme-p5-s6": {
+          "prepare": 415.8417765,
+          "single_sweep": 164.321319,
+          "solve": 1711.5511535,
+          "total": 2127.39293,
+          "iterations": 10,
+          "residual": 2.1179533872343317e-07,
+          "source": "gem5-phase5-retuned-I3mCOxN6/atomic-112777-sme-p5-s6.json",
+          "vs_s5": 0.7363677225472034
+        },
+        "sve-a": {
+          "prepare": 433.935842,
+          "single_sweep": 219.014933,
+          "solve": 4247.5036265,
+          "total": 4681.4394685,
+          "iterations": 10,
+          "residual": 2.117606340791427e-07,
+          "source": "gem5-phase5-xJ5bU22E/atomic-112777-sve-a.json",
+          "vs_s5": 1.620415707436771
+        }
+      }
+    }
+  },
+  "pmu_cycles_per_op": {
+    "fp32_one_tile": 4.00067138671875,
+    "fp32_four_tiles": 2.0007171630859375,
+    "fp32_readback": 14.000728607177734,
+    "fp64_fmops": 1.0007667541503906
+  }
+}

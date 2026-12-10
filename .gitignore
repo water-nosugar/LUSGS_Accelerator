@@ -1,0 +1,22 @@
+# Build outputs and binaries
+block-lusgs-sme/bin/
+spmv_test/bench
+spmv_test/fmopa/measure
+spmv_test/fmopa/phase0_measure
+*.o
+*.a
+*.so
+
+# Packaging archives and caches
+*.tar.gz
+*.tgz
+__pycache__/
+*.pyc
+.DS_Store
+
+# External simulator symlink, large datasets, and scratch runs
+gem5
+work/
+m5out/
+*.cfd5bsr
+*.raw.bsr

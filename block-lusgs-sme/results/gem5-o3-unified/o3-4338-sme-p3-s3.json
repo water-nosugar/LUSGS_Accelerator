@@ -1,0 +1,27 @@
+{
+  "cpu": "o3",
+  "profile": "kp920-72f8-aligned",
+  "roi_ms": {
+    "prepare": 9.9005895,
+    "single_sweep": 0.5355125,
+    "solve": 2.6889385,
+    "total": 12.589528000000001
+  },
+  "phase_ms": null,
+  "iterations": 7,
+  "prepare_memory": null,
+  "sme_svl_bits": null,
+  "first_relative_residual": 0.0781839130748372,
+  "checked_relative_residual": 3.142935020294311e-07,
+  "oracle": {
+    "y": 1.8662158904961166e-16,
+    "dq": 1.6550830144807643e-16,
+    "residual": 2.736254257383397e-16
+  },
+  "hashes": {
+    "simulator": "494e75b4dfbb1590da3b3fbdae12c979452016a9523f27bd96fb482f854f7d22",
+    "guest": "5842237e6a280b4f2f57186ece77eec1b29c0deab078e038c99a977095ac2ae3",
+    "payload": "458b5fc04ee0eb877920cd97bbf0cf233af189cdfa7f34d60192f02b814502c6",
+    "snapshot": "1c5d2a7ec9374bcebe12e5b540f47ddc0db2b5e3489208ac1b39908e9140e27e"
+  }
+}

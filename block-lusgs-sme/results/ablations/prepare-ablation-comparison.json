@@ -1,0 +1,1750 @@
+{
+  "huawei_shipping": {
+    "4338": {
+      "core": 0,
+      "backends": {
+        "sme-p5-s6-fixed": {
+          "repeats": 40,
+          "iterations": 7,
+          "fallback_blocks": 0,
+          "checked_relative_residual_max": 3.153139353797632e-07,
+          "oracle_max": {
+            "oracle_y": 6.4515485135676865e-09,
+            "oracle_dq": 6.7549477082070815e-09,
+            "oracle_residual": 2.6528464838334647e-16
+          },
+          "median_ms": {
+            "prepare": 4.1310315,
+            "single_sweep": 0.7648615,
+            "sweep_update": 1.84483,
+            "residual_norm": 0.654555,
+            "solve": 2.7226355,
+            "total": 6.9709795
+          },
+          "prepare_stage_median_ms": {
+            "plan": 0.112635,
+            "arena": 0.130965,
+            "inverse": 1.46899,
+            "index": 0.43993499999999996,
+            "transform": 1.754735,
+            "validate": 0.14482
+          },
+          "prepare_memory": {
+            "arena_bytes": 4915200,
+            "offdiag_allocated_bytes": 2480576,
+            "inverse_bytes": 867600,
+            "diagonal_norm_bytes": 34704,
+            "vector_bytes": 1388160,
+            "pack_scratch_bytes": 105408,
+            "pack_reused_bytes": 0,
+            "solver_peak_requested_bytes": 5021008,
+            "precision_retries": 0
+          },
+          "layout": {
+            "backend": "sme-p5-s6-fixed",
+            "mode": "s5-sell4-pretransform-fused-b2",
+            "fp64_lanes": "8",
+            "packed_offdiag_bytes": "2480100",
+            "vector_stride_bytes": "64",
+            "fused_forward": "1",
+            "persistent_streaming": "1",
+            "offdiag_precision": "fp32"
+          }
+        },
+        "sme-p5-s6": {
+          "repeats": 40,
+          "iterations": 7,
+          "fallback_blocks": 0,
+          "checked_relative_residual_max": 3.153139353797632e-07,
+          "oracle_max": {
+            "oracle_y": 6.4515485135676865e-09,
+            "oracle_dq": 6.7549477082070815e-09,
+            "oracle_residual": 2.6528464838334647e-16
+          },
+          "median_ms": {
+            "prepare": 4.006704,
+            "single_sweep": 0.7348450000000001,
+            "sweep_update": 1.8740299999999999,
+            "residual_norm": 0.6550549999999999,
+            "solve": 2.732806,
+            "total": 6.7911885
+          },
+          "prepare_stage_median_ms": {
+            "plan": 0.11421999999999999,
+            "arena": 0.1416,
+            "inverse": 1.482105,
+            "index": 0.367475,
+            "transform": 1.683905,
+            "validate": 0.143205
+          },
+          "prepare_memory": {
+            "arena_bytes": 4898816,
+            "offdiag_allocated_bytes": 2480576,
+            "inverse_bytes": 867600,
+            "diagonal_norm_bytes": 34704,
+            "vector_bytes": 1388160,
+            "pack_scratch_bytes": 105408,
+            "pack_reused_bytes": 105408,
+            "solver_peak_requested_bytes": 4933920,
+            "precision_retries": 0
+          },
+          "layout": {
+            "backend": "sme-p5-s6",
+            "mode": "s5-sell4-pretransform-fused-b2",
+            "fp64_lanes": "8",
+            "packed_offdiag_bytes": "2480100",
+            "vector_stride_bytes": "64",
+            "fused_forward": "1",
+            "persistent_streaming": "1",
+            "offdiag_precision": "fp32"
+          }
+        }
+      },
+      "paired_vs_fixed": {
+        "sme-p5-s6_vs_fixed": {
+          "prepare_delta_ms": -0.23054950000000018,
+          "prepare_saved_pct": 5.321885660818709,
+          "prepare_wins": 27,
+          "solve_delta_ms": 0.01571549999999987,
+          "total_delta_ms": -0.1674050000000007,
+          "total_saved_pct": 2.3704034502391114,
+          "total_wins": 28,
+          "repeats": 40
+        }
+      }
+    },
+    "112777": {
+      "core": 1,
+      "backends": {
+        "sme-p5-s6-fixed": {
+          "repeats": 20,
+          "iterations": 10,
+          "fallback_blocks": 23,
+          "checked_relative_residual_max": 2.1179533872343317e-07,
+          "oracle_max": {
+            "oracle_y": 6.6296415076492836e-09,
+            "oracle_dq": 7.794898111047944e-09,
+            "oracle_residual": 3.4695338945979296e-16
+          },
+          "median_ms": {
+            "prepare": 85.12179149999999,
+            "single_sweep": 14.670127500000001,
+            "sweep_update": 105.96641,
+            "residual_norm": 31.767025,
+            "solve": 142.5174695,
+            "total": 227.74821749999998
+          },
+          "prepare_stage_median_ms": {
+            "plan": 1.7094099999999999,
+            "arena": 0.57873,
+            "inverse": 31.5307,
+            "index": 7.199319999999999,
+            "transform": 40.778974999999996,
+            "validate": 3.5966899999999997
+          },
+          "prepare_memory": {
+            "arena_bytes": 132878336,
+            "offdiag_allocated_bytes": 69421952,
+            "inverse_bytes": 22555400,
+            "diagonal_norm_bytes": 902216,
+            "vector_bytes": 36088640,
+            "pack_scratch_bytes": 2979768,
+            "pack_reused_bytes": 0,
+            "solver_peak_requested_bytes": 135858504,
+            "precision_retries": 0
+          },
+          "layout": {
+            "backend": "sme-p5-s6-fixed",
+            "mode": "s5-sell4-pretransform-fused-b2",
+            "fp64_lanes": "8",
+            "packed_offdiag_bytes": "69421400",
+            "vector_stride_bytes": "64",
+            "fused_forward": "1",
+            "persistent_streaming": "1",
+            "offdiag_precision": "fp32"
+          }
+        },
+        "sme-p5-s6": {
+          "repeats": 20,
+          "iterations": 10,
+          "fallback_blocks": 23,
+          "checked_relative_residual_max": 2.1179533872343317e-07,
+          "oracle_max": {
+            "oracle_y": 6.6296415076492836e-09,
+            "oracle_dq": 7.794898111047944e-09,
+            "oracle_residual": 3.4695338945979296e-16
+          },
+          "median_ms": {
+            "prepare": 82.3314815,
+            "single_sweep": 14.354139,
+            "sweep_update": 105.12067499999999,
+            "residual_norm": 31.911044999999998,
+            "solve": 141.93857999999997,
+            "total": 224.17370050000002
+          },
+          "prepare_stage_median_ms": {
+            "plan": 1.84805,
+            "arena": 0.654905,
+            "inverse": 31.36085,
+            "index": 6.107025,
+            "transform": 38.814654999999995,
+            "validate": 3.53471
+          },
+          "prepare_memory": {
+            "arena_bytes": 132427776,
+            "offdiag_allocated_bytes": 69421952,
+            "inverse_bytes": 22555400,
+            "diagonal_norm_bytes": 902216,
+            "vector_bytes": 36088640,
+            "pack_scratch_bytes": 2979768,
+            "pack_reused_bytes": 2979768,
+            "solver_peak_requested_bytes": 133330392,
+            "precision_retries": 0
+          },
+          "layout": {
+            "backend": "sme-p5-s6",
+            "mode": "s5-sell4-pretransform-fused-b2",
+            "fp64_lanes": "8",
+            "packed_offdiag_bytes": "69421400",
+            "vector_stride_bytes": "64",
+            "fused_forward": "1",
+            "persistent_streaming": "1",
+            "offdiag_precision": "fp32"
+          }
+        }
+      },
+      "paired_vs_fixed": {
+        "sme-p5-s6_vs_fixed": {
+          "prepare_delta_ms": -3.019353999999995,
+          "prepare_saved_pct": 3.538902251029458,
+          "prepare_wins": 20,
+          "solve_delta_ms": -0.8244199999999924,
+          "total_delta_ms": -3.8030609999999827,
+          "total_saved_pct": 1.6680579938779527,
+          "total_wins": 20,
+          "repeats": 20
+        }
+      }
+    }
+  },
+  "huawei_5way_ablation": {
+    "4338": {
+      "core": 0,
+      "backends": {
+        "sme-p5-s6-fixed": {
+          "repeats": 25,
+          "iterations": 7,
+          "fallback_blocks": 0,
+          "checked_relative_residual_max": 3.153139353797632e-07,
+          "oracle_max": {
+            "oracle_y": 6.4515485135676865e-09,
+            "oracle_dq": 6.7549477082070815e-09,
+            "oracle_residual": 2.6528464838334647e-16
+          },
+          "median_ms": {
+            "prepare": 3.902797,
+            "single_sweep": 0.732675,
+            "sweep_update": 1.81795,
+            "residual_norm": 0.64952,
+            "solve": 2.664142,
+            "total": 6.566439
+          },
+          "prepare_stage_median_ms": {
+            "plan": 0.11498,
+            "arena": 0.13186,
+            "inverse": 1.4579499999999999,
+            "index": 0.43638,
+            "transform": 1.74514,
+            "validate": 0.14471
+          },
+          "prepare_memory": {
+            "arena_bytes": 4915200,
+            "offdiag_allocated_bytes": 2480576,
+            "inverse_bytes": 867600,
+            "diagonal_norm_bytes": 34704,
+            "vector_bytes": 1388160,
+            "pack_scratch_bytes": 105408,
+            "pack_reused_bytes": 0,
+            "solver_peak_requested_bytes": 5021008,
+            "precision_retries": 0
+          },
+          "layout": {
+            "backend": "sme-p5-s6-fixed",
+            "mode": "s5-sell4-pretransform-fused-b2",
+            "fp64_lanes": "8",
+            "packed_offdiag_bytes": "2480100",
+            "vector_stride_bytes": "64",
+            "fused_forward": "1",
+            "persistent_streaming": "1",
+            "offdiag_precision": "fp32"
+          }
+        },
+        "sme-p5-s6-scratch": {
+          "repeats": 25,
+          "iterations": 7,
+          "fallback_blocks": 0,
+          "checked_relative_residual_max": 3.153139353797632e-07,
+          "oracle_max": {
+            "oracle_y": 6.4515485135676865e-09,
+            "oracle_dq": 6.7549477082070815e-09,
+            "oracle_residual": 2.6528464838334647e-16
+          },
+          "median_ms": {
+            "prepare": 3.887887,
+            "single_sweep": 0.702892,
+            "sweep_update": 1.88625,
+            "residual_norm": 0.66394,
+            "solve": 2.688114,
+            "total": 6.798584999999999
+          },
+          "prepare_stage_median_ms": {
+            "plan": 0.11402999999999999,
+            "arena": 0.13579,
+            "inverse": 1.4638099999999998,
+            "index": 0.36946999999999997,
+            "transform": 1.6655,
+            "validate": 0.14286
+          },
+          "prepare_memory": {
+            "arena_bytes": 4898816,
+            "offdiag_allocated_bytes": 2480576,
+            "inverse_bytes": 867600,
+            "diagonal_norm_bytes": 34704,
+            "vector_bytes": 1388160,
+            "pack_scratch_bytes": 105408,
+            "pack_reused_bytes": 105408,
+            "solver_peak_requested_bytes": 4933920,
+            "precision_retries": 0
+          },
+          "layout": {
+            "backend": "sme-p5-s6-scratch",
+            "mode": "s5-sell4-pretransform-fused-b2",
+            "fp64_lanes": "8",
+            "packed_offdiag_bytes": "2480100",
+            "vector_stride_bytes": "64",
+            "fused_forward": "1",
+            "persistent_streaming": "1",
+            "offdiag_precision": "fp32"
+          }
+        },
+        "sme-p5-s6-inv-cache": {
+          "repeats": 25,
+          "iterations": 7,
+          "fallback_blocks": 0,
+          "checked_relative_residual_max": 3.153139353797632e-07,
+          "oracle_max": {
+            "oracle_y": 6.4515485135676865e-09,
+            "oracle_dq": 6.7549477082070815e-09,
+            "oracle_residual": 2.6528464838334647e-16
+          },
+          "median_ms": {
+            "prepare": 3.962652,
+            "single_sweep": 0.713754,
+            "sweep_update": 1.8034299999999999,
+            "residual_norm": 0.66309,
+            "solve": 2.711135,
+            "total": 6.72441
+          },
+          "prepare_stage_median_ms": {
+            "plan": 0.11614,
+            "arena": 0.14323,
+            "inverse": 1.4783199999999999,
+            "index": 0.37256,
+            "transform": 1.5865,
+            "validate": 0.14340999999999998
+          },
+          "prepare_memory": {
+            "arena_bytes": 4898816,
+            "offdiag_allocated_bytes": 2480576,
+            "inverse_bytes": 867600,
+            "diagonal_norm_bytes": 34704,
+            "vector_bytes": 1388160,
+            "pack_scratch_bytes": 105408,
+            "pack_reused_bytes": 105408,
+            "solver_peak_requested_bytes": 4933920,
+            "precision_retries": 0
+          },
+          "layout": {
+            "backend": "sme-p5-s6-inv-cache",
+            "mode": "s5-sell4-pretransform-fused-b2",
+            "fp64_lanes": "8",
+            "packed_offdiag_bytes": "2480100",
+            "vector_stride_bytes": "64",
+            "fused_forward": "1",
+            "persistent_streaming": "1",
+            "offdiag_precision": "fp32"
+          }
+        },
+        "sme-p5-s6-factor": {
+          "repeats": 25,
+          "iterations": 7,
+          "fallback_blocks": 0,
+          "checked_relative_residual_max": 3.153139353797632e-07,
+          "oracle_max": {
+            "oracle_y": 6.4515485135676865e-09,
+            "oracle_dq": 6.7549477082070815e-09,
+            "oracle_residual": 2.6528464838334647e-16
+          },
+          "median_ms": {
+            "prepare": 4.005704,
+            "single_sweep": 0.722144,
+            "sweep_update": 1.82876,
+            "residual_norm": 0.6603,
+            "solve": 2.7560179999999996,
+            "total": 6.782201999999999
+          },
+          "prepare_stage_median_ms": {
+            "plan": 0.10819,
+            "arena": 0.13876,
+            "inverse": 1.48057,
+            "index": 0.36657,
+            "transform": 1.63309,
+            "validate": 0.1429
+          },
+          "prepare_memory": {
+            "arena_bytes": 4898816,
+            "offdiag_allocated_bytes": 2480576,
+            "inverse_bytes": 867600,
+            "diagonal_norm_bytes": 34704,
+            "vector_bytes": 1388160,
+            "pack_scratch_bytes": 105408,
+            "pack_reused_bytes": 105408,
+            "solver_peak_requested_bytes": 4933920,
+            "precision_retries": 0
+          },
+          "layout": {
+            "backend": "sme-p5-s6-factor",
+            "mode": "s5-sell4-pretransform-fused-b2",
+            "fp64_lanes": "8",
+            "packed_offdiag_bytes": "2480100",
+            "vector_stride_bytes": "64",
+            "fused_forward": "1",
+            "persistent_streaming": "1",
+            "offdiag_precision": "fp32"
+          }
+        },
+        "sme-p5-s6": {
+          "repeats": 25,
+          "iterations": 7,
+          "fallback_blocks": 0,
+          "checked_relative_residual_max": 3.153139353797632e-07,
+          "oracle_max": {
+            "oracle_y": 6.4515485135676865e-09,
+            "oracle_dq": 6.7549477082070815e-09,
+            "oracle_residual": 2.6528464838334647e-16
+          },
+          "median_ms": {
+            "prepare": 3.9724019999999998,
+            "single_sweep": 0.779747,
+            "sweep_update": 1.8298599999999998,
+            "residual_norm": 0.66245,
+            "solve": 2.776919,
+            "total": 6.824986
+          },
+          "prepare_stage_median_ms": {
+            "plan": 0.12028,
+            "arena": 0.13977,
+            "inverse": 1.47569,
+            "index": 0.36194,
+            "transform": 1.6182699999999999,
+            "validate": 0.14318999999999998
+          },
+          "prepare_memory": {
+            "arena_bytes": 4898816,
+            "offdiag_allocated_bytes": 2480576,
+            "inverse_bytes": 867600,
+            "diagonal_norm_bytes": 34704,
+            "vector_bytes": 1388160,
+            "pack_scratch_bytes": 105408,
+            "pack_reused_bytes": 105408,
+            "solver_peak_requested_bytes": 4933920,
+            "precision_retries": 0
+          },
+          "layout": {
+            "backend": "sme-p5-s6",
+            "mode": "s5-sell4-pretransform-fused-b2",
+            "fp64_lanes": "8",
+            "packed_offdiag_bytes": "2480100",
+            "vector_stride_bytes": "64",
+            "fused_forward": "1",
+            "persistent_streaming": "1",
+            "offdiag_precision": "fp32"
+          }
+        }
+      },
+      "paired_vs_fixed": {
+        "sme-p5-s6-scratch_vs_fixed": {
+          "prepare_delta_ms": -0.21941400000000025,
+          "prepare_saved_pct": 5.622700800870428,
+          "prepare_wins": 15,
+          "solve_delta_ms": 0.0081809999999999,
+          "total_delta_ms": -0.18564999999999987,
+          "total_saved_pct": 2.84150610078171,
+          "total_wins": 16,
+          "repeats": 25
+        },
+        "sme-p5-s6-inv-cache_vs_fixed": {
+          "prepare_delta_ms": -0.1583800000000005,
+          "prepare_saved_pct": 3.7399128849184615,
+          "prepare_wins": 15,
+          "solve_delta_ms": 0.0035099999999999715,
+          "total_delta_ms": -0.1372180000000006,
+          "total_saved_pct": 2.0032067541840393,
+          "total_wins": 14,
+          "repeats": 25
+        },
+        "sme-p5-s6-factor_vs_fixed": {
+          "prepare_delta_ms": -0.04897400000000024,
+          "prepare_saved_pct": 1.2729430081576676,
+          "prepare_wins": 14,
+          "solve_delta_ms": 0.05724199999999988,
+          "total_delta_ms": -0.15104900000000032,
+          "total_saved_pct": 2.128140701758563,
+          "total_wins": 13,
+          "repeats": 25
+        },
+        "sme-p5-s6_vs_fixed": {
+          "prepare_delta_ms": -0.019922000000000342,
+          "prepare_saved_pct": 0.4675658739341837,
+          "prepare_wins": 13,
+          "solve_delta_ms": 0.1077770000000003,
+          "total_delta_ms": -0.02245200000000093,
+          "total_saved_pct": 0.3277703948821653,
+          "total_wins": 13,
+          "repeats": 25
+        }
+      }
+    },
+    "112777": {
+      "core": 1,
+      "backends": {
+        "sme-p5-s6-fixed": {
+          "repeats": 15,
+          "iterations": 10,
+          "fallback_blocks": 23,
+          "checked_relative_residual_max": 2.1179533872343317e-07,
+          "oracle_max": {
+            "oracle_y": 6.6296415076492836e-09,
+            "oracle_dq": 7.794898111047944e-09,
+            "oracle_residual": 3.4695338945979296e-16
+          },
+          "median_ms": {
+            "prepare": 85.009764,
+            "single_sweep": 14.678873,
+            "sweep_update": 105.69384,
+            "residual_norm": 31.68619,
+            "solve": 142.198795,
+            "total": 227.176787
+          },
+          "prepare_stage_median_ms": {
+            "plan": 1.71328,
+            "arena": 0.62378,
+            "inverse": 31.57783,
+            "index": 7.2013799999999994,
+            "transform": 40.82349,
+            "validate": 3.5921
+          },
+          "prepare_memory": {
+            "arena_bytes": 132878336,
+            "offdiag_allocated_bytes": 69421952,
+            "inverse_bytes": 22555400,
+            "diagonal_norm_bytes": 902216,
+            "vector_bytes": 36088640,
+            "pack_scratch_bytes": 2979768,
+            "pack_reused_bytes": 0,
+            "solver_peak_requested_bytes": 135858504,
+            "precision_retries": 0
+          },
+          "layout": {
+            "backend": "sme-p5-s6-fixed",
+            "mode": "s5-sell4-pretransform-fused-b2",
+            "fp64_lanes": "8",
+            "packed_offdiag_bytes": "69421400",
+            "vector_stride_bytes": "64",
+            "fused_forward": "1",
+            "persistent_streaming": "1",
+            "offdiag_precision": "fp32"
+          }
+        },
+        "sme-p5-s6-scratch": {
+          "repeats": 15,
+          "iterations": 10,
+          "fallback_blocks": 23,
+          "checked_relative_residual_max": 2.1179533872343317e-07,
+          "oracle_max": {
+            "oracle_y": 6.6296415076492836e-09,
+            "oracle_dq": 7.794898111047944e-09,
+            "oracle_residual": 3.4695338945979296e-16
+          },
+          "median_ms": {
+            "prepare": 83.30399,
+            "single_sweep": 14.382684999999999,
+            "sweep_update": 104.74099,
+            "residual_norm": 31.96343,
+            "solve": 141.45243,
+            "total": 224.82195399999998
+          },
+          "prepare_stage_median_ms": {
+            "plan": 1.7177499999999999,
+            "arena": 0.67338,
+            "inverse": 31.297549999999998,
+            "index": 6.09521,
+            "transform": 39.84901,
+            "validate": 3.54522
+          },
+          "prepare_memory": {
+            "arena_bytes": 132427776,
+            "offdiag_allocated_bytes": 69421952,
+            "inverse_bytes": 22555400,
+            "diagonal_norm_bytes": 902216,
+            "vector_bytes": 36088640,
+            "pack_scratch_bytes": 2979768,
+            "pack_reused_bytes": 2979768,
+            "solver_peak_requested_bytes": 133330392,
+            "precision_retries": 0
+          },
+          "layout": {
+            "backend": "sme-p5-s6-scratch",
+            "mode": "s5-sell4-pretransform-fused-b2",
+            "fp64_lanes": "8",
+            "packed_offdiag_bytes": "69421400",
+            "vector_stride_bytes": "64",
+            "fused_forward": "1",
+            "persistent_streaming": "1",
+            "offdiag_precision": "fp32"
+          }
+        },
+        "sme-p5-s6-inv-cache": {
+          "repeats": 15,
+          "iterations": 10,
+          "fallback_blocks": 23,
+          "checked_relative_residual_max": 2.1179533872343317e-07,
+          "oracle_max": {
+            "oracle_y": 6.6296415076492836e-09,
+            "oracle_dq": 7.794898111047944e-09,
+            "oracle_residual": 3.4695338945979296e-16
+          },
+          "median_ms": {
+            "prepare": 82.321031,
+            "single_sweep": 14.344213,
+            "sweep_update": 104.81882999999999,
+            "residual_norm": 31.82312,
+            "solve": 141.563817,
+            "total": 224.018366
+          },
+          "prepare_stage_median_ms": {
+            "plan": 1.7255399999999999,
+            "arena": 0.65218,
+            "inverse": 31.40475,
+            "index": 6.1571,
+            "transform": 38.842169999999996,
+            "validate": 3.52561
+          },
+          "prepare_memory": {
+            "arena_bytes": 132427776,
+            "offdiag_allocated_bytes": 69421952,
+            "inverse_bytes": 22555400,
+            "diagonal_norm_bytes": 902216,
+            "vector_bytes": 36088640,
+            "pack_scratch_bytes": 2979768,
+            "pack_reused_bytes": 2979768,
+            "solver_peak_requested_bytes": 133330392,
+            "precision_retries": 0
+          },
+          "layout": {
+            "backend": "sme-p5-s6-inv-cache",
+            "mode": "s5-sell4-pretransform-fused-b2",
+            "fp64_lanes": "8",
+            "packed_offdiag_bytes": "69421400",
+            "vector_stride_bytes": "64",
+            "fused_forward": "1",
+            "persistent_streaming": "1",
+            "offdiag_precision": "fp32"
+          }
+        },
+        "sme-p5-s6-factor": {
+          "repeats": 15,
+          "iterations": 10,
+          "fallback_blocks": 23,
+          "checked_relative_residual_max": 2.1179533872343317e-07,
+          "oracle_max": {
+            "oracle_y": 6.6296415076492836e-09,
+            "oracle_dq": 7.794898111047944e-09,
+            "oracle_residual": 3.4695338945979296e-16
+          },
+          "median_ms": {
+            "prepare": 83.824523,
+            "single_sweep": 14.337742,
+            "sweep_update": 105.72461,
+            "residual_norm": 31.90289,
+            "solve": 142.35107499999998,
+            "total": 226.25777200000002
+          },
+          "prepare_stage_median_ms": {
+            "plan": 1.7083199999999998,
+            "arena": 0.66248,
+            "inverse": 31.69728,
+            "index": 6.178649999999999,
+            "transform": 39.847049999999996,
+            "validate": 3.5349299999999997
+          },
+          "prepare_memory": {
+            "arena_bytes": 132427776,
+            "offdiag_allocated_bytes": 69421952,
+            "inverse_bytes": 22555400,
+            "diagonal_norm_bytes": 902216,
+            "vector_bytes": 36088640,
+            "pack_scratch_bytes": 2979768,
+            "pack_reused_bytes": 2979768,
+            "solver_peak_requested_bytes": 133330392,
+            "precision_retries": 0
+          },
+          "layout": {
+            "backend": "sme-p5-s6-factor",
+            "mode": "s5-sell4-pretransform-fused-b2",
+            "fp64_lanes": "8",
+            "packed_offdiag_bytes": "69421400",
+            "vector_stride_bytes": "64",
+            "fused_forward": "1",
+            "persistent_streaming": "1",
+            "offdiag_precision": "fp32"
+          }
+        },
+        "sme-p5-s6": {
+          "repeats": 15,
+          "iterations": 10,
+          "fallback_blocks": 23,
+          "checked_relative_residual_max": 2.1179533872343317e-07,
+          "oracle_max": {
+            "oracle_y": 6.6296415076492836e-09,
+            "oracle_dq": 7.794898111047944e-09,
+            "oracle_residual": 3.4695338945979296e-16
+          },
+          "median_ms": {
+            "prepare": 82.64013,
+            "single_sweep": 14.27985,
+            "sweep_update": 105.56177,
+            "residual_norm": 31.696759999999998,
+            "solve": 142.190235,
+            "total": 224.915911
+          },
+          "prepare_stage_median_ms": {
+            "plan": 1.71695,
+            "arena": 0.63428,
+            "inverse": 31.81092,
+            "index": 6.17618,
+            "transform": 38.718689999999995,
+            "validate": 3.5336399999999997
+          },
+          "prepare_memory": {
+            "arena_bytes": 132427776,
+            "offdiag_allocated_bytes": 69421952,
+            "inverse_bytes": 22555400,
+            "diagonal_norm_bytes": 902216,
+            "vector_bytes": 36088640,
+            "pack_scratch_bytes": 2979768,
+            "pack_reused_bytes": 2979768,
+            "solver_peak_requested_bytes": 133330392,
+            "precision_retries": 0
+          },
+          "layout": {
+            "backend": "sme-p5-s6",
+            "mode": "s5-sell4-pretransform-fused-b2",
+            "fp64_lanes": "8",
+            "packed_offdiag_bytes": "69421400",
+            "vector_stride_bytes": "64",
+            "fused_forward": "1",
+            "persistent_streaming": "1",
+            "offdiag_precision": "fp32"
+          }
+        }
+      },
+      "paired_vs_fixed": {
+        "sme-p5-s6-scratch_vs_fixed": {
+          "prepare_delta_ms": -1.8423409999999973,
+          "prepare_saved_pct": 2.1672110511917198,
+          "prepare_wins": 15,
+          "solve_delta_ms": -0.7917679999999983,
+          "total_delta_ms": -2.4247389999999536,
+          "total_saved_pct": 1.0666932930240125,
+          "total_wins": 15,
+          "repeats": 15
+        },
+        "sme-p5-s6-inv-cache_vs_fixed": {
+          "prepare_delta_ms": -2.6463919999999974,
+          "prepare_saved_pct": 3.1190722759142697,
+          "prepare_wins": 15,
+          "solve_delta_ms": -0.5105309999999808,
+          "total_delta_ms": -3.271388999999958,
+          "total_saved_pct": 1.43912191606691,
+          "total_wins": 15,
+          "repeats": 15
+        },
+        "sme-p5-s6-factor_vs_fixed": {
+          "prepare_delta_ms": -1.4633079999999965,
+          "prepare_saved_pct": 1.7146545058607798,
+          "prepare_wins": 15,
+          "solve_delta_ms": 0.06439400000002315,
+          "total_delta_ms": -1.1560509999999913,
+          "total_saved_pct": 0.5093962183247092,
+          "total_wins": 14,
+          "repeats": 15
+        },
+        "sme-p5-s6_vs_fixed": {
+          "prepare_delta_ms": -2.6158280000000005,
+          "prepare_saved_pct": 3.0651382120215342,
+          "prepare_wins": 15,
+          "solve_delta_ms": 0.15905899999998918,
+          "total_delta_ms": -2.6160270000000208,
+          "total_saved_pct": 1.1515379870215448,
+          "total_wins": 15,
+          "repeats": 15
+        }
+      }
+    },
+    "4338_confirm_core0": {
+      "core": 0,
+      "backends": {
+        "sme-p5-s6-fixed": {
+          "repeats": 42,
+          "iterations": 7,
+          "fallback_blocks": 0,
+          "checked_relative_residual_max": 3.153139353797632e-07,
+          "oracle_max": {
+            "oracle_y": 6.4515485135676865e-09,
+            "oracle_dq": 6.7549477082070815e-09,
+            "oracle_residual": 2.6528464838334647e-16
+          },
+          "median_ms": {
+            "prepare": 4.219672,
+            "single_sweep": 0.7682415,
+            "sweep_update": 1.82538,
+            "residual_norm": 0.650135,
+            "solve": 2.71169,
+            "total": 6.954683999999999
+          },
+          "prepare_stage_median_ms": {
+            "plan": 0.11337499999999999,
+            "arena": 0.13194,
+            "inverse": 1.47542,
+            "index": 0.439455,
+            "transform": 1.8041749999999999,
+            "validate": 0.14568499999999998
+          },
+          "prepare_memory": {
+            "arena_bytes": 4915200,
+            "offdiag_allocated_bytes": 2480576,
+            "inverse_bytes": 867600,
+            "diagonal_norm_bytes": 34704,
+            "vector_bytes": 1388160,
+            "pack_scratch_bytes": 105408,
+            "pack_reused_bytes": 0,
+            "solver_peak_requested_bytes": 5021008,
+            "precision_retries": 0
+          },
+          "layout": {
+            "backend": "sme-p5-s6-fixed",
+            "mode": "s5-sell4-pretransform-fused-b2",
+            "fp64_lanes": "8",
+            "packed_offdiag_bytes": "2480100",
+            "vector_stride_bytes": "64",
+            "fused_forward": "1",
+            "persistent_streaming": "1",
+            "offdiag_precision": "fp32"
+          }
+        },
+        "sme-p5-s6-scratch": {
+          "repeats": 42,
+          "iterations": 7,
+          "fallback_blocks": 0,
+          "checked_relative_residual_max": 3.153139353797632e-07,
+          "oracle_max": {
+            "oracle_y": 6.4515485135676865e-09,
+            "oracle_dq": 6.7549477082070815e-09,
+            "oracle_residual": 2.6528464838334647e-16
+          },
+          "median_ms": {
+            "prepare": 4.0514365,
+            "single_sweep": 0.6885669999999999,
+            "sweep_update": 1.799205,
+            "residual_norm": 0.663075,
+            "solve": 2.6746779999999997,
+            "total": 6.8089495
+          },
+          "prepare_stage_median_ms": {
+            "plan": 0.113315,
+            "arena": 0.137575,
+            "inverse": 1.46567,
+            "index": 0.36671499999999996,
+            "transform": 1.72358,
+            "validate": 0.14303
+          },
+          "prepare_memory": {
+            "arena_bytes": 4898816,
+            "offdiag_allocated_bytes": 2480576,
+            "inverse_bytes": 867600,
+            "diagonal_norm_bytes": 34704,
+            "vector_bytes": 1388160,
+            "pack_scratch_bytes": 105408,
+            "pack_reused_bytes": 105408,
+            "solver_peak_requested_bytes": 4933920,
+            "precision_retries": 0
+          },
+          "layout": {
+            "backend": "sme-p5-s6-scratch",
+            "mode": "s5-sell4-pretransform-fused-b2",
+            "fp64_lanes": "8",
+            "packed_offdiag_bytes": "2480100",
+            "vector_stride_bytes": "64",
+            "fused_forward": "1",
+            "persistent_streaming": "1",
+            "offdiag_precision": "fp32"
+          }
+        },
+        "sme-p5-s6-inv-cache": {
+          "repeats": 42,
+          "iterations": 7,
+          "fallback_blocks": 0,
+          "checked_relative_residual_max": 3.153139353797632e-07,
+          "oracle_max": {
+            "oracle_y": 6.4515485135676865e-09,
+            "oracle_dq": 6.7549477082070815e-09,
+            "oracle_residual": 2.6528464838334647e-16
+          },
+          "median_ms": {
+            "prepare": 3.78359,
+            "single_sweep": 0.673266,
+            "sweep_update": 1.7924849999999999,
+            "residual_norm": 0.66472,
+            "solve": 2.685313,
+            "total": 6.553059
+          },
+          "prepare_stage_median_ms": {
+            "plan": 0.10986499999999999,
+            "arena": 0.141125,
+            "inverse": 1.46563,
+            "index": 0.36729999999999996,
+            "transform": 1.5396999999999998,
+            "validate": 0.14257999999999998
+          },
+          "prepare_memory": {
+            "arena_bytes": 4898816,
+            "offdiag_allocated_bytes": 2480576,
+            "inverse_bytes": 867600,
+            "diagonal_norm_bytes": 34704,
+            "vector_bytes": 1388160,
+            "pack_scratch_bytes": 105408,
+            "pack_reused_bytes": 105408,
+            "solver_peak_requested_bytes": 4933920,
+            "precision_retries": 0
+          },
+          "layout": {
+            "backend": "sme-p5-s6-inv-cache",
+            "mode": "s5-sell4-pretransform-fused-b2",
+            "fp64_lanes": "8",
+            "packed_offdiag_bytes": "2480100",
+            "vector_stride_bytes": "64",
+            "fused_forward": "1",
+            "persistent_streaming": "1",
+            "offdiag_precision": "fp32"
+          }
+        }
+      },
+      "paired_vs_fixed": {
+        "sme-p5-s6-scratch_vs_fixed": {
+          "prepare_delta_ms": -0.25492150000000013,
+          "prepare_saved_pct": 5.801970205580598,
+          "prepare_wins": 29,
+          "solve_delta_ms": -0.01641650000000017,
+          "total_delta_ms": -0.2405895000000004,
+          "total_saved_pct": 3.3618043134421463,
+          "total_wins": 32,
+          "repeats": 42
+        },
+        "sme-p5-s6-inv-cache_vs_fixed": {
+          "prepare_delta_ms": -0.3469659999999998,
+          "prepare_saved_pct": 8.08641406788536,
+          "prepare_wins": 36,
+          "solve_delta_ms": -0.03387149999999972,
+          "total_delta_ms": -0.3644524999999996,
+          "total_saved_pct": 5.097247890610906,
+          "total_wins": 38,
+          "repeats": 42
+        }
+      }
+    },
+    "4338_confirm_core1": {
+      "core": 1,
+      "backends": {
+        "sme-p5-s6-fixed": {
+          "repeats": 30,
+          "iterations": 7,
+          "fallback_blocks": 0,
+          "checked_relative_residual_max": 3.153139353797632e-07,
+          "oracle_max": {
+            "oracle_y": 6.4515485135676865e-09,
+            "oracle_dq": 6.7549477082070815e-09,
+            "oracle_residual": 2.6528464838334647e-16
+          },
+          "median_ms": {
+            "prepare": 4.19459,
+            "single_sweep": 0.7697115,
+            "sweep_update": 1.8669099999999998,
+            "residual_norm": 0.6528649999999999,
+            "solve": 2.751388,
+            "total": 7.0137215
+          },
+          "prepare_stage_median_ms": {
+            "plan": 0.11728999999999999,
+            "arena": 0.13111,
+            "inverse": 1.4756399999999998,
+            "index": 0.43696999999999997,
+            "transform": 1.78325,
+            "validate": 0.14529499999999998
+          },
+          "prepare_memory": {
+            "arena_bytes": 4915200,
+            "offdiag_allocated_bytes": 2480576,
+            "inverse_bytes": 867600,
+            "diagonal_norm_bytes": 34704,
+            "vector_bytes": 1388160,
+            "pack_scratch_bytes": 105408,
+            "pack_reused_bytes": 0,
+            "solver_peak_requested_bytes": 5021008,
+            "precision_retries": 0
+          },
+          "layout": {
+            "backend": "sme-p5-s6-fixed",
+            "mode": "s5-sell4-pretransform-fused-b2",
+            "fp64_lanes": "8",
+            "packed_offdiag_bytes": "2480100",
+            "vector_stride_bytes": "64",
+            "fused_forward": "1",
+            "persistent_streaming": "1",
+            "offdiag_precision": "fp32"
+          }
+        },
+        "sme-p5-s6-scratch": {
+          "repeats": 30,
+          "iterations": 7,
+          "fallback_blocks": 0,
+          "checked_relative_residual_max": 3.153139353797632e-07,
+          "oracle_max": {
+            "oracle_y": 6.4515485135676865e-09,
+            "oracle_dq": 6.7549477082070815e-09,
+            "oracle_residual": 2.6528464838334647e-16
+          },
+          "median_ms": {
+            "prepare": 3.9772074999999996,
+            "single_sweep": 0.710003,
+            "sweep_update": 1.8687099999999999,
+            "residual_norm": 0.6625,
+            "solve": 2.6730275,
+            "total": 6.753985500000001
+          },
+          "prepare_stage_median_ms": {
+            "plan": 0.11068499999999999,
+            "arena": 0.138215,
+            "inverse": 1.47516,
+            "index": 0.364815,
+            "transform": 1.60794,
+            "validate": 0.14279999999999998
+          },
+          "prepare_memory": {
+            "arena_bytes": 4898816,
+            "offdiag_allocated_bytes": 2480576,
+            "inverse_bytes": 867600,
+            "diagonal_norm_bytes": 34704,
+            "vector_bytes": 1388160,
+            "pack_scratch_bytes": 105408,
+            "pack_reused_bytes": 105408,
+            "solver_peak_requested_bytes": 4933920,
+            "precision_retries": 0
+          },
+          "layout": {
+            "backend": "sme-p5-s6-scratch",
+            "mode": "s5-sell4-pretransform-fused-b2",
+            "fp64_lanes": "8",
+            "packed_offdiag_bytes": "2480100",
+            "vector_stride_bytes": "64",
+            "fused_forward": "1",
+            "persistent_streaming": "1",
+            "offdiag_precision": "fp32"
+          }
+        },
+        "sme-p5-s6-inv-cache": {
+          "repeats": 30,
+          "iterations": 7,
+          "fallback_blocks": 0,
+          "checked_relative_residual_max": 3.153139353797632e-07,
+          "oracle_max": {
+            "oracle_y": 6.4515485135676865e-09,
+            "oracle_dq": 6.7549477082070815e-09,
+            "oracle_residual": 2.6528464838334647e-16
+          },
+          "median_ms": {
+            "prepare": 3.9881375000000006,
+            "single_sweep": 0.6726105000000001,
+            "sweep_update": 1.8013249999999998,
+            "residual_norm": 0.658185,
+            "solve": 2.6752529999999997,
+            "total": 6.7454605
+          },
+          "prepare_stage_median_ms": {
+            "plan": 0.11619,
+            "arena": 0.139115,
+            "inverse": 1.4743499999999998,
+            "index": 0.36344499999999996,
+            "transform": 1.6501599999999998,
+            "validate": 0.14351
+          },
+          "prepare_memory": {
+            "arena_bytes": 4898816,
+            "offdiag_allocated_bytes": 2480576,
+            "inverse_bytes": 867600,
+            "diagonal_norm_bytes": 34704,
+            "vector_bytes": 1388160,
+            "pack_scratch_bytes": 105408,
+            "pack_reused_bytes": 105408,
+            "solver_peak_requested_bytes": 4933920,
+            "precision_retries": 0
+          },
+          "layout": {
+            "backend": "sme-p5-s6-inv-cache",
+            "mode": "s5-sell4-pretransform-fused-b2",
+            "fp64_lanes": "8",
+            "packed_offdiag_bytes": "2480100",
+            "vector_stride_bytes": "64",
+            "fused_forward": "1",
+            "persistent_streaming": "1",
+            "offdiag_precision": "fp32"
+          }
+        }
+      },
+      "paired_vs_fixed": {
+        "sme-p5-s6-scratch_vs_fixed": {
+          "prepare_delta_ms": -0.1647599999999999,
+          "prepare_saved_pct": 3.9704877490353008,
+          "prepare_wins": 21,
+          "solve_delta_ms": -0.1137270000000001,
+          "total_delta_ms": -0.21182299999999987,
+          "total_saved_pct": 3.0660617455351815,
+          "total_wins": 23,
+          "repeats": 30
+        },
+        "sme-p5-s6-inv-cache_vs_fixed": {
+          "prepare_delta_ms": -0.28774699999999986,
+          "prepare_saved_pct": 7.1605327562961225,
+          "prepare_wins": 21,
+          "solve_delta_ms": -0.042387000000000064,
+          "total_delta_ms": -0.3050879999999998,
+          "total_saved_pct": 4.337046351224311,
+          "total_wins": 22,
+          "repeats": 30
+        }
+      }
+    }
+  },
+  "gem5_variants": {
+    "o3-4338-sme-p5-s6-fixed": {
+      "cpu": "o3",
+      "prepare_ms": 2.4231755,
+      "solve_ms": 2.3002135,
+      "total_ms": 4.723389,
+      "iterations": 7,
+      "checked_relative_residual": 3.153139353797632e-07,
+      "first_relative_residual": null,
+      "sme_svl_bits": null,
+      "prepare_memory": {
+        "arena_bytes": 4915200,
+        "offdiag_allocated_bytes": 2480576,
+        "inverse_bytes": 867600,
+        "diagonal_norm_bytes": 34704,
+        "vector_bytes": 1388160,
+        "pack_scratch_bytes": 105408,
+        "pack_reused_bytes": 0,
+        "solver_peak_requested_bytes": 5021008,
+        "precision_retries": 0
+      },
+      "guest_sha256": "2890dd8e75f3b00453103ed5f09247375dfac6b4d9d1e74382a48894dafc8c7d"
+    },
+    "o3-4338-sme-p5-s6-scratch": {
+      "cpu": "o3",
+      "prepare_ms": 2.4901695,
+      "solve_ms": 2.2962485,
+      "total_ms": 4.786417999999999,
+      "iterations": 7,
+      "checked_relative_residual": 3.153139353797632e-07,
+      "first_relative_residual": null,
+      "sme_svl_bits": null,
+      "prepare_memory": {
+        "arena_bytes": 4898816,
+        "offdiag_allocated_bytes": 2480576,
+        "inverse_bytes": 867600,
+        "diagonal_norm_bytes": 34704,
+        "vector_bytes": 1388160,
+        "pack_scratch_bytes": 105408,
+        "pack_reused_bytes": 105408,
+        "solver_peak_requested_bytes": 4933920,
+        "precision_retries": 0
+      },
+      "guest_sha256": "cef775f2be1636bb877aa25f83588469ed942a5e75993486c09c392d44976c3c"
+    },
+    "o3-4338-sme-p5-s6": {
+      "cpu": "o3",
+      "prepare_ms": 2.506787,
+      "solve_ms": 2.2982645,
+      "total_ms": 4.8050515,
+      "iterations": 7,
+      "checked_relative_residual": 3.153139353797632e-07,
+      "first_relative_residual": null,
+      "sme_svl_bits": null,
+      "prepare_memory": {
+        "arena_bytes": 4898816,
+        "offdiag_allocated_bytes": 2480576,
+        "inverse_bytes": 867600,
+        "diagonal_norm_bytes": 34704,
+        "vector_bytes": 1388160,
+        "pack_scratch_bytes": 105408,
+        "pack_reused_bytes": 105408,
+        "solver_peak_requested_bytes": 4933920,
+        "precision_retries": 0
+      },
+      "guest_sha256": "0047182242a9e79d437d710a785d29083c21d5393f35b2920165508fed633db9"
+    },
+    "o3-4338-sme-p5-s6-factor": {
+      "cpu": "o3",
+      "prepare_ms": 2.3699905,
+      "solve_ms": 2.296476,
+      "total_ms": 4.6664665,
+      "iterations": 7,
+      "checked_relative_residual": 3.153139353797632e-07,
+      "first_relative_residual": null,
+      "sme_svl_bits": null,
+      "prepare_memory": {
+        "arena_bytes": 4898816,
+        "offdiag_allocated_bytes": 2480576,
+        "inverse_bytes": 867600,
+        "diagonal_norm_bytes": 34704,
+        "vector_bytes": 1388160,
+        "pack_scratch_bytes": 105408,
+        "pack_reused_bytes": 105408,
+        "solver_peak_requested_bytes": 4933920,
+        "precision_retries": 0
+      },
+      "guest_sha256": "67b3d8273d8bb4b0f584f6441d76896a5295bf504fba8974c6a8f3f12319fd0f"
+    },
+    "atomic-4338-sme-p5-s6-fixed": {
+      "cpu": "atomic",
+      "prepare_ms": 7.2607185,
+      "solve_ms": 13.3764705,
+      "total_ms": 20.637189,
+      "iterations": 7,
+      "checked_relative_residual": 3.153139353797632e-07,
+      "first_relative_residual": null,
+      "sme_svl_bits": null,
+      "prepare_memory": {
+        "arena_bytes": 4915200,
+        "offdiag_allocated_bytes": 2480576,
+        "inverse_bytes": 867600,
+        "diagonal_norm_bytes": 34704,
+        "vector_bytes": 1388160,
+        "pack_scratch_bytes": 105408,
+        "pack_reused_bytes": 0,
+        "solver_peak_requested_bytes": 5021008,
+        "precision_retries": 0
+      },
+      "guest_sha256": "2890dd8e75f3b00453103ed5f09247375dfac6b4d9d1e74382a48894dafc8c7d"
+    },
+    "atomic-4338-sme-p5-s6-scratch": {
+      "cpu": "atomic",
+      "prepare_ms": 7.2867295,
+      "solve_ms": 13.3750615,
+      "total_ms": 20.661791,
+      "iterations": 7,
+      "checked_relative_residual": 3.153139353797632e-07,
+      "first_relative_residual": null,
+      "sme_svl_bits": null,
+      "prepare_memory": {
+        "arena_bytes": 4898816,
+        "offdiag_allocated_bytes": 2480576,
+        "inverse_bytes": 867600,
+        "diagonal_norm_bytes": 34704,
+        "vector_bytes": 1388160,
+        "pack_scratch_bytes": 105408,
+        "pack_reused_bytes": 105408,
+        "solver_peak_requested_bytes": 4933920,
+        "precision_retries": 0
+      },
+      "guest_sha256": "cef775f2be1636bb877aa25f83588469ed942a5e75993486c09c392d44976c3c"
+    },
+    "atomic-4338-sme-p5-s6": {
+      "cpu": "atomic",
+      "prepare_ms": 7.1731405,
+      "solve_ms": 13.3761705,
+      "total_ms": 20.549311,
+      "iterations": 7,
+      "checked_relative_residual": 3.153139353797632e-07,
+      "first_relative_residual": null,
+      "sme_svl_bits": null,
+      "prepare_memory": {
+        "arena_bytes": 4898816,
+        "offdiag_allocated_bytes": 2480576,
+        "inverse_bytes": 867600,
+        "diagonal_norm_bytes": 34704,
+        "vector_bytes": 1388160,
+        "pack_scratch_bytes": 105408,
+        "pack_reused_bytes": 105408,
+        "solver_peak_requested_bytes": 4933920,
+        "precision_retries": 0
+      },
+      "guest_sha256": "0047182242a9e79d437d710a785d29083c21d5393f35b2920165508fed633db9"
+    },
+    "atomic-4338-sme-p5-s6-factor": {
+      "cpu": "atomic",
+      "prepare_ms": 7.179142,
+      "solve_ms": 13.3747725,
+      "total_ms": 20.5539145,
+      "iterations": 7,
+      "checked_relative_residual": 3.153139353797632e-07,
+      "first_relative_residual": null,
+      "sme_svl_bits": null,
+      "prepare_memory": {
+        "arena_bytes": 4898816,
+        "offdiag_allocated_bytes": 2480576,
+        "inverse_bytes": 867600,
+        "diagonal_norm_bytes": 34704,
+        "vector_bytes": 1388160,
+        "pack_scratch_bytes": 105408,
+        "pack_reused_bytes": 105408,
+        "solver_peak_requested_bytes": 4933920,
+        "precision_retries": 0
+      },
+      "guest_sha256": "67b3d8273d8bb4b0f584f6441d76896a5295bf504fba8974c6a8f3f12319fd0f"
+    },
+    "atomic-112777-sme-p5-s6-fixed": {
+      "cpu": "atomic",
+      "prepare_ms": 416.0205725,
+      "solve_ms": 1711.5284905,
+      "total_ms": 2127.549063,
+      "iterations": 10,
+      "checked_relative_residual": 2.1179533872343317e-07,
+      "first_relative_residual": null,
+      "sme_svl_bits": null,
+      "prepare_memory": {
+        "arena_bytes": 132878336,
+        "offdiag_allocated_bytes": 69421952,
+        "inverse_bytes": 22555400,
+        "diagonal_norm_bytes": 902216,
+        "vector_bytes": 36088640,
+        "pack_scratch_bytes": 2979768,
+        "pack_reused_bytes": 0,
+        "solver_peak_requested_bytes": 135858504,
+        "precision_retries": 0
+      },
+      "guest_sha256": "2890dd8e75f3b00453103ed5f09247375dfac6b4d9d1e74382a48894dafc8c7d"
+    },
+    "atomic-112777-sme-p5-s6-scratch": {
+      "cpu": "atomic",
+      "prepare_ms": 416.021336,
+      "solve_ms": 1711.8105995,
+      "total_ms": 2127.8319355000003,
+      "iterations": 10,
+      "checked_relative_residual": 2.1179533872343317e-07,
+      "first_relative_residual": null,
+      "sme_svl_bits": null,
+      "prepare_memory": {
+        "arena_bytes": 132427776,
+        "offdiag_allocated_bytes": 69421952,
+        "inverse_bytes": 22555400,
+        "diagonal_norm_bytes": 902216,
+        "vector_bytes": 36088640,
+        "pack_scratch_bytes": 2979768,
+        "pack_reused_bytes": 2979768,
+        "solver_peak_requested_bytes": 133330392,
+        "precision_retries": 0
+      },
+      "guest_sha256": "cef775f2be1636bb877aa25f83588469ed942a5e75993486c09c392d44976c3c"
+    },
+    "atomic-112777-sme-p5-s6": {
+      "cpu": "atomic",
+      "prepare_ms": 412.729134,
+      "solve_ms": 1711.8210265,
+      "total_ms": 2124.5501605,
+      "iterations": 10,
+      "checked_relative_residual": 2.1179533872343317e-07,
+      "first_relative_residual": null,
+      "sme_svl_bits": null,
+      "prepare_memory": {
+        "arena_bytes": 132427776,
+        "offdiag_allocated_bytes": 69421952,
+        "inverse_bytes": 22555400,
+        "diagonal_norm_bytes": 902216,
+        "vector_bytes": 36088640,
+        "pack_scratch_bytes": 2979768,
+        "pack_reused_bytes": 2979768,
+        "solver_peak_requested_bytes": 133330392,
+        "precision_retries": 0
+      },
+      "guest_sha256": "0047182242a9e79d437d710a785d29083c21d5393f35b2920165508fed633db9"
+    },
+    "atomic-112777-sme-p5-s6-factor": {
+      "cpu": "atomic",
+      "prepare_ms": 413.2674675,
+      "solve_ms": 1711.8198405,
+      "total_ms": 2125.087308,
+      "iterations": 10,
+      "checked_relative_residual": 2.1179533872343317e-07,
+      "first_relative_residual": null,
+      "sme_svl_bits": null,
+      "prepare_memory": {
+        "arena_bytes": 132427776,
+        "offdiag_allocated_bytes": 69421952,
+        "inverse_bytes": 22555400,
+        "diagonal_norm_bytes": 902216,
+        "vector_bytes": 36088640,
+        "pack_scratch_bytes": 2979768,
+        "pack_reused_bytes": 2979768,
+        "solver_peak_requested_bytes": 133330392,
+        "precision_retries": 0
+      },
+      "guest_sha256": "67b3d8273d8bb4b0f584f6441d76896a5295bf504fba8974c6a8f3f12319fd0f"
+    }
+  },
+  "gem5_combined_control": {
+    "o3-4338-sme-p5-s6": {
+      "cpu": "o3",
+      "prepare_ms": 2.376196,
+      "solve_ms": 2.2959355,
+      "total_ms": 4.672131500000001,
+      "iterations": 7,
+      "checked_relative_residual": 3.153139353797632e-07,
+      "first_relative_residual": 0.19253457556253334,
+      "sme_svl_bits": null,
+      "prepare_memory": {
+        "arena_bytes": 4898816,
+        "offdiag_allocated_bytes": 2480576,
+        "inverse_bytes": 867600,
+        "diagonal_norm_bytes": 34704,
+        "vector_bytes": 1388160,
+        "pack_scratch_bytes": 105408,
+        "pack_reused_bytes": 105408,
+        "solver_peak_requested_bytes": 4933920,
+        "precision_retries": 0
+      },
+      "guest_sha256": "70bcda9630c8e81564e70e7409e91b1c456eb975fe0e208bc0329bd9e312304f"
+    },
+    "atomic-4338-sme-p5-s6": {
+      "cpu": "atomic",
+      "prepare_ms": 7.065547,
+      "solve_ms": 13.3758815,
+      "total_ms": 20.4414285,
+      "iterations": 7,
+      "checked_relative_residual": 3.153139353797632e-07,
+      "first_relative_residual": 0.19253457556253334,
+      "sme_svl_bits": null,
+      "prepare_memory": {
+        "arena_bytes": 4898816,
+        "offdiag_allocated_bytes": 2480576,
+        "inverse_bytes": 867600,
+        "diagonal_norm_bytes": 34704,
+        "vector_bytes": 1388160,
+        "pack_scratch_bytes": 105408,
+        "pack_reused_bytes": 105408,
+        "solver_peak_requested_bytes": 4933920,
+        "precision_retries": 0
+      },
+      "guest_sha256": "70bcda9630c8e81564e70e7409e91b1c456eb975fe0e208bc0329bd9e312304f"
+    },
+    "atomic-112777-sme-p5-s6": {
+      "cpu": "atomic",
+      "prepare_ms": 409.9754325,
+      "solve_ms": 1711.8198405,
+      "total_ms": 2121.795273,
+      "iterations": 10,
+      "checked_relative_residual": 2.1179533872343317e-07,
+      "first_relative_residual": 0.36083110695989057,
+      "sme_svl_bits": null,
+      "prepare_memory": {
+        "arena_bytes": 132427776,
+        "offdiag_allocated_bytes": 69421952,
+        "inverse_bytes": 22555400,
+        "diagonal_norm_bytes": 902216,
+        "vector_bytes": 36088640,
+        "pack_scratch_bytes": 2979768,
+        "pack_reused_bytes": 2979768,
+        "solver_peak_requested_bytes": 133330392,
+        "precision_retries": 0
+      },
+      "guest_sha256": "70bcda9630c8e81564e70e7409e91b1c456eb975fe0e208bc0329bd9e312304f"
+    }
+  },
+  "gem5_vector_length_checks": {
+    "atomic-4338-sme-p3-s3-svl1024": {
+      "cpu": "atomic",
+      "prepare_ms": 9.176886,
+      "solve_ms": 20.0843885,
+      "total_ms": 29.2612745,
+      "iterations": 7,
+      "checked_relative_residual": 3.142935020294311e-07,
+      "first_relative_residual": 0.0781839130748372,
+      "sme_svl_bits": 1024,
+      "prepare_memory": null,
+      "guest_sha256": "5842237e6a280b4f2f57186ece77eec1b29c0deab078e038c99a977095ac2ae3"
+    },
+    "atomic-4338-sme-p3-s4-svl1024": {
+      "cpu": "atomic",
+      "prepare_ms": 9.490632,
+      "solve_ms": 17.143581,
+      "total_ms": 26.634213000000003,
+      "iterations": 7,
+      "checked_relative_residual": 3.142935020267022e-07,
+      "first_relative_residual": 0.19253457600949286,
+      "sme_svl_bits": 1024,
+      "prepare_memory": null,
+      "guest_sha256": "c51b1bca06b2aa84536bc921deadb8a6ebead97dbc2a46c2ff78f56432a9986a"
+    },
+    "atomic-4338-sme-p5-s6-svl1024": {
+      "cpu": "atomic",
+      "prepare_ms": 7.065547,
+      "solve_ms": 13.3758815,
+      "total_ms": 20.4414285,
+      "iterations": 7,
+      "checked_relative_residual": 3.153139353797632e-07,
+      "first_relative_residual": 0.19253457556253334,
+      "sme_svl_bits": 1024,
+      "prepare_memory": {
+        "arena_bytes": 4898816,
+        "offdiag_allocated_bytes": 2480576,
+        "inverse_bytes": 867600,
+        "diagonal_norm_bytes": 34704,
+        "vector_bytes": 1388160,
+        "pack_scratch_bytes": 105408,
+        "pack_reused_bytes": 105408,
+        "solver_peak_requested_bytes": 4933920,
+        "precision_retries": 0
+      },
+      "guest_sha256": "70bcda9630c8e81564e70e7409e91b1c456eb975fe0e208bc0329bd9e312304f"
+    },
+    "atomic-smoke-sme-p3-s3-svl1024": {
+      "cpu": "atomic",
+      "prepare_ms": 0.011796,
+      "solve_ms": 0.0086605,
+      "total_ms": 0.0204565,
+      "iterations": 6,
+      "checked_relative_residual": 1.3514763899985886e-07,
+      "first_relative_residual": 0.0352773273173253,
+      "sme_svl_bits": 1024,
+      "prepare_memory": null,
+      "guest_sha256": "5842237e6a280b4f2f57186ece77eec1b29c0deab078e038c99a977095ac2ae3"
+    },
+    "atomic-smoke-sme-p3-s3-svl2048": {
+      "cpu": "atomic",
+      "prepare_ms": 0.011796,
+      "solve_ms": 0.0086605,
+      "total_ms": 0.0204565,
+      "iterations": 6,
+      "checked_relative_residual": 1.3514763899985886e-07,
+      "first_relative_residual": 0.0352773273173253,
+      "sme_svl_bits": 2048,
+      "prepare_memory": null,
+      "guest_sha256": "5842237e6a280b4f2f57186ece77eec1b29c0deab078e038c99a977095ac2ae3"
+    },
+    "atomic-smoke-sme-p3-s3-svl512": {
+      "cpu": "atomic",
+      "prepare_ms": 0.011796,
+      "solve_ms": 0.0086605,
+      "total_ms": 0.0204565,
+      "iterations": 6,
+      "checked_relative_residual": 1.3514763899985886e-07,
+      "first_relative_residual": 0.0352773273173253,
+      "sme_svl_bits": 512,
+      "prepare_memory": null,
+      "guest_sha256": "5842237e6a280b4f2f57186ece77eec1b29c0deab078e038c99a977095ac2ae3"
+    },
+    "atomic-smoke-sme-p3-s4-svl1024": {
+      "cpu": "atomic",
+      "prepare_ms": 0.0126345,
+      "solve_ms": 0.0078175,
+      "total_ms": 0.020451999999999998,
+      "iterations": 6,
+      "checked_relative_residual": 1.3514763899985886e-07,
+      "first_relative_residual": 0.07888250194604968,
+      "sme_svl_bits": 1024,
+      "prepare_memory": null,
+      "guest_sha256": "c51b1bca06b2aa84536bc921deadb8a6ebead97dbc2a46c2ff78f56432a9986a"
+    },
+    "atomic-smoke-sme-p3-s4-svl2048": {
+      "cpu": "atomic",
+      "prepare_ms": 0.0126345,
+      "solve_ms": 0.0078175,
+      "total_ms": 0.020451999999999998,
+      "iterations": 6,
+      "checked_relative_residual": 1.3514763899985886e-07,
+      "first_relative_residual": 0.07888250194604968,
+      "sme_svl_bits": 2048,
+      "prepare_memory": null,
+      "guest_sha256": "c51b1bca06b2aa84536bc921deadb8a6ebead97dbc2a46c2ff78f56432a9986a"
+    },
+    "atomic-smoke-sme-p3-s4-svl512": {
+      "cpu": "atomic",
+      "prepare_ms": 0.0126345,
+      "solve_ms": 0.0078175,
+      "total_ms": 0.020451999999999998,
+      "iterations": 6,
+      "checked_relative_residual": 1.3514763899985886e-07,
+      "first_relative_residual": 0.07888250194604968,
+      "sme_svl_bits": 512,
+      "prepare_memory": null,
+      "guest_sha256": "c51b1bca06b2aa84536bc921deadb8a6ebead97dbc2a46c2ff78f56432a9986a"
+    },
+    "atomic-smoke-sme-p4-s5-svl1024": {
+      "cpu": "atomic",
+      "prepare_ms": 0.024843,
+      "solve_ms": 0.0079,
+      "total_ms": 0.032743,
+      "iterations": 6,
+      "checked_relative_residual": 1.3514763899985886e-07,
+      "first_relative_residual": 0.07888250194604968,
+      "sme_svl_bits": 1024,
+      "prepare_memory": null,
+      "guest_sha256": "25befcbe201f95eab182f66f6afeb69d421ac95d10b183e16cefc451cddca253"
+    },
+    "atomic-smoke-sme-p4-s5-svl2048": {
+      "cpu": "atomic",
+      "prepare_ms": 0.024843,
+      "solve_ms": 0.0079,
+      "total_ms": 0.032743,
+      "iterations": 6,
+      "checked_relative_residual": 1.3514763899985886e-07,
+      "first_relative_residual": 0.07888250194604968,
+      "sme_svl_bits": 2048,
+      "prepare_memory": null,
+      "guest_sha256": "25befcbe201f95eab182f66f6afeb69d421ac95d10b183e16cefc451cddca253"
+    },
+    "atomic-smoke-sme-p4-s5-svl512": {
+      "cpu": "atomic",
+      "prepare_ms": 0.024843,
+      "solve_ms": 0.0079,
+      "total_ms": 0.032743,
+      "iterations": 6,
+      "checked_relative_residual": 1.3514763899985886e-07,
+      "first_relative_residual": 0.07888250194604968,
+      "sme_svl_bits": 512,
+      "prepare_memory": null,
+      "guest_sha256": "25befcbe201f95eab182f66f6afeb69d421ac95d10b183e16cefc451cddca253"
+    },
+    "atomic-smoke-sme-p5-s6-svl1024": {
+      "cpu": "atomic",
+      "prepare_ms": 0.0237985,
+      "solve_ms": 0.008195,
+      "total_ms": 0.0319935,
+      "iterations": 6,
+      "checked_relative_residual": 1.3514763904744782e-07,
+      "first_relative_residual": 0.07888250194603112,
+      "sme_svl_bits": 1024,
+      "prepare_memory": {
+        "arena_bytes": 4096,
+        "offdiag_allocated_bytes": 896,
+        "inverse_bytes": 800,
+        "diagonal_norm_bytes": 32,
+        "vector_bytes": 1280,
+        "pack_scratch_bytes": 40,
+        "pack_reused_bytes": 40,
+        "solver_peak_requested_bytes": 4528,
+        "precision_retries": 0
+      },
+      "guest_sha256": "70bcda9630c8e81564e70e7409e91b1c456eb975fe0e208bc0329bd9e312304f"
+    },
+    "atomic-smoke-sme-p5-s6-svl2048": {
+      "cpu": "atomic",
+      "prepare_ms": 0.0237985,
+      "solve_ms": 0.008195,
+      "total_ms": 0.0319935,
+      "iterations": 6,
+      "checked_relative_residual": 1.3514763904744782e-07,
+      "first_relative_residual": 0.07888250194603112,
+      "sme_svl_bits": 2048,
+      "prepare_memory": {
+        "arena_bytes": 4096,
+        "offdiag_allocated_bytes": 896,
+        "inverse_bytes": 800,
+        "diagonal_norm_bytes": 32,
+        "vector_bytes": 1280,
+        "pack_scratch_bytes": 40,
+        "pack_reused_bytes": 40,
+        "solver_peak_requested_bytes": 4528,
+        "precision_retries": 0
+      },
+      "guest_sha256": "70bcda9630c8e81564e70e7409e91b1c456eb975fe0e208bc0329bd9e312304f"
+    },
+    "atomic-smoke-sme-p5-s6-svl512": {
+      "cpu": "atomic",
+      "prepare_ms": 0.0237985,
+      "solve_ms": 0.008195,
+      "total_ms": 0.0319935,
+      "iterations": 6,
+      "checked_relative_residual": 1.3514763904744782e-07,
+      "first_relative_residual": 0.07888250194603112,
+      "sme_svl_bits": 512,
+      "prepare_memory": {
+        "arena_bytes": 4096,
+        "offdiag_allocated_bytes": 896,
+        "inverse_bytes": 800,
+        "diagonal_norm_bytes": 32,
+        "vector_bytes": 1280,
+        "pack_scratch_bytes": 40,
+        "pack_reused_bytes": 40,
+        "solver_peak_requested_bytes": 4528,
+        "precision_retries": 0
+      },
+      "guest_sha256": "70bcda9630c8e81564e70e7409e91b1c456eb975fe0e208bc0329bd9e312304f"
+    }
+  },
+  "gem5_selected_vl_4338": {
+    "atomic-4338-sme-p5-s6-svl1024": {
+      "cpu": "atomic",
+      "prepare_ms": 7.1730845,
+      "solve_ms": 13.3745255,
+      "total_ms": 20.54761,
+      "iterations": 7,
+      "checked_relative_residual": 3.153139353797632e-07,
+      "first_relative_residual": 0.19253457556253334,
+      "sme_svl_bits": 1024,
+      "prepare_memory": {
+        "arena_bytes": 4898816,
+        "offdiag_allocated_bytes": 2480576,
+        "inverse_bytes": 867600,
+        "diagonal_norm_bytes": 34704,
+        "vector_bytes": 1388160,
+        "pack_scratch_bytes": 105408,
+        "pack_reused_bytes": 105408,
+        "solver_peak_requested_bytes": 4933920,
+        "precision_retries": 0
+      },
+      "guest_sha256": "9edc08d9dcf8d0c5075ea8bde3683824ce84e300ea46b44da8fff41bc8b40409"
+    },
+    "atomic-4338-sme-p5-s6-svl2048": {
+      "cpu": "atomic",
+      "prepare_ms": 7.1730845,
+      "solve_ms": 13.3745255,
+      "total_ms": 20.54761,
+      "iterations": 7,
+      "checked_relative_residual": 3.153139353797632e-07,
+      "first_relative_residual": 0.19253457556253334,
+      "sme_svl_bits": 2048,
+      "prepare_memory": {
+        "arena_bytes": 4898816,
+        "offdiag_allocated_bytes": 2480576,
+        "inverse_bytes": 867600,
+        "diagonal_norm_bytes": 34704,
+        "vector_bytes": 1388160,
+        "pack_scratch_bytes": 105408,
+        "pack_reused_bytes": 105408,
+        "solver_peak_requested_bytes": 4933920,
+        "precision_retries": 0
+      },
+      "guest_sha256": "9edc08d9dcf8d0c5075ea8bde3683824ce84e300ea46b44da8fff41bc8b40409"
+    }
+  }
+}

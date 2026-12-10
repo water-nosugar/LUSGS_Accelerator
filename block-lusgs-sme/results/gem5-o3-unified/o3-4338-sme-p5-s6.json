@@ -1,0 +1,37 @@
+{
+  "cpu": "o3",
+  "profile": "kp920-72f8-aligned",
+  "roi_ms": {
+    "prepare": 2.5158475,
+    "single_sweep": 0.421964,
+    "solve": 2.2977385,
+    "total": 4.813586
+  },
+  "phase_ms": null,
+  "iterations": 7,
+  "prepare_memory": {
+    "arena_bytes": 4898816,
+    "offdiag_allocated_bytes": 2480576,
+    "inverse_bytes": 867600,
+    "diagonal_norm_bytes": 34704,
+    "vector_bytes": 1388160,
+    "pack_scratch_bytes": 105408,
+    "pack_reused_bytes": 105408,
+    "solver_peak_requested_bytes": 4933920,
+    "precision_retries": 0
+  },
+  "sme_svl_bits": null,
+  "first_relative_residual": 0.19253457556253334,
+  "checked_relative_residual": 3.153139353797632e-07,
+  "oracle": {
+    "y": 6.4515485135676865e-09,
+    "dq": 6.7549477082070815e-09,
+    "residual": 2.6528464838334647e-16
+  },
+  "hashes": {
+    "simulator": "494e75b4dfbb1590da3b3fbdae12c979452016a9523f27bd96fb482f854f7d22",
+    "guest": "0047182242a9e79d437d710a785d29083c21d5393f35b2920165508fed633db9",
+    "payload": "458b5fc04ee0eb877920cd97bbf0cf233af189cdfa7f34d60192f02b814502c6",
+    "snapshot": "1c5d2a7ec9374bcebe12e5b540f47ddc0db2b5e3489208ac1b39908e9140e27e"
+  }
+}

@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--font-sans, system-ui, sans-serif); color: var(--foreground); }
+  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+  .kpi { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius, 8px); padding: 10px 12px; }
+  .kpi .lbl { font-size: 10.5px; color: var(--muted-foreground); }
+  .kpi .val { font-size: 17px; font-weight: 800; color: var(--foreground); margin: 3px 0 2px; }
+  .kpi .det { font-size: 10.5px; color: var(--muted-foreground); line-height: 1.3; }
+  .box { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius, 8px); padding: 14px 16px; margin-bottom: 12px; }
+  .note { font-size: 11px; color: var(--muted-foreground); line-height: 1.45; padding: 2px 2px 0; }
+</style>
+</head>
+<body>
+  <div class="kpis">
+    <div class="kpi">
+      <div class="lbl">显式求逆 D⁻¹ 净贡献</div>
+      <div class="val">1.03–1.05×</div>
+      <div class="det">vs Prep8；vs 原始 SME-A 1.09–1.11×</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">真机极致 S6 vs SME-A</div>
+      <div class="val">1.88× / 1.85×</div>
+      <div class="det">4,338: 6.61 ms · 112k: 223.3 ms</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">真机极致 S6 vs SVE-A</div>
+      <div class="val">1.46× / 1.59×</div>
+      <div class="det">Solve 达 2.44× / 2.04×</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">224 KiB V42-Unified-0KB</div>
+      <div class="val">7.83× / 5.80×</div>
+      <div class="det">O3 vs SME-A；领先 O3 S6 4.13× / 3.55×</div>
+    </div>
+  </div>
+  <div class="box"><svg viewBox="0 0 712 458" width="100%" height="458" xmlns="http://www.w3.org/2000/svg" style="display:block;font-family:var(--font-sans,system-ui,sans-serif);">
+<text x="0" y="16" font-size="13.5" font-weight="700" fill="var(--foreground,#0f172a)">4,338 单元端到端耗时（Prepare + Solve，括号为相对 sme-a 端到端加速比）</text>
+<rect x="0" y="26" width="10" height="10" rx="2" fill="var(--chart-1,#2563eb)"/>
+<text x="14" y="35" font-size="10.5" fill="var(--muted-foreground,#64748b)">KP920 Prep</text>
+<rect x="93.0" y="26" width="10" height="10" rx="2" fill="color-mix(in srgb, var(--chart-1,#2563eb) 52%, transparent)"/>
+<text x="107.0" y="35" font-size="10.5" fill="var(--muted-foreground,#64748b)">KP920 Solve</text>
+<rect x="192.5" y="26" width="10" height="10" rx="2" fill="var(--chart-2,#d97706)"/>
+<text x="206.5" y="35" font-size="10.5" fill="var(--muted-foreground,#64748b)">gem5 O3 Prep</text>
+<rect x="298.5" y="26" width="10" height="10" rx="2" fill="color-mix(in srgb, var(--chart-2,#d97706) 52%, transparent)"/>
+<text x="312.5" y="35" font-size="10.5" fill="var(--muted-foreground,#64748b)">gem5 O3 Solve</text>
+<rect x="411.0" y="26" width="10" height="10" rx="2" fill="var(--chart-3,#059669)"/>
+<text x="425.0" y="35" font-size="10.5" fill="var(--muted-foreground,#64748b)">V42-Unified-0KB (224 KiB)</text>
+<line x1="118.0" y1="46" x2="118.0" y2="438" stroke="var(--border,#e2e8f0)" stroke-dasharray="3,3"/>
+<text x="118.0" y="452" font-size="10" text-anchor="middle" fill="var(--muted-foreground,#64748b)">0 ms</text>
+<line x1="211.2" y1="46" x2="211.2" y2="438" stroke="var(--border,#e2e8f0)" stroke-dasharray="3,3"/>
+<text x="211.2" y="452" font-size="10" text-anchor="middle" fill="var(--muted-foreground,#64748b)">4 ms</text>
+<line x1="304.4" y1="46" x2="304.4" y2="438" stroke="var(--border,#e2e8f0)" stroke-dasharray="3,3"/>
+<text x="304.4" y="452" font-size="10" text-anchor="middle" fill="var(--muted-foreground,#64748b)">8 ms</text>
+<line x1="397.6" y1="46" x2="397.6" y2="438" stroke="var(--border,#e2e8f0)" stroke-dasharray="3,3"/>
+<text x="397.6" y="452" font-size="10" text-anchor="middle" fill="var(--muted-foreground,#64748b)">12 ms</text>
+<line x1="490.8" y1="46" x2="490.8" y2="438" stroke="var(--border,#e2e8f0)" stroke-dasharray="3,3"/>
+<text x="490.8" y="452" font-size="10" text-anchor="middle" fill="var(--muted-foreground,#64748b)">16 ms</text>
+<line x1="584.0" y1="46" x2="584.0" y2="438" stroke="var(--border,#e2e8f0)" stroke-dasharray="3,3"/>
+<text x="584.0" y="452" font-size="10" text-anchor="middle" fill="var(--muted-foreground,#64748b)">20 ms</text>
+<text x="110" y="70" font-size="11" font-weight="500" text-anchor="end" fill="var(--foreground,#1e293b)">sve-a</text>
+<rect x="118" y="52" width="76.0" height="12" rx="2" fill="var(--chart-1,#2563eb)"/>
+<rect x="194.0" y="52" width="148.5" height="12" rx="2" fill="color-mix(in srgb, var(--chart-1,#2563eb) 52%, transparent)"/>
+<text x="347.5" y="62" font-size="10" font-weight="600" fill="var(--foreground,#1e293b)">9.62 ms (1.27×)</text>
+<rect x="118" y="66" width="29.3" height="12" rx="2" fill="var(--chart-2,#d97706)"/>
+<rect x="147.3" y="66" width="146.1" height="12" rx="2" fill="color-mix(in srgb, var(--chart-2,#d97706) 52%, transparent)"/>
+<text x="298.4" y="76" font-size="10" font-weight="600" fill="var(--chart-2,#d97706)">7.53 ms (1.21×)</text>
+<text x="110" y="108" font-size="11" font-weight="500" text-anchor="end" fill="var(--foreground,#1e293b)">sme-a</text>
+<rect x="118" y="90" width="98.1" height="12" rx="2" fill="var(--chart-1,#2563eb)"/>
+<rect x="216.1" y="90" width="181.8" height="12" rx="2" fill="color-mix(in srgb, var(--chart-1,#2563eb) 52%, transparent)"/>
+<text x="402.9" y="100" font-size="10" font-weight="600" fill="var(--foreground,#1e293b)">12.12 ms (1.00×)</text>
+<rect x="118" y="104" width="43.1" height="12" rx="2" fill="var(--chart-2,#d97706)"/>
+<rect x="161.1" y="104" width="169.6" height="12" rx="2" fill="color-mix(in srgb, var(--chart-2,#d97706) 52%, transparent)"/>
+<text x="335.7" y="114" font-size="10" font-weight="600" fill="var(--chart-2,#d97706)">9.13 ms (1.00×)</text>
+<text x="110" y="146" font-size="11" font-weight="500" text-anchor="end" fill="var(--foreground,#1e293b)">sme-a-prep8</text>
+<rect x="118" y="128" width="84.7" height="12" rx="2" fill="var(--chart-1,#2563eb)"/>
+<rect x="202.7" y="128" width="177.8" height="12" rx="2" fill="color-mix(in srgb, var(--chart-1,#2563eb) 52%, transparent)"/>
+<text x="385.5" y="138" font-size="10" font-weight="600" fill="var(--foreground,#1e293b)">11.23 ms (1.09×)</text>
+<rect x="118" y="142" width="257.5" height="12" rx="2" fill="var(--chart-2,#d97706)"/>
+<rect x="375.5" y="142" width="169.9" height="12" rx="2" fill="color-mix(in srgb, var(--chart-2,#d97706) 52%, transparent)"/>
+<text x="550.4" y="152" font-size="10" font-weight="600" fill="var(--chart-2,#d97706)">18.34 ms (0.50×)</text>
+<text x="110" y="184" font-size="11" font-weight="500" text-anchor="end" fill="var(--foreground,#1e293b)">sme-a-dinv</text>
+<rect x="118" y="166" width="90.4" height="12" rx="2" fill="var(--chart-1,#2563eb)"/>
+<rect x="208.4" y="166" width="163.0" height="12" rx="2" fill="color-mix(in srgb, var(--chart-1,#2563eb) 52%, transparent)"/>
+<text x="376.4" y="176" font-size="10" font-weight="600" fill="var(--foreground,#1e293b)">10.89 ms (1.11×)</text>
+<rect x="118" y="180" width="266.6" height="12" rx="2" fill="var(--chart-2,#d97706)"/>
+<rect x="384.6" y="180" width="123.2" height="12" rx="2" fill="color-mix(in srgb, var(--chart-2,#d97706) 52%, transparent)"/>
+<text x="512.8" y="190" font-size="10" font-weight="600" fill="var(--chart-2,#d97706)">16.73 ms (0.55×)</text>
+<text x="110" y="222" font-size="11" font-weight="500" text-anchor="end" fill="var(--foreground,#1e293b)">sme-p3-s3</text>
+<rect x="118" y="204" width="85.9" height="12" rx="2" fill="var(--chart-1,#2563eb)"/>
+<rect x="203.9" y="204" width="119.2" height="12" rx="2" fill="color-mix(in srgb, var(--chart-1,#2563eb) 52%, transparent)"/>
+<text x="328.1" y="214" font-size="10" font-weight="600" fill="var(--foreground,#1e293b)">8.78 ms (1.38×)</text>
+<rect x="118" y="218" width="230.7" height="12" rx="2" fill="var(--chart-2,#d97706)"/>
+<rect x="348.7" y="218" width="62.7" height="12" rx="2" fill="color-mix(in srgb, var(--chart-2,#d97706) 52%, transparent)"/>
+<text x="416.3" y="228" font-size="10" font-weight="600" fill="var(--chart-2,#d97706)">12.59 ms (0.73×)</text>
+<text x="110" y="260" font-size="11" font-weight="500" text-anchor="end" fill="var(--foreground,#1e293b)">sme-p3-s4</text>
+<rect x="118" y="242" width="86.4" height="12" rx="2" fill="var(--chart-1,#2563eb)"/>
+<rect x="204.4" y="242" width="106.4" height="12" rx="2" fill="color-mix(in srgb, var(--chart-1,#2563eb) 52%, transparent)"/>
+<text x="315.8" y="252" font-size="10" font-weight="600" fill="var(--foreground,#1e293b)">8.29 ms (1.46×)</text>
+<rect x="118" y="256" width="216.6" height="12" rx="2" fill="var(--chart-2,#d97706)"/>
+<rect x="334.6" y="256" width="48.0" height="12" rx="2" fill="color-mix(in srgb, var(--chart-2,#d97706) 52%, transparent)"/>
+<text x="387.6" y="266" font-size="10" font-weight="600" fill="var(--chart-2,#d97706)">11.36 ms (0.80×)</text>
+<text x="110" y="298" font-size="11" font-weight="500" text-anchor="end" fill="var(--foreground,#1e293b)">sme-p4-s5</text>
+<rect x="118" y="280" width="93.2" height="12" rx="2" fill="var(--chart-1,#2563eb)"/>
+<rect x="211.2" y="280" width="90.0" height="12" rx="2" fill="color-mix(in srgb, var(--chart-1,#2563eb) 52%, transparent)"/>
+<text x="306.2" y="290" font-size="10" font-weight="600" fill="var(--foreground,#1e293b)">7.85 ms (1.53×)</text>
+<rect x="118" y="294" width="183.1" height="12" rx="2" fill="var(--chart-2,#d97706)"/>
+<rect x="301.1" y="294" width="48.7" height="12" rx="2" fill="color-mix(in srgb, var(--chart-2,#d97706) 52%, transparent)"/>
+<text x="354.8" y="304" font-size="10" font-weight="600" fill="var(--chart-2,#d97706)">9.95 ms (0.92×)</text>
+<text x="110" y="336" font-size="11" font-weight="500" text-anchor="end" fill="var(--foreground,#1e293b)">sme-p4-s5-res</text>
+<rect x="118" y="318" width="98.0" height="12" rx="2" fill="var(--chart-1,#2563eb)"/>
+<rect x="216.0" y="318" width="79.3" height="12" rx="2" fill="color-mix(in srgb, var(--chart-1,#2563eb) 52%, transparent)"/>
+<text x="300.3" y="328" font-size="10" font-weight="600" fill="var(--foreground,#1e293b)">7.60 ms (1.57×)</text>
+<rect x="118" y="332" width="189.4" height="12" rx="2" fill="var(--chart-2,#d97706)"/>
+<rect x="307.4" y="332" width="53.8" height="12" rx="2" fill="color-mix(in srgb, var(--chart-2,#d97706) 52%, transparent)"/>
+<text x="366.2" y="342" font-size="10" font-weight="600" fill="var(--chart-2,#d97706)">10.44 ms (0.87×)</text>
+<text x="110" y="374" font-size="11" font-weight="700" text-anchor="end" fill="var(--chart-1,#2563eb)">sme-p5-s6</text>
+<rect x="118" y="356" width="90.4" height="12" rx="2" fill="var(--chart-1,#2563eb)"/>
+<rect x="208.4" y="356" width="60.9" height="12" rx="2" fill="color-mix(in srgb, var(--chart-1,#2563eb) 52%, transparent)"/>
+<text x="274.3" y="366" font-size="10" font-weight="600" fill="var(--foreground,#1e293b)">6.60 ms (1.88×)</text>
+<rect x="118" y="370" width="58.6" height="12" rx="2" fill="var(--chart-2,#d97706)"/>
+<rect x="176.6" y="370" width="53.5" height="12" rx="2" fill="color-mix(in srgb, var(--chart-2,#d97706) 52%, transparent)"/>
+<text x="235.2" y="380" font-size="10" font-weight="600" fill="var(--chart-2,#d97706)">4.81 ms (1.90×)</text>
+<text x="110" y="412" font-size="11" font-weight="700" text-anchor="end" fill="var(--chart-3,#059669)">v42-224KiB</text>
+<rect x="118" y="400" width="11.7" height="16" rx="2" fill="var(--chart-3,#059669)"/>
+<rect x="129.7" y="400" width="15.5" height="16" rx="2" fill="color-mix(in srgb, var(--chart-3,#059669) 55%, transparent)"/>
+<text x="150.2" y="414" font-size="10" font-weight="600" fill="var(--chart-3,#059669)">1.17 ms (7.83×)</text>
+</svg></div>
+  <div class="box"><svg viewBox="0 0 712 458" width="100%" height="458" xmlns="http://www.w3.org/2000/svg" style="display:block;font-family:var(--font-sans,system-ui,sans-serif);">
+<text x="0" y="16" font-size="13.5" font-weight="700" fill="var(--foreground,#0f172a)">112,777 单元端到端耗时（Prepare + Solve，括号为相对 sme-a 端到端加速比）</text>
+<rect x="0" y="26" width="10" height="10" rx="2" fill="var(--chart-1,#2563eb)"/>
+<text x="14" y="35" font-size="10.5" fill="var(--muted-foreground,#64748b)">KP920 Prep</text>
+<rect x="93.0" y="26" width="10" height="10" rx="2" fill="color-mix(in srgb, var(--chart-1,#2563eb) 52%, transparent)"/>
+<text x="107.0" y="35" font-size="10.5" fill="var(--muted-foreground,#64748b)">KP920 Solve</text>
+<rect x="192.5" y="26" width="10" height="10" rx="2" fill="var(--chart-2,#d97706)"/>
+<text x="206.5" y="35" font-size="10.5" fill="var(--muted-foreground,#64748b)">gem5 O3 Prep</text>
+<rect x="298.5" y="26" width="10" height="10" rx="2" fill="color-mix(in srgb, var(--chart-2,#d97706) 52%, transparent)"/>
+<text x="312.5" y="35" font-size="10.5" fill="var(--muted-foreground,#64748b)">gem5 O3 Solve</text>
+<rect x="411.0" y="26" width="10" height="10" rx="2" fill="var(--chart-3,#059669)"/>
+<text x="425.0" y="35" font-size="10.5" fill="var(--muted-foreground,#64748b)">V42-Unified-0KB (224 KiB)</text>
+<line x1="118.0" y1="46" x2="118.0" y2="438" stroke="var(--border,#e2e8f0)" stroke-dasharray="3,3"/>
+<text x="118.0" y="452" font-size="10" text-anchor="middle" fill="var(--muted-foreground,#64748b)">0 ms</text>
+<line x1="211.2" y1="46" x2="211.2" y2="438" stroke="var(--border,#e2e8f0)" stroke-dasharray="3,3"/>
+<text x="211.2" y="452" font-size="10" text-anchor="middle" fill="var(--muted-foreground,#64748b)">100 ms</text>
+<line x1="304.4" y1="46" x2="304.4" y2="438" stroke="var(--border,#e2e8f0)" stroke-dasharray="3,3"/>
+<text x="304.4" y="452" font-size="10" text-anchor="middle" fill="var(--muted-foreground,#64748b)">200 ms</text>
+<line x1="397.6" y1="46" x2="397.6" y2="438" stroke="var(--border,#e2e8f0)" stroke-dasharray="3,3"/>
+<text x="397.6" y="452" font-size="10" text-anchor="middle" fill="var(--muted-foreground,#64748b)">300 ms</text>
+<line x1="490.8" y1="46" x2="490.8" y2="438" stroke="var(--border,#e2e8f0)" stroke-dasharray="3,3"/>
+<text x="490.8" y="452" font-size="10" text-anchor="middle" fill="var(--muted-foreground,#64748b)">400 ms</text>
+<line x1="584.0" y1="46" x2="584.0" y2="438" stroke="var(--border,#e2e8f0)" stroke-dasharray="3,3"/>
+<text x="584.0" y="452" font-size="10" text-anchor="middle" fill="var(--muted-foreground,#64748b)">500 ms</text>
+<text x="110" y="70" font-size="11" font-weight="500" text-anchor="end" fill="var(--foreground,#1e293b)">sve-a</text>
+<rect x="118" y="52" width="63.0" height="12" rx="2" fill="var(--chart-1,#2563eb)"/>
+<rect x="181.0" y="52" width="268.8" height="12" rx="2" fill="color-mix(in srgb, var(--chart-1,#2563eb) 52%, transparent)"/>
+<text x="454.8" y="62" font-size="10" font-weight="600" fill="var(--foreground,#1e293b)">356.28 ms (1.16×)</text>
+<rect x="118" y="66" width="57.0" height="12" rx="2" fill="var(--chart-2,#d97706)"/>
+<rect x="175.0" y="66" width="312.9" height="12" rx="2" fill="color-mix(in srgb, var(--chart-2,#d97706) 52%, transparent)"/>
+<text x="492.9" y="76" font-size="10" font-weight="600" fill="var(--chart-2,#d97706)">396.88 ms (1.16×)</text>
+<text x="110" y="108" font-size="11" font-weight="500" text-anchor="end" fill="var(--foreground,#1e293b)">sme-a</text>
+<rect x="118" y="90" width="76.5" height="12" rx="2" fill="var(--chart-1,#2563eb)"/>
+<rect x="194.5" y="90" width="308.6" height="12" rx="2" fill="color-mix(in srgb, var(--chart-1,#2563eb) 52%, transparent)"/>
+<text x="508.0" y="100" font-size="10" font-weight="600" fill="var(--foreground,#1e293b)">413.21 ms (1.00×)</text>
+<rect x="118" y="104" width="78.2" height="12" rx="2" fill="var(--chart-2,#d97706)"/>
+<rect x="196.2" y="104" width="352.1" height="12" rx="2" fill="color-mix(in srgb, var(--chart-2,#d97706) 52%, transparent)"/>
+<text x="553.3" y="114" font-size="10" font-weight="600" fill="var(--chart-2,#d97706)">461.72 ms (1.00×)</text>
+<text x="110" y="146" font-size="11" font-weight="500" text-anchor="end" fill="var(--foreground,#1e293b)">sme-a-prep8</text>
+<rect x="118" y="128" width="72.6" height="12" rx="2" fill="var(--chart-1,#2563eb)"/>
+<rect x="190.6" y="128" width="299.1" height="12" rx="2" fill="color-mix(in srgb, var(--chart-1,#2563eb) 52%, transparent)"/>
+<text x="494.7" y="138" font-size="10" font-weight="600" fill="var(--foreground,#1e293b)">398.73 ms (1.04×)</text>
+<text x="110" y="184" font-size="11" font-weight="500" text-anchor="end" fill="var(--foreground,#1e293b)">sme-a-dinv</text>
+<rect x="118" y="166" width="79.5" height="12" rx="2" fill="var(--chart-1,#2563eb)"/>
+<rect x="197.5" y="166" width="274.8" height="12" rx="2" fill="color-mix(in srgb, var(--chart-1,#2563eb) 52%, transparent)"/>
+<text x="477.3" y="176" font-size="10" font-weight="600" fill="var(--foreground,#1e293b)">380.11 ms (1.09×)</text>
+<rect x="118" y="180" width="466.0" height="12" rx="2" fill="var(--chart-2,#d97706)"/>
+<text x="589.0" y="190" font-size="10" font-weight="600" fill="var(--chart-2,#d97706)">843.9 ms*</text>
+<text x="110" y="222" font-size="11" font-weight="500" text-anchor="end" fill="var(--foreground,#1e293b)">sme-p3-s3</text>
+<rect x="118" y="204" width="73.9" height="12" rx="2" fill="var(--chart-1,#2563eb)"/>
+<rect x="191.9" y="204" width="221.5" height="12" rx="2" fill="color-mix(in srgb, var(--chart-1,#2563eb) 52%, transparent)"/>
+<text x="418.4" y="214" font-size="10" font-weight="600" fill="var(--foreground,#1e293b)">317.41 ms (1.30×)</text>
+<text x="110" y="260" font-size="11" font-weight="500" text-anchor="end" fill="var(--foreground,#1e293b)">sme-p3-s4</text>
+<rect x="118" y="242" width="76.2" height="12" rx="2" fill="var(--chart-1,#2563eb)"/>
+<rect x="194.2" y="242" width="194.0" height="12" rx="2" fill="color-mix(in srgb, var(--chart-1,#2563eb) 52%, transparent)"/>
+<text x="393.3" y="252" font-size="10" font-weight="600" fill="var(--foreground,#1e293b)">289.97 ms (1.42×)</text>
+<rect x="118" y="256" width="254.9" height="12" rx="2" fill="var(--chart-2,#d97706)"/>
+<rect x="372.9" y="256" width="170.5" height="12" rx="2" fill="color-mix(in srgb, var(--chart-2,#d97706) 52%, transparent)"/>
+<text x="548.3" y="266" font-size="10" font-weight="600" fill="var(--chart-2,#d97706)">456.37 ms (1.01×)</text>
+<text x="110" y="298" font-size="11" font-weight="500" text-anchor="end" fill="var(--foreground,#1e293b)">sme-p4-s5</text>
+<rect x="118" y="280" width="85.9" height="12" rx="2" fill="var(--chart-1,#2563eb)"/>
+<rect x="203.9" y="280" width="174.3" height="12" rx="2" fill="color-mix(in srgb, var(--chart-1,#2563eb) 52%, transparent)"/>
+<text x="383.2" y="290" font-size="10" font-weight="600" fill="var(--foreground,#1e293b)">279.28 ms (1.48×)</text>
+<text x="110" y="336" font-size="11" font-weight="500" text-anchor="end" fill="var(--foreground,#1e293b)">sme-p4-s5-res</text>
+<rect x="118" y="318" width="86.5" height="12" rx="2" fill="var(--chart-1,#2563eb)"/>
+<rect x="204.5" y="318" width="150.4" height="12" rx="2" fill="color-mix(in srgb, var(--chart-1,#2563eb) 52%, transparent)"/>
+<text x="359.9" y="328" font-size="10" font-weight="600" fill="var(--foreground,#1e293b)">254.20 ms (1.62×)</text>
+<rect x="118" y="332" width="229.5" height="12" rx="2" fill="var(--chart-2,#d97706)"/>
+<rect x="347.5" y="332" width="169.0" height="12" rx="2" fill="color-mix(in srgb, var(--chart-2,#d97706) 52%, transparent)"/>
+<text x="521.5" y="342" font-size="10" font-weight="600" fill="var(--chart-2,#d97706)">427.54 ms (1.08×)</text>
+<text x="110" y="374" font-size="11" font-weight="700" text-anchor="end" fill="var(--chart-1,#2563eb)">sme-p5-s6</text>
+<rect x="118" y="356" width="76.5" height="12" rx="2" fill="var(--chart-1,#2563eb)"/>
+<rect x="194.5" y="356" width="131.7" height="12" rx="2" fill="color-mix(in srgb, var(--chart-1,#2563eb) 52%, transparent)"/>
+<text x="331.2" y="366" font-size="10" font-weight="600" fill="var(--foreground,#1e293b)">223.30 ms (1.85×)</text>
+<rect x="118" y="370" width="80.8" height="12" rx="2" fill="var(--chart-2,#d97706)"/>
+<rect x="198.8" y="370" width="182.6" height="12" rx="2" fill="color-mix(in srgb, var(--chart-2,#d97706) 52%, transparent)"/>
+<text x="386.4" y="380" font-size="10" font-weight="600" fill="var(--chart-2,#d97706)">282.62 ms (1.63×)</text>
+<text x="110" y="412" font-size="11" font-weight="700" text-anchor="end" fill="var(--chart-3,#059669)">v42-224KiB</text>
+<rect x="118" y="400" width="20.8" height="16" rx="2" fill="var(--chart-3,#059669)"/>
+<rect x="138.8" y="400" width="53.4" height="16" rx="2" fill="color-mix(in srgb, var(--chart-3,#059669) 55%, transparent)"/>
+<text x="197.2" y="414" font-size="10" font-weight="600" fill="var(--chart-3,#059669)">79.60 ms (5.80×)</text>
+</svg></div>
+  <div class="note">* 注：112,777 gem5 O3 覆盖 6 个关键里程碑与 V42-Unified-0KB；sme-a-prep8 至 sme-p4-s5-res 在 gem5 O3 受 ZA 直写 ST1D 非推测提交序列化影响（112k sme-a-dinv O3 达 843.9 ms 已按 500 ms 轴宽截断标注），而 sme-a 与最终 sme-p5-s6 无此畸变。</div>
+</body>
+</html>
