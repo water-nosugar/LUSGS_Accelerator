@@ -217,19 +217,23 @@ cfd_bsr_solve_with_residual(const CfdBsr *a, const CfdBsrWork *work, const doubl
                             CfdBsrResidual residual, const void *context)
 {
     const size_t size = N*a->cells;
-#ifdef CFD_BSR_ARM_FAST_VEC
-    const double initial = cfd_bsr_arm_l2_norm(rhs, size);
-#else
-    const double initial = cfd_bsr_l2_norm(rhs, size);
-#endif
+    const int fixed_mode = !(tolerance > 0.0);
     *report = (CfdBsrSolveReport){0};
     memset(x, 0, size*sizeof(double));
-    if (!isfinite(initial))
-        return CFD_BSR_NONFINITE;
-    if (initial == 0)
-        return CFD_BSR_CONVERGED;
+    double initial = 1.0;
+    if (!fixed_mode) {
+#ifdef CFD_BSR_ARM_FAST_VEC
+        initial = cfd_bsr_arm_l2_norm(rhs, size);
+#else
+        initial = cfd_bsr_l2_norm(rhs, size);
+#endif
+        if (!isfinite(initial))
+            return CFD_BSR_NONFINITE;
+        if (initial == 0)
+            return CFD_BSR_CONVERGED;
+        report->relative_residual = 1;
+    }
 
-    report->relative_residual = 1;
     memcpy(work->residual, rhs, size*sizeof(double));
     for (size_t k = 0; k < max_sweeps; ++k) {
         uint64_t start = phase_nanoseconds();
@@ -245,12 +249,25 @@ cfd_bsr_solve_with_residual(const CfdBsr *a, const CfdBsrWork *work, const doubl
             x[i] += work->correction[i];
 #endif
         uint64_t after_update = phase_nanoseconds();
+        report->sweeps = k + 1;
+        report->sweep_ns += after_sweep - start;
+        report->update_ns += after_update - after_sweep;
+        if (fixed_mode) {
+            if (k + 1 >= max_sweeps)
+                return CFD_BSR_CONVERGED;
+            if (residual)
+                residual(context, a, rhs, x, work->residual);
+            else
+                cfd_bsr_compute_residual(a, rhs, x, work->residual);
+            uint64_t after_residual = phase_nanoseconds();
+            report->residual_ns += after_residual - after_update;
+            continue;
+        }
         if (residual)
             residual(context, a, rhs, x, work->residual);
         else
             cfd_bsr_compute_residual(a, rhs, x, work->residual);
         uint64_t after_residual = phase_nanoseconds();
-        report->sweeps = k + 1;
 #ifdef CFD_BSR_ARM_FUSED_RESNORM
         report->relative_residual = cfd_bsr_arm_last_residual_norm(context, work->residual, size) / initial;
 #elif defined(CFD_BSR_ARM_FAST_VEC)
@@ -259,8 +276,6 @@ cfd_bsr_solve_with_residual(const CfdBsr *a, const CfdBsrWork *work, const doubl
         report->relative_residual = cfd_bsr_l2_norm(work->residual, size) / initial;
 #endif
         uint64_t after_norm = phase_nanoseconds();
-        report->sweep_ns += after_sweep - start;
-        report->update_ns += after_update - after_sweep;
         report->residual_ns += after_residual - after_update;
         report->norm_ns += after_norm - after_residual;
         if (k == 0)
@@ -270,7 +285,7 @@ cfd_bsr_solve_with_residual(const CfdBsr *a, const CfdBsrWork *work, const doubl
         if (report->relative_residual <= tolerance)
             return CFD_BSR_CONVERGED;
     }
-    return CFD_BSR_MAX_ITERATIONS;
+    return fixed_mode ? CFD_BSR_CONVERGED : CFD_BSR_MAX_ITERATIONS;
 }
 
 CfdBsrStatus

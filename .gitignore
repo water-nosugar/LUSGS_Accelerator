@@ -20,3 +20,6 @@ work/
 m5out/
 *.cfd5bsr
 *.raw.bsr
+
+# Phase 22 verification reads these measured archives directly.
+!block-lusgs-sme/results/kp920-p22/native/*.tar.gz

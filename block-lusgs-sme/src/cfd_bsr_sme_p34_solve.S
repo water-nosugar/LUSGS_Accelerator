@@ -1,3 +1,8 @@
+#ifdef CFD_SME_P7_KERNEL
+#define P34_BWD_PHASE7 1
+#else
+#define P34_BWD_PHASE7 0
+#endif
 // SPDX-License-Identifier: BSD-3-Clause
 // Phase 3 (S3: D^{-1}+B=2 FusedForward, S4: Pre-transformed Lbar/Ubar+B=2 FusedForward)
 // and Phase 4 (S5: Degree-sorted SELL-4 AoSoA single-stream + deg==3 unrolled fast path)
@@ -17,6 +22,10 @@
 //   x19 = 5, x20 = 10, x21 = 15, x22 = 20, x23 = 200
 // ============================================================================
 
+// Only the packed off-diagonal blocks are narrowed. The diagonal,
+// vectors, FMOPS accumulators and exact residual always remain FP64.
+#include "cfd_bsr_sell_b1.inc"
+
 .macro P34_CSR_MVM4_B1 t0, t1, t2, t3, col_base, blk_base, vec_base
     ldr w12, [\col_base, x8,  lsl #2]
     ldr w13, [\col_base, x9,  lsl #2]
@@ -30,40 +39,48 @@
     ld1d {z5.d}, p0/z, [\vec_base, x13, lsl #3]
     ld1d {z6.d}, p0/z, [\vec_base, x14, lsl #3]
     ld1d {z7.d}, p0/z, [\vec_base, x15, lsl #3]
+#if CFD_SME_P34_FP32
+    mov x16, #100
+    madd x12, x8,  x16, \blk_base
+    madd x13, x9,  x16, \blk_base
+    madd x14, x10, x16, \blk_base
+    madd x15, x11, x16, \blk_base
+#else
     madd x12, x8,  x23, \blk_base
     madd x13, x9,  x23, \blk_base
     madd x14, x10, x23, \blk_base
     madd x15, x11, x23, \blk_base
+#endif
     // lane 0 (skip dup!)
-    ld1d {z0.d}, p0/z, [x12]
-    ld1d {z1.d}, p0/z, [x13]
-    ld1d {z2.d}, p0/z, [x14]
-    ld1d {z3.d}, p0/z, [x15]
+    P34_LOAD_SELL z0, x12
+    P34_LOAD_SELL z1, x13
+    P34_LOAD_SELL z2, x14
+    P34_LOAD_SELL z3, x15
     fmops \t0\().d, p0/m, p1/m, z0.d, z4.d
     fmops \t1\().d, p0/m, p1/m, z1.d, z5.d
     fmops \t2\().d, p0/m, p1/m, z2.d, z6.d
     fmops \t3\().d, p0/m, p1/m, z3.d, z7.d
     // lane 1..4 (4 independent z0..z3 + z8..z11, indexed addressing)
-    ld1d {z0.d}, p0/z, [x12, x19, lsl #3]; ld1d {z1.d}, p0/z, [x13, x19, lsl #3]
-    ld1d {z2.d}, p0/z, [x14, x19, lsl #3]; ld1d {z3.d}, p0/z, [x15, x19, lsl #3]
+    P34_LOAD_SELL z0, x12, x19; P34_LOAD_SELL z1, x13, x19
+    P34_LOAD_SELL z2, x14, x19; P34_LOAD_SELL z3, x15, x19
     dup z8.d, z4.d[1]; dup z9.d, z5.d[1]; dup z10.d, z6.d[1]; dup z11.d, z7.d[1]
     fmops \t0\().d, p0/m, p1/m, z0.d, z8.d; fmops \t1\().d, p0/m, p1/m, z1.d, z9.d
     fmops \t2\().d, p0/m, p1/m, z2.d, z10.d; fmops \t3\().d, p0/m, p1/m, z3.d, z11.d
 
-    ld1d {z0.d}, p0/z, [x12, x20, lsl #3]; ld1d {z1.d}, p0/z, [x13, x20, lsl #3]
-    ld1d {z2.d}, p0/z, [x14, x20, lsl #3]; ld1d {z3.d}, p0/z, [x15, x20, lsl #3]
+    P34_LOAD_SELL z0, x12, x20; P34_LOAD_SELL z1, x13, x20
+    P34_LOAD_SELL z2, x14, x20; P34_LOAD_SELL z3, x15, x20
     dup z8.d, z4.d[2]; dup z9.d, z5.d[2]; dup z10.d, z6.d[2]; dup z11.d, z7.d[2]
     fmops \t0\().d, p0/m, p1/m, z0.d, z8.d; fmops \t1\().d, p0/m, p1/m, z1.d, z9.d
     fmops \t2\().d, p0/m, p1/m, z2.d, z10.d; fmops \t3\().d, p0/m, p1/m, z3.d, z11.d
 
-    ld1d {z0.d}, p0/z, [x12, x21, lsl #3]; ld1d {z1.d}, p0/z, [x13, x21, lsl #3]
-    ld1d {z2.d}, p0/z, [x14, x21, lsl #3]; ld1d {z3.d}, p0/z, [x15, x21, lsl #3]
+    P34_LOAD_SELL z0, x12, x21; P34_LOAD_SELL z1, x13, x21
+    P34_LOAD_SELL z2, x14, x21; P34_LOAD_SELL z3, x15, x21
     dup z8.d, z4.d[3]; dup z9.d, z5.d[3]; dup z10.d, z6.d[3]; dup z11.d, z7.d[3]
     fmops \t0\().d, p0/m, p1/m, z0.d, z8.d; fmops \t1\().d, p0/m, p1/m, z1.d, z9.d
     fmops \t2\().d, p0/m, p1/m, z2.d, z10.d; fmops \t3\().d, p0/m, p1/m, z3.d, z11.d
 
-    ld1d {z0.d}, p0/z, [x12, x22, lsl #3]; ld1d {z1.d}, p0/z, [x13, x22, lsl #3]
-    ld1d {z2.d}, p0/z, [x14, x22, lsl #3]; ld1d {z3.d}, p0/z, [x15, x22, lsl #3]
+    P34_LOAD_SELL z0, x12, x22; P34_LOAD_SELL z1, x13, x22
+    P34_LOAD_SELL z2, x14, x22; P34_LOAD_SELL z3, x15, x22
     dup z8.d, z4.d[4]; dup z9.d, z5.d[4]; dup z10.d, z6.d[4]; dup z11.d, z7.d[4]
     fmops \t0\().d, p0/m, p1/m, z0.d, z8.d; fmops \t1\().d, p0/m, p1/m, z1.d, z9.d
     fmops \t2\().d, p0/m, p1/m, z2.d, z10.d; fmops \t3\().d, p0/m, p1/m, z3.d, z11.d
@@ -97,37 +114,45 @@
     trn1 z13.d, z5.d, z9.d;  trn2 z17.d, z5.d, z9.d
     trn1 z14.d, z6.d, z10.d; trn2 z18.d, z6.d, z10.d
     trn1 z15.d, z7.d, z11.d; trn2 z19.d, z7.d, z11.d
+#if CFD_SME_P34_FP32
+    mov x16, #100
+    madd x12, x8,  x16, \blk_base
+    madd x13, x9,  x16, \blk_base
+    madd x14, x10, x16, \blk_base
+    madd x15, x11, x16, \blk_base
+#else
     madd x12, x8,  x23, \blk_base
     madd x13, x9,  x23, \blk_base
     madd x14, x10, x23, \blk_base
     madd x15, x11, x23, \blk_base
+#endif
     // lane 0
-    ld1d {z0.d}, p0/z, [x12]; ld1d {z1.d}, p0/z, [x13]
-    ld1d {z2.d}, p0/z, [x14]; ld1d {z3.d}, p0/z, [x15]
+    P34_LOAD_SELL z0, x12; P34_LOAD_SELL z1, x13
+    P34_LOAD_SELL z2, x14; P34_LOAD_SELL z3, x15
     fmops \t0\().d, p0/m, p2/m, z0.d, z12.d; fmops \t1\().d, p0/m, p2/m, z1.d, z13.d
     fmops \t2\().d, p0/m, p2/m, z2.d, z14.d; fmops \t3\().d, p0/m, p2/m, z3.d, z15.d
     // lane 1
-    ld1d {z0.d}, p0/z, [x12, x19, lsl #3]; ld1d {z1.d}, p0/z, [x13, x19, lsl #3]
-    ld1d {z2.d}, p0/z, [x14, x19, lsl #3]; ld1d {z3.d}, p0/z, [x15, x19, lsl #3]
+    P34_LOAD_SELL z0, x12, x19; P34_LOAD_SELL z1, x13, x19
+    P34_LOAD_SELL z2, x14, x19; P34_LOAD_SELL z3, x15, x19
     fmops \t0\().d, p0/m, p2/m, z0.d, z16.d; fmops \t1\().d, p0/m, p2/m, z1.d, z17.d
     fmops \t2\().d, p0/m, p2/m, z2.d, z18.d; fmops \t3\().d, p0/m, p2/m, z3.d, z19.d
     // lane 2
-    ld1d {z0.d}, p0/z, [x12, x20, lsl #3]; ld1d {z1.d}, p0/z, [x13, x20, lsl #3]
-    ld1d {z2.d}, p0/z, [x14, x20, lsl #3]; ld1d {z3.d}, p0/z, [x15, x20, lsl #3]
+    P34_LOAD_SELL z0, x12, x20; P34_LOAD_SELL z1, x13, x20
+    P34_LOAD_SELL z2, x14, x20; P34_LOAD_SELL z3, x15, x20
     ext z12.b, z12.b, z12.b, #16; ext z13.b, z13.b, z13.b, #16
     ext z14.b, z14.b, z14.b, #16; ext z15.b, z15.b, z15.b, #16
     fmops \t0\().d, p0/m, p2/m, z0.d, z12.d; fmops \t1\().d, p0/m, p2/m, z1.d, z13.d
     fmops \t2\().d, p0/m, p2/m, z2.d, z14.d; fmops \t3\().d, p0/m, p2/m, z3.d, z15.d
     // lane 3
-    ld1d {z0.d}, p0/z, [x12, x21, lsl #3]; ld1d {z1.d}, p0/z, [x13, x21, lsl #3]
-    ld1d {z2.d}, p0/z, [x14, x21, lsl #3]; ld1d {z3.d}, p0/z, [x15, x21, lsl #3]
+    P34_LOAD_SELL z0, x12, x21; P34_LOAD_SELL z1, x13, x21
+    P34_LOAD_SELL z2, x14, x21; P34_LOAD_SELL z3, x15, x21
     ext z16.b, z16.b, z16.b, #16; ext z17.b, z17.b, z17.b, #16
     ext z18.b, z18.b, z18.b, #16; ext z19.b, z19.b, z19.b, #16
     fmops \t0\().d, p0/m, p2/m, z0.d, z16.d; fmops \t1\().d, p0/m, p2/m, z1.d, z17.d
     fmops \t2\().d, p0/m, p2/m, z2.d, z18.d; fmops \t3\().d, p0/m, p2/m, z3.d, z19.d
     // lane 4
-    ld1d {z0.d}, p0/z, [x12, x22, lsl #3]; ld1d {z1.d}, p0/z, [x13, x22, lsl #3]
-    ld1d {z2.d}, p0/z, [x14, x22, lsl #3]; ld1d {z3.d}, p0/z, [x15, x22, lsl #3]
+    P34_LOAD_SELL z0, x12, x22; P34_LOAD_SELL z1, x13, x22
+    P34_LOAD_SELL z2, x14, x22; P34_LOAD_SELL z3, x15, x22
     ext z12.b, z12.b, z12.b, #16; ext z13.b, z13.b, z13.b, #16
     ext z14.b, z14.b, z14.b, #16; ext z15.b, z15.b, z15.b, #16
     fmops \t0\().d, p0/m, p2/m, z0.d, z12.d; fmops \t1\().d, p0/m, p2/m, z1.d, z13.d
@@ -139,51 +164,8 @@
     add x11, x11, #1
 .endm
 
-// Only the S6 SELL stream and its CSR tails are narrowed. The diagonal,
-// vectors, FMOPS accumulators and exact residual always remain FP64.
-.macro P34_LOAD_SELL z, base, index=
-#if CFD_SME_P34_FP32
-    .ifnb \index
-        ld1w {\z\().d}, p0/z, [\base, \index, lsl #2]
-    .else
-        ld1w {\z\().d}, p0/z, [\base]
-    .endif
-    fcvt \z\().d, p0/m, \z\().s
-#else
-    .ifnb \index
-        ld1d {\z\().d}, p0/z, [\base, \index, lsl #3]
-    .else
-        ld1d {\z\().d}, p0/z, [\base]
-    .endif
-#endif
-.endm
 
-.macro P34_TAIL_PTR edge, base
-#if CFD_SME_P34_FP32
-    mov x12, #100
-    madd x12, \edge, x12, \base
-#else
-    madd x12, \edge, x23, \base
-#endif
-.endm
 
-.macro P34_CSR_DRAIN_B1 tile, idx, end, col_base, blk_base, vec_base
-.Lp34_db1_\@:
-    cmp \idx, \end
-    b.hs .Lp34_db1_done_\@
-    ldr w17, [\col_base, \idx, lsl #2]
-    lsl x17, x17, #3
-    ld1d {z2.d}, p0/z, [\vec_base, x17, lsl #3]
-    P34_TAIL_PTR \idx, \blk_base
-    P34_LOAD_SELL z0, x12;              fmops \tile\().d, p0/m, p1/m, z0.d, z2.d
-    P34_LOAD_SELL z0, x12, x19; dup z1.d, z2.d[1]; fmops \tile\().d, p0/m, p1/m, z0.d, z1.d
-    P34_LOAD_SELL z0, x12, x20; dup z1.d, z2.d[2]; fmops \tile\().d, p0/m, p1/m, z0.d, z1.d
-    P34_LOAD_SELL z0, x12, x21; dup z1.d, z2.d[3]; fmops \tile\().d, p0/m, p1/m, z0.d, z1.d
-    P34_LOAD_SELL z0, x12, x22; dup z1.d, z2.d[4]; fmops \tile\().d, p0/m, p1/m, z0.d, z1.d
-    add \idx, \idx, #1
-    b .Lp34_db1_\@
-.Lp34_db1_done_\@:
-.endm
 
 .macro P34_CSR_DRAIN_B2 tile, idx, end, col_base, blk_base, negz_base, y_base
 .Lp34_db2_\@:
@@ -240,67 +222,11 @@
     fmopa \t2\().d, p0/m, p1/m, z2.d, z10.d; fmopa \t3\().d, p0/m, p1/m, z3.d, z11.d
 .endm
 
-// Single-tile D_inv * v (z4 -> tile, x8 = dinv_ptr; tile already zeroed)
-.macro P34_DINV1_FMOPA tile
-    ld1d {z0.d}, p0/z, [x8];              fmopa \tile\().d, p0/m, p1/m, z0.d, z4.d
-    ld1d {z0.d}, p0/z, [x8, x19, lsl #3]; dup z8.d, z4.d[1]; fmopa \tile\().d, p0/m, p1/m, z0.d, z8.d
-    ld1d {z0.d}, p0/z, [x8, x20, lsl #3]; dup z8.d, z4.d[2]; fmopa \tile\().d, p0/m, p1/m, z0.d, z8.d
-    ld1d {z0.d}, p0/z, [x8, x21, lsl #3]; dup z8.d, z4.d[3]; fmopa \tile\().d, p0/m, p1/m, z0.d, z8.d
-    ld1d {z0.d}, p0/z, [x8, x22, lsl #3]; dup z8.d, z4.d[4]; fmopa \tile\().d, p0/m, p1/m, z0.d, z8.d
-.endm
 
 // ============================================================================
 // SELL-4 AoSoA Single-Stream MVM Macros (Phase 4 S5!)
 // col_ptr advances by +16, blk_ptr advances by +800 (5 * 160).
 // ============================================================================
-.macro P34_SELL4_STEP_B1 t0, t1, t2, t3, col_ptr, blk_ptr, vec_base
-    ldp x12, x14, [\col_ptr], #16
-    lsr x13, x12, #32
-    mov w12, w12
-    lsr x15, x14, #32
-    mov w14, w14
-    lsl x12, x12, #3
-    lsl x13, x13, #3
-    lsl x14, x14, #3
-    lsl x15, x15, #3
-    ld1d {z4.d}, p0/z, [\vec_base, x12, lsl #3]
-    ld1d {z5.d}, p0/z, [\vec_base, x13, lsl #3]
-    ld1d {z6.d}, p0/z, [\vec_base, x14, lsl #3]
-    ld1d {z7.d}, p0/z, [\vec_base, x15, lsl #3]
-    // lane 0 (skip dup)
-    P34_LOAD_SELL z0, \blk_ptr
-    P34_LOAD_SELL z1, \blk_ptr, x19
-    P34_LOAD_SELL z2, \blk_ptr, x20
-    P34_LOAD_SELL z3, \blk_ptr, x21
-    #if CFD_SME_P34_FP32
-    add \blk_ptr, \blk_ptr, #80
-#else
-    add \blk_ptr, \blk_ptr, #160
-#endif
-    fmops \t0\().d, p0/m, p1/m, z0.d, z4.d
-    fmops \t1\().d, p0/m, p1/m, z1.d, z5.d
-    fmops \t2\().d, p0/m, p1/m, z2.d, z6.d
-    fmops \t3\().d, p0/m, p1/m, z3.d, z7.d
-    .irp lane,1,2,3,4
-        P34_LOAD_SELL z0, \blk_ptr
-        P34_LOAD_SELL z1, \blk_ptr, x19
-        P34_LOAD_SELL z2, \blk_ptr, x20
-        P34_LOAD_SELL z3, \blk_ptr, x21
-        #if CFD_SME_P34_FP32
-    add \blk_ptr, \blk_ptr, #80
-#else
-    add \blk_ptr, \blk_ptr, #160
-#endif
-        dup z8.d,  z4.d[\lane]
-        dup z9.d,  z5.d[\lane]
-        dup z10.d, z6.d[\lane]
-        dup z11.d, z7.d[\lane]
-        fmops \t0\().d, p0/m, p1/m, z0.d, z8.d
-        fmops \t1\().d, p0/m, p1/m, z1.d, z9.d
-        fmops \t2\().d, p0/m, p1/m, z2.d, z10.d
-        fmops \t3\().d, p0/m, p1/m, z3.d, z11.d
-    .endr
-.endm
 
 .macro P34_SELL4_STEP_B2 t0, t1, t2, t3, col_ptr, blk_ptr, negz_base, y_base
     ldp x12, x14, [\col_ptr], #16
@@ -419,7 +345,7 @@
 //   if x_base != 0: x += dq; store x
 // Expects: log_off = byte offset 64*l0, step = +64 or -64 (x29)
 // Uses x25=y_base, x26=dq_base, x27=neg_z_base (nullable), x28=x_base (nullable)
-.macro P34_BWD_STORE4 t0, t1, t2, t3, log_off
+.macro P34_BWD_STORE4 t0, t1, t2, t3, log_off, phase7=0
     mov w12, wzr
     mov z0.d, p0/m, \t0\()v.d[w12, 0]
     mov z1.d, p0/m, \t1\()v.d[w12, 0]
@@ -431,6 +357,10 @@
     st1d {z1.d}, p0, [x16]; add x16, x16, x29
     st1d {z2.d}, p0, [x16]; add x16, x16, x29
     st1d {z3.d}, p0, [x16]
+.if \phase7
+    ldr w16, [sp, #112]
+    tbnz w16, #P34_BWD_SKIP_NORM_BIT, .Lp34_bs4_nonz_\@
+.endif
     fmla z26.d, p0/m, z0.d, z0.d
     fmla z26.d, p0/m, z1.d, z1.d
     fmla z26.d, p0/m, z2.d, z2.d
@@ -452,6 +382,10 @@
     st1d {z3.d}, p0, [x16]
     cbz x28, .Lp34_bs4_nox_\@
     add x16, x28, \log_off
+.if \phase7
+    ldr w15, [sp, #112]
+    tbnz w15, #P34_BWD_SET_X_BIT, .Lp7_bs4_set_\@
+.endif
     add x15, x16, x29
     add x14, x15, x29
     add x13, x14, x29
@@ -463,15 +397,27 @@
     fadd z7.d, p0/m, z7.d, z3.d
     st1d {z4.d}, p0, [x16]; st1d {z5.d}, p0, [x15]
     st1d {z6.d}, p0, [x14]; st1d {z7.d}, p0, [x13]
+.if \phase7
+    b .Lp34_bs4_nox_\@
+.Lp7_bs4_set_\@:
+    st1d {z0.d}, p0, [x16]; add x16, x16, x29
+    st1d {z1.d}, p0, [x16]; add x16, x16, x29
+    st1d {z2.d}, p0, [x16]; add x16, x16, x29
+    st1d {z3.d}, p0, [x16]
+.endif
 .Lp34_bs4_nox_\@:
 .endm
 
-.macro P34_BWD_STORE1 tile, log_off
+.macro P34_BWD_STORE1 tile, log_off, phase7=0
     mov w12, wzr
     mov z0.d, p0/m, \tile\()v.d[w12, 0]
     cbz x27, .Lp34_bs1_nonz_\@
     add x16, x27, \log_off
     st1d {z0.d}, p0, [x16]
+.if \phase7
+    ldr w16, [sp, #112]
+    tbnz w16, #P34_BWD_SKIP_NORM_BIT, .Lp34_bs1_nonz_\@
+.endif
     fmla z26.d, p0/m, z0.d, z0.d
 .Lp34_bs1_nonz_\@:
     add x16, x25, \log_off
@@ -481,28 +427,21 @@
     st1d {z0.d}, p0, [x16]
     cbz x28, .Lp34_bs1_nox_\@
     add x16, x28, \log_off
+.if \phase7
+    ldr w15, [sp, #112]
+    tbnz w15, #P34_BWD_SET_X_BIT, .Lp7_bs1_set_\@
+.endif
     ld1d {z4.d}, p0/z, [x16]
     fadd z4.d, p0/m, z4.d, z0.d
     st1d {z4.d}, p0, [x16]
+.if \phase7
+    b .Lp34_bs1_nox_\@
+.Lp7_bs1_set_\@:
+    st1d {z0.d}, p0, [x16]
+.endif
 .Lp34_bs1_nox_\@:
 .endm
 
-// Store 4 forward cells from tiles to y_base (x26) at log_off (step +64)
-.macro P34_FWD_STORE4 t0, t1, t2, t3, log_off
-    mov w12, wzr
-    mov z0.d, p0/m, \t0\()v.d[w12, 0]
-    mov z1.d, p0/m, \t1\()v.d[w12, 0]
-    mov z2.d, p0/m, \t2\()v.d[w12, 0]
-    mov z3.d, p0/m, \t3\()v.d[w12, 0]
-    add x16, x26, \log_off
-    st1d {z0.d}, p0, [x16]
-    add x16, x16, #64
-    st1d {z1.d}, p0, [x16]
-    add x16, x16, #64
-    st1d {z2.d}, p0, [x16]
-    add x16, x16, #64
-    st1d {z3.d}, p0, [x16]
-.endm
 
 // ============================================================================
 // S3 PASS B=1 (Forward iter 0/exact OR Backward with optional fused x+=dq & neg_z)
@@ -550,8 +489,10 @@
     mov x27, #0
     mov x28, #0
     cbz w2, .Lp34_s3b1_bwd_nofuse
-    ldr x27, [x0, #P34A_NEG_Z]
     ldr x28, [x0, #P34A_X]
+    cmp w2, #2
+    b.eq .Lp34_s3b1_bwd_nofuse
+    ldr x27, [x0, #P34A_NEG_Z]
 .Lp34_s3b1_bwd_nofuse:
     mov x29, #-64
     mov x30, #-200
@@ -1115,7 +1056,8 @@
     st1d {z5.d}, p0, [x16]; add x16, x16, #64
     st1d {z6.d}, p0, [x16]; add x16, x16, #64
     st1d {z7.d}, p0, [x16]
-    // Weighted residual upper bound: ||D_i||_F * rbar_i
+    // Weighted residual upper bound: ||D_i||_F * rbar_i (skipped when dnorm == NULL in fixed-sweep mode)
+    cbz x6, .Lp34_s4fl_nodn_\@
     add x16, x6, \cell_reg, lsl #3
     ld1rd {z8.d},  p0/z, [x16, #0]
     ld1rd {z9.d},  p0/z, [x16, #8]
@@ -1129,11 +1071,52 @@
     fabs z1.d, p0/m, z21.d; fmax z24.d, p0/m, z24.d, z1.d; fmla z25.d, p0/m, z21.d, z21.d
     fabs z2.d, p0/m, z22.d; fmax z24.d, p0/m, z24.d, z2.d; fmla z25.d, p0/m, z22.d, z22.d
     fabs z3.d, p0/m, z23.d; fmax z24.d, p0/m, z24.d, z3.d; fmla z25.d, p0/m, z23.d, z23.d
+.Lp34_s4fl_nodn_\@:
+.endm
+
+// Fixed K=3: later levels consume w = old neg_z + current y. A level
+// has no internal dependencies, so these stores can replace neg_z in place.
+// The following backward sweep writes the raw neg_z for the next iteration.
+.macro P7_FWD_STORE4 t0, t1, t2, t3, cell_reg
+    mov w12, wzr
+    mov z0.d, p0/m, \t0\()v.d[w12, 0]
+    mov z1.d, p0/m, \t1\()v.d[w12, 0]
+    mov z2.d, p0/m, \t2\()v.d[w12, 0]
+    mov z3.d, p0/m, \t3\()v.d[w12, 0]
+    add x16, x26, \cell_reg, lsl #6
+    st1d {z0.d}, p0, [x16]; add x16, x16, #64
+    st1d {z1.d}, p0, [x16]; add x16, x16, #64
+    st1d {z2.d}, p0, [x16]; add x16, x16, #64
+    st1d {z3.d}, p0, [x16]
+    add x16, x25, \cell_reg, lsl #6
+    add x15, x16, #64
+    add x14, x16, #128
+    add x13, x16, #192
+    ld1d {z4.d}, p0/z, [x16]; ld1d {z5.d}, p0/z, [x15]
+    ld1d {z6.d}, p0/z, [x14]; ld1d {z7.d}, p0/z, [x13]
+    fadd z4.d, p0/m, z4.d, z0.d
+    fadd z5.d, p0/m, z5.d, z1.d
+    fadd z6.d, p0/m, z6.d, z2.d
+    fadd z7.d, p0/m, z7.d, z3.d
+    st1d {z4.d}, p0, [x16]; st1d {z5.d}, p0, [x15]
+    st1d {z6.d}, p0, [x14]; st1d {z7.d}, p0, [x13]
+.endm
+
+.macro P7_FWD_STORE1 tile, cell_reg
+    mov w12, wzr
+    mov z4.d, p0/m, \tile\()v.d[w12, 0]
+    add x16, x26, \cell_reg, lsl #6
+    st1d {z4.d}, p0, [x16]
+    add x16, x25, \cell_reg, lsl #6
+    ld1d {z8.d}, p0/z, [x16]
+    fadd z4.d, p0/m, z4.d, z8.d
+    st1d {z4.d}, p0, [x16]
 .endm
 
 // S4 Forward B=2 (ZERO diagonal read/multiply! 4+4 ping-pong!)
 .p2align 4
-.Lp34_s4_fwd_b2:
+.macro P34_S4_FWD_RECURRENT entry, single
+\entry:
     stp x19, x20, [sp, #-144]!
     stp x21, x22, [sp, #16]
     stp x23, x24, [sp, #32]
@@ -1145,19 +1128,23 @@
     ldr x3,  [x0, #P34A_LOWER_ROW]
     ldr x4,  [x0, #P34A_LOWER_COL]
     ldr x5,  [x0, #P34A_LOWER_BLK]
+    .if !\single
     ldr x6,  [x0, #P34A_DNORM]
+    .endif
     ldr x25, [x0, #P34A_NEG_Z]
     ldr x26, [x0, #P34A_Y]
     mov x19, #5; mov x20, #10; mov x21, #15; mov x22, #20; mov x23, #200
+    .if !\single
     dup z24.d, #0
     dup z25.d, #0
+    .endif
     str xzr, [sp, #104]
 
-.Lp34_s4b2_lvl:
+.Lp34_s4b2_lvl\@:
     ldr x10, [sp, #104]
     ldr x11, [sp, #112]
     cmp x10, x11
-    b.hs .Lp34_s4b2_done
+    b.hs .Lp34_s4b2_done\@
     ldr w0,  [x2, x10, lsl #2]
     add x11, x10, #1
     ldr w24, [x2, x11, lsl #2]
@@ -1165,68 +1152,108 @@
     mov x16, #-1
     str x16, [sp, #128]                 // pending Group B cell index
 
-.Lp34_s4b2_chk8:
+.Lp34_s4b2_chk8\@:
     sub x16, x24, x0
     cmp x16, #8
-    b.lo .Lp34_s4b2_flush_tail
+    b.lo .Lp34_s4b2_flush_tail\@
     // 1. Group A B=2 MVM (za0..za3)
     zero {za0.d, za1.d, za2.d, za3.d}
+    .if \single
+    P34_CSR_RUN4_B1 za0, za1, za2, za3, x0, x25
+    .else
     P34_CSR_RUN4_B2 za0, za1, za2, za3, x0, x25, x26
+    .endif
     // 2. Flush prev Group B (za4..za7) -> 0-cycle stall!
     ldr x17, [sp, #128]
     cmn x17, #1
-    b.eq .Lp34_s4b2_grp_b
+    b.eq .Lp34_s4b2_grp_b\@
+    .if \single
+    P7_FWD_STORE4 za4, za5, za6, za7, x17
+    .else
     P34_S4_B2_FLUSH4 za4, za5, za6, za7, x17
-.Lp34_s4b2_grp_b:
+    .endif
+.Lp34_s4b2_grp_b\@:
     // 3. Group B B=2 MVM (za4..za7) -> hides Group A readback!
     add x1, x0, #4
     str x1, [sp, #128]
     zero {za4.d, za5.d, za6.d, za7.d}
+    .if \single
+    P34_CSR_RUN4_B1 za4, za5, za6, za7, x1, x25
+    .else
     P34_CSR_RUN4_B2 za4, za5, za6, za7, x1, x25, x26
+    .endif
     // 4. Flush Group A (za0..za3) -> 0-cycle stall!
+    .if \single
+    P7_FWD_STORE4 za0, za1, za2, za3, x0
+    .else
     P34_S4_B2_FLUSH4 za0, za1, za2, za3, x0
+    .endif
     add x0, x0, #8
-    b .Lp34_s4b2_chk8
+    b .Lp34_s4b2_chk8\@
 
-.Lp34_s4b2_flush_tail:
+.Lp34_s4b2_flush_tail\@:
     ldr x17, [sp, #128]
     cmn x17, #1
-    b.eq .Lp34_s4b2_chk4
+    b.eq .Lp34_s4b2_chk4\@
+    .if \single
+    P7_FWD_STORE4 za4, za5, za6, za7, x17
+    .else
     P34_S4_B2_FLUSH4 za4, za5, za6, za7, x17
+    .endif
 
-.Lp34_s4b2_chk4:
+.Lp34_s4b2_chk4\@:
     sub x16, x24, x0
     cmp x16, #4
-    b.lo .Lp34_s4b2_tail1
+    b.lo .Lp34_s4b2_tail1\@
     zero {za0.d, za1.d, za2.d, za3.d}
+    .if \single
+    P34_CSR_RUN4_B1 za0, za1, za2, za3, x0, x25
+    .else
     P34_CSR_RUN4_B2 za0, za1, za2, za3, x0, x25, x26
+    .endif
+    .if \single
+    P7_FWD_STORE4 za0, za1, za2, za3, x0
+    .else
     P34_S4_B2_FLUSH4 za0, za1, za2, za3, x0
+    .endif
     add x0, x0, #4
 
-.Lp34_s4b2_tail1:
+.Lp34_s4b2_tail1\@:
     cmp x0, x24
-    b.hs .Lp34_s4b2_lvl
+    b.hs .Lp34_s4b2_lvl\@
     zero {za0.d}
     ldr w8, [x3, x0, lsl #2]
     add x16, x0, #1
     ldr w9, [x3, x16, lsl #2]
+    .if \single
+    P34_CSR_DRAIN_B1 za0, x8, x9, x4, x5, x25
+    .else
     P34_CSR_DRAIN_B2 za0, x8, x9, x4, x5, x25, x26
+    .endif
+    .if \single
+    P7_FWD_STORE1 za0, x0
+    .else
     mov w12, wzr
     mov z20.d, p0/m, za0v.d[w12, 0]
     mov z4.d,  p0/m, za0v.d[w12, 1]
     fadd z4.d, p0/m, z4.d, z20.d
     add x16, x26, x0, lsl #6
     st1d {z4.d}, p0, [x16]
+    cbz x6, .Lp34_s4b2_t1_nodn\@
     add x16, x6, x0, lsl #3
     ld1rd {z8.d}, p0/z, [x16]
     fmul z20.d, p0/m, z20.d, z8.d
     fabs z0.d, p0/m, z20.d; fmax z24.d, p0/m, z24.d, z0.d; fmla z25.d, p0/m, z20.d, z20.d
+.Lp34_s4b2_t1_nodn\@:
+    .endif
     add x0, x0, #1
-    b .Lp34_s4b2_tail1
+    b .Lp34_s4b2_tail1\@
 
-.Lp34_s4b2_done:
+.Lp34_s4b2_done\@:
+    .if !\single
     fmaxv d0, p0, z24.d
     faddv d1, p0, z25.d
+    .endif
     ldp x29, x30, [sp, #80]
     ldp x27, x28, [sp, #64]
     ldp x25, x26, [sp, #48]
@@ -1234,6 +1261,14 @@
     ldp x21, x22, [sp, #16]
     ldp x19, x20, [sp], #144
     ret
+.endm
+
+P34_S4_FWD_RECURRENT .Lp34_s4_fwd_b2, 0
+#ifdef CFD_SME_P7_KERNEL
+.p2align 4
+P34_S4_FWD_RECURRENT .Lp34_s4_fwd_single, 1
+#endif
+
 
 // S4 Backward (ZERO diagonal read/multiply! 4+4 ping-pong!)
 // x0 = args, w1 = fuse_x_and_negz. Returns d0 = ||z||_2.
@@ -1253,11 +1288,17 @@
     ldr x5,  [x0, #P34A_UPPER_BLK]
     ldr x25, [x0, #P34A_Y]
     ldr x26, [x0, #P34A_DQ]
+#ifdef CFD_SME_P7_KERNEL
+    str w1, [sp, #112]
+    and w1, w1, #3
+#endif
     mov x27, #0
     mov x28, #0
     cbz w1, .Lp34_s4bw_nofuse
-    ldr x27, [x0, #P34A_NEG_Z]
     ldr x28, [x0, #P34A_X]
+    cmp w1, #2
+    b.eq .Lp34_s4bw_nofuse
+    ldr x27, [x0, #P34A_NEG_Z]
 .Lp34_s4bw_nofuse:
     mov x19, #5; mov x20, #10; mov x21, #15; mov x22, #20; mov x23, #200
     mov x29, #-64
@@ -1292,7 +1333,7 @@
     ldr x17, [sp, #128]
     cmn x17, #1
     b.eq .Lp34_s4bw_grp_b
-    P34_BWD_STORE4 za4, za5, za6, za7, x17
+    P34_BWD_STORE4 za4, za5, za6, za7, x17, P34_BWD_PHASE7
 .Lp34_s4bw_grp_b:
     add x1, x0, #4
     sub x17, x7, #256
@@ -1300,7 +1341,7 @@
     zero {za4.d, za5.d, za6.d, za7.d}
     P34_CSR_RUN4_B1 za4, za5, za6, za7, x1, x26
     // Flush Group A (0-cycle stall!)
-    P34_BWD_STORE4 za0, za1, za2, za3, x7
+    P34_BWD_STORE4 za0, za1, za2, za3, x7, P34_BWD_PHASE7
     add x0, x0, #8
     b .Lp34_s4bw_chk8
 
@@ -1308,7 +1349,7 @@
     ldr x17, [sp, #128]
     cmn x17, #1
     b.eq .Lp34_s4bw_chk4
-    P34_BWD_STORE4 za4, za5, za6, za7, x17
+    P34_BWD_STORE4 za4, za5, za6, za7, x17, P34_BWD_PHASE7
 
 .Lp34_s4bw_chk4:
     sub x16, x24, x0
@@ -1320,7 +1361,7 @@
     lsl x7, x14, #6
     zero {za0.d, za1.d, za2.d, za3.d}
     P34_CSR_RUN4_B1 za0, za1, za2, za3, x0, x26
-    P34_BWD_STORE4 za0, za1, za2, za3, x7
+    P34_BWD_STORE4 za0, za1, za2, za3, x7, P34_BWD_PHASE7
     add x0, x0, #4
 
 .Lp34_s4bw_tail1:
@@ -1335,13 +1376,18 @@
     add x16, x0, #1
     ldr w9, [x3, x16, lsl #2]
     P34_CSR_DRAIN_B1 za0, x8, x9, x4, x5, x26
-    P34_BWD_STORE1 za0, x7
+    P34_BWD_STORE1 za0, x7, P34_BWD_PHASE7
     add x0, x0, #1
     b .Lp34_s4bw_tail1
 
 .Lp34_s4bw_done:
+#ifdef CFD_SME_P7_KERNEL
+    ldr w16, [sp, #112]
+    tbnz w16, #P34_BWD_SKIP_NORM_BIT, .Lp7_s4bw_restore
+#endif
     faddv d0, p0, z26.d
     fsqrt d0, d0
+.Lp7_s4bw_restore:
     ldp x29, x30, [sp, #80]
     ldp x27, x28, [sp, #64]
     ldp x25, x26, [sp, #48]
@@ -1355,22 +1401,6 @@
 // Both Forward and Backward run FORWARD (+64 B) within each level!
 // ============================================================================
 
-// Run one SELL-4 slice (deg in w_deg) for B=1 with deg==3 unrolled fast path!
-.macro P34_SELL4_SLICE_B1 t0, t1, t2, t3, deg_w, col_ptr, blk_ptr, vec_base
-    cmp \deg_w, #3
-    b.ne .Lp34_s5b1_gen_\@
-    P34_SELL4_STEP_B1 \t0, \t1, \t2, \t3, \col_ptr, \blk_ptr, \vec_base
-    P34_SELL4_STEP_B1 \t0, \t1, \t2, \t3, \col_ptr, \blk_ptr, \vec_base
-    P34_SELL4_STEP_B1 \t0, \t1, \t2, \t3, \col_ptr, \blk_ptr, \vec_base
-    b .Lp34_s5b1_end_\@
-.Lp34_s5b1_gen_\@:
-    cbz \deg_w, .Lp34_s5b1_end_\@
-.Lp34_s5b1_lp_\@:
-    P34_SELL4_STEP_B1 \t0, \t1, \t2, \t3, \col_ptr, \blk_ptr, \vec_base
-    subs \deg_w, \deg_w, #1
-    b.ne .Lp34_s5b1_lp_\@
-.Lp34_s5b1_end_\@:
-.endm
 
 // Run one SELL-4 slice (deg in w_deg) for B=2 with deg==3 unrolled fast path!
 .macro P34_SELL4_SLICE_B2 t0, t1, t2, t3, deg_w, col_ptr, blk_ptr, negz_base, y_base
@@ -1530,7 +1560,8 @@
 
 // S5 Forward B=2 (SELL-4 AoSoA + deg==3 unrolled + 4+4 ping-pong + ZERO diagonal!)
 .p2align 4
-.Lp34_s5_fwd_b2:
+.macro P34_S5_FWD_RECURRENT entry, single
+\entry:
     stp x19, x20, [sp, #-144]!
     stp x21, x22, [sp, #16]
     stp x23, x24, [sp, #32]
@@ -1543,20 +1574,24 @@
     ldr x3,  [x0, #P34A_L_SLICE_DEG]
     ldr x4,  [x0, #P34A_L_SLICE_COL]
     ldr x5,  [x0, #P34A_L_SLICE_BLK]
+    .if !\single
     ldr x6,  [x0, #P34A_DNORM]
+    .endif
     ldr x25, [x0, #P34A_NEG_Z]
     ldr x26, [x0, #P34A_Y]
     mov x19, #5; mov x20, #10; mov x21, #15; mov x22, #20; mov x23, #200
+    .if !\single
     dup z24.d, #0
     dup z25.d, #0
+    .endif
     str xzr, [sp, #104]
     str xzr, [sp, #136]                 // tail_cell_idx = 0
 
-.Lp34_s5b2_lvl:
+.Lp34_s5b2_lvl\@:
     ldr x10, [sp, #104]
     ldr x11, [sp, #112]
     cmp x10, x11
-    b.hs .Lp34_s5b2_done
+    b.hs .Lp34_s5b2_done\@
     ldr w0,  [x2, x10, lsl #2]
     add x11, x10, #1
     ldr w24, [x2, x11, lsl #2]
@@ -1564,80 +1599,120 @@
     mov x16, #-1
     str x16, [sp, #128]                 // pending Group B cell index
 
-.Lp34_s5b2_chk8:
+.Lp34_s5b2_chk8\@:
     sub x16, x24, x0
     cmp x16, #8
-    b.lo .Lp34_s5b2_flush_tail
+    b.lo .Lp34_s5b2_flush_tail\@
     // 1. Group A B=2 SELL-4 (za0..za3)
     zero {za0.d, za1.d, za2.d, za3.d}
     ldr w16, [x3], #4
+    .if \single
+    P34_SELL4_SLICE_B1 za0, za1, za2, za3, w16, x4, x5, x25
+    .else
     P34_SELL4_SLICE_B2 za0, za1, za2, za3, w16, x4, x5, x25, x26
+    .endif
     // 2. Flush prev Group B (0-cycle stall!)
     ldr x17, [sp, #128]
     cmn x17, #1
-    b.eq .Lp34_s5b2_grp_b
+    b.eq .Lp34_s5b2_grp_b\@
+    .if \single
+    P7_FWD_STORE4 za4, za5, za6, za7, x17
+    .else
     P34_S4_B2_FLUSH4 za4, za5, za6, za7, x17
-.Lp34_s5b2_grp_b:
+    .endif
+.Lp34_s5b2_grp_b\@:
     // 3. Group B B=2 SELL-4 (za4..za7) -> hides Group A readback!
     add x1, x0, #4
     str x1, [sp, #128]
     zero {za4.d, za5.d, za6.d, za7.d}
     ldr w16, [x3], #4
+    .if \single
+    P34_SELL4_SLICE_B1 za4, za5, za6, za7, w16, x4, x5, x25
+    .else
     P34_SELL4_SLICE_B2 za4, za5, za6, za7, w16, x4, x5, x25, x26
+    .endif
     // 4. Flush Group A (0-cycle stall!)
+    .if \single
+    P7_FWD_STORE4 za0, za1, za2, za3, x0
+    .else
     P34_S4_B2_FLUSH4 za0, za1, za2, za3, x0
+    .endif
     add x0, x0, #8
-    b .Lp34_s5b2_chk8
+    b .Lp34_s5b2_chk8\@
 
-.Lp34_s5b2_flush_tail:
+.Lp34_s5b2_flush_tail\@:
     ldr x17, [sp, #128]
     cmn x17, #1
-    b.eq .Lp34_s5b2_chk4
+    b.eq .Lp34_s5b2_chk4\@
+    .if \single
+    P7_FWD_STORE4 za4, za5, za6, za7, x17
+    .else
     P34_S4_B2_FLUSH4 za4, za5, za6, za7, x17
+    .endif
 
-.Lp34_s5b2_chk4:
+.Lp34_s5b2_chk4\@:
     sub x16, x24, x0
     cmp x16, #4
-    b.lo .Lp34_s5b2_tail1
+    b.lo .Lp34_s5b2_tail1\@
     zero {za0.d, za1.d, za2.d, za3.d}
     ldr w16, [x3], #4
+    .if \single
+    P34_SELL4_SLICE_B1 za0, za1, za2, za3, w16, x4, x5, x25
+    .else
     P34_SELL4_SLICE_B2 za0, za1, za2, za3, w16, x4, x5, x25, x26
+    .endif
+    .if \single
+    P7_FWD_STORE4 za0, za1, za2, za3, x0
+    .else
     P34_S4_B2_FLUSH4 za0, za1, za2, za3, x0
+    .endif
     add x0, x0, #4
 
-.Lp34_s5b2_tail1:
+.Lp34_s5b2_tail1\@:
     cmp x0, x24
-    b.hs .Lp34_s5b2_lvl
+    b.hs .Lp34_s5b2_lvl\@
     ldr x13, [sp, #96]
     ldr x27, [x13, #P34A_L_TAIL_ROW]
     ldr x28, [x13, #P34A_L_TAIL_COL]
     ldr x29, [x13, #P34A_L_TAIL_BLK]
     ldr x30, [sp, #136]
-.Lp34_s5b2_t1_lp:
+.Lp34_s5b2_t1_lp\@:
     zero {za0.d}
     ldr w8, [x27, x30, lsl #2]
     add x30, x30, #1
     ldr w9, [x27, x30, lsl #2]
+    .if \single
+    P34_CSR_DRAIN_B1 za0, x8, x9, x28, x29, x25
+    .else
     P34_CSR_DRAIN_B2 za0, x8, x9, x28, x29, x25, x26
+    .endif
+    .if \single
+    P7_FWD_STORE1 za0, x0
+    .else
     mov w12, wzr
     mov z20.d, p0/m, za0v.d[w12, 0]
     mov z4.d,  p0/m, za0v.d[w12, 1]
     fadd z4.d, p0/m, z4.d, z20.d
     add x16, x26, x0, lsl #6
     st1d {z4.d}, p0, [x16]
+    cbz x6, .Lp34_s5b2_t1_nodn\@
     add x16, x6, x0, lsl #3
     ld1rd {z8.d}, p0/z, [x16]
     fmul z20.d, p0/m, z20.d, z8.d
     fabs z0.d, p0/m, z20.d; fmax z24.d, p0/m, z24.d, z0.d; fmla z25.d, p0/m, z20.d, z20.d
+.Lp34_s5b2_t1_nodn\@:
+    .endif
     add x0, x0, #1
     cmp x0, x24
-    b.lo .Lp34_s5b2_t1_lp
+    b.lo .Lp34_s5b2_t1_lp\@
     str x30, [sp, #136]
-    b .Lp34_s5b2_lvl
+    b .Lp34_s5b2_lvl\@
 
-.Lp34_s5b2_done:
+.Lp34_s5b2_done\@:
+    .if !\single
     fmaxv d0, p0, z24.d
     faddv d1, p0, z25.d
+    .endif
     ldp x29, x30, [sp, #80]
     ldp x27, x28, [sp, #64]
     ldp x25, x26, [sp, #48]
@@ -1645,6 +1720,14 @@
     ldp x21, x22, [sp, #16]
     ldp x19, x20, [sp], #144
     ret
+.endm
+
+P34_S5_FWD_RECURRENT .Lp34_s5_fwd_b2, 0
+#ifdef CFD_SME_P7_KERNEL
+.p2align 4
+P34_S5_FWD_RECURRENT .Lp34_s5_fwd_single, 1
+#endif
+
 
 // S5 Backward (SELL-4 AoSoA + deg==3 unrolled + 4+4 ping-pong + ZERO diagonal!)
 // Levels iterate levels-1..0, cells WITHIN each level iterate FORWARD (+64 B)!
@@ -1665,11 +1748,17 @@
     ldr x5,  [x0, #P34A_U_SLICE_BLK]
     ldr x25, [x0, #P34A_Y]
     ldr x26, [x0, #P34A_DQ]
+#ifdef CFD_SME_P7_KERNEL
+    str w1, [sp, #112]
+    and w1, w1, #3
+#endif
     mov x27, #0
     mov x28, #0
     cbz w1, .Lp34_s5bw_nofuse
-    ldr x27, [x0, #P34A_NEG_Z]
     ldr x28, [x0, #P34A_X]
+    cmp w1, #2
+    b.eq .Lp34_s5bw_nofuse
+    ldr x27, [x0, #P34A_NEG_Z]
 .Lp34_s5bw_nofuse:
     mov x19, #5; mov x20, #10; mov x21, #15; mov x22, #20; mov x23, #200
     mov x29, #64                        // FORWARD +64 B stride within level!
@@ -1700,7 +1789,7 @@
     ldr x17, [sp, #128]
     cmn x17, #1
     b.eq .Lp34_s5bw_grp_b
-    P34_BWD_STORE4 za4, za5, za6, za7, x17
+    P34_BWD_STORE4 za4, za5, za6, za7, x17, P34_BWD_PHASE7
 .Lp34_s5bw_grp_b:
     add x17, x7, #256
     str x17, [sp, #128]
@@ -1708,7 +1797,7 @@
     ldr w16, [x3], #4
     P34_SELL4_SLICE_B1 za4, za5, za6, za7, w16, x4, x5, x26
     // Flush Group A (0-cycle stall!)
-    P34_BWD_STORE4 za0, za1, za2, za3, x7
+    P34_BWD_STORE4 za0, za1, za2, za3, x7, P34_BWD_PHASE7
     add x0, x0, #8
     b .Lp34_s5bw_chk8
 
@@ -1716,7 +1805,7 @@
     ldr x17, [sp, #128]
     cmn x17, #1
     b.eq .Lp34_s5bw_chk4
-    P34_BWD_STORE4 za4, za5, za6, za7, x17
+    P34_BWD_STORE4 za4, za5, za6, za7, x17, P34_BWD_PHASE7
 
 .Lp34_s5bw_chk4:
     sub x16, x24, x0
@@ -1726,7 +1815,7 @@
     zero {za0.d, za1.d, za2.d, za3.d}
     ldr w16, [x3], #4
     P34_SELL4_SLICE_B1 za0, za1, za2, za3, w16, x4, x5, x26
-    P34_BWD_STORE4 za0, za1, za2, za3, x7
+    P34_BWD_STORE4 za0, za1, za2, za3, x7, P34_BWD_PHASE7
     add x0, x0, #4
 
 .Lp34_s5bw_tail1:
@@ -1746,7 +1835,7 @@
     add x30, x30, #1
     ldr w9, [x1, x30, lsl #2]
     P34_CSR_DRAIN_B1 za0, x8, x9, x6, x14, x26
-    P34_BWD_STORE1 za0, x7
+    P34_BWD_STORE1 za0, x7, P34_BWD_PHASE7
     add x0, x0, #1
     cmp x0, x24
     b.lo .Lp34_s5bw_t1_lp
@@ -1754,8 +1843,13 @@
     b .Lp34_s5bw_lvl
 
 .Lp34_s5bw_done:
+#ifdef CFD_SME_P7_KERNEL
+    ldr w16, [sp, #112]
+    tbnz w16, #P34_BWD_SKIP_NORM_BIT, .Lp7_s5bw_restore
+#endif
     faddv d0, p0, z26.d
     fsqrt d0, d0
+.Lp7_s5bw_restore:
     ldp x29, x30, [sp, #80]
     ldp x27, x28, [sp, #64]
     ldp x25, x26, [sp, #48]
@@ -1833,6 +1927,9 @@ sme_p34_apply_streaming:
 .Lp34_const_s3_mul: .double 1.15
 .Lp34_const_s4_mul: .double 2.50
 
+#ifdef CFD_SME_P8_KERNEL
+#include "cfd_bsr_sme_p8_solve.inc"
+#endif
 .global sme_p34_solve_streaming
 .type sme_p34_solve_streaming,%function
 sme_p34_solve_streaming:
@@ -1866,6 +1963,11 @@ sme_p34_solve_streaming:
 
     cmp x21, x22
     b.hs .Lp34_sol_maxiter
+
+    // Fixed-sweep mode (tolerance <= 0): run exactly max_sweeps with NO residual norm or convergence checks!
+    ldr d1, [x19, #P34A_TOLERANCE]
+    fcmp d1, #0.0
+    b.le .Lp34_sol_fixed
 
     cbnz x23, .Lp34_sol_fused_loop
 
@@ -1997,6 +2099,188 @@ sme_p34_solve_streaming:
     b.ls .Lp34_sol_verify
     b .Lp34_sol_fused_loop
 
+.Lp34_sol_fixed:
+#if CFD_P17_DIAG
+.macro P17_TIMESTAMP delta
+    cmp x21, #3
+    b.hs .Lp17_no_stamp\@
+    isb
+    mrs x8, cntvct_el0
+    isb
+    add x9, x19, x21, lsl #4
+    str x8, [x9, #(P17_TIMES+\delta)]
+.Lp17_no_stamp\@:
+.endm
+#endif
+    // Sweep 0: Forward B=1 + Backward (save neg_z only if max_sweeps > 1)
+    add x16, x21, #1
+    cmp x16, x22
+    mov w17, #1
+    mov w16, #2
+    csel w23, w17, w16, lo              // w23 (callee-saved) = 1 (x+neg_z) if more sweeps remain, else 2 (x only)
+#ifdef CFD_SME_P7_KERNEL
+    ldr x16, [x19, #P34A_FIXED_FLAGS]
+    cbz x16, .Lp7_fix_first_ready
+    orr w23, w23, #(1 << P34_BWD_SKIP_NORM_BIT)
+    tst x16, #P7_INIT_X
+    orr w17, w23, #(1 << P34_BWD_SET_X_BIT)
+    csel w23, w17, w23, ne
+.Lp7_fix_first_ready:
+#endif
+    cmp x20, #P34_MODE_S3
+    b.eq .Lp34_fix_b1_s3
+    cmp x20, #P34_MODE_S4
+    b.eq .Lp34_fix_b1_s4
+#ifdef CFD_SME_P8_KERNEL
+    tbz x16, #P8_DIRECT_BIT, .Lp8_check_late
+    tbnz x16, #P8_FORWARD_READY_BIT, .Lp8d_ready
+    tbz x16, #P8_G_READY_BIT, .Lp8d_unscaled
+#if CFD_P10 >= 5
+    mov x0, x19; bl .Lp10_first
+#else
+#if CFD_P17_DIAG
+    P17_TIMESTAMP 0
+#endif
+    mov x0, x19; bl .Lp8d_first_g
+#endif
+    b .Lp8d_ready
+.Lp8d_unscaled:
+    mov x0, x19; bl .Lp8d_first
+#if CFD_P10_DIAG
+.macro P10_TIMESTAMP offset
+    isb
+    mrs x8, cntvct_el0
+    isb
+    add x9, x19, x21, lsl #4
+    str x8, [x9, #\offset]
+#if CFD_P10_TRACE
+    ldr x10, [x19, #400]
+    ldr x11, [x19, #P34A_CELLS]
+    ldr x12, [x19, #P34A_Y]
+    ldr x13, [x19, #P34A_NEG_Z]
+    lsl x14, x11, #8
+    madd x10, x14, x21, x10
+    .if \offset == 360
+    add x10, x10, x11, lsl #7
+    .endif
+    add x14, x10, x11, lsl #6
+    ptrue p5.d, vl5
+.Lcapture\@:
+    ld1d {z0.d}, p5/z, [x12]; add x12, x12, #64
+    ld1d {z1.d}, p5/z, [x13]; add x13, x13, #64
+    st1d {z0.d}, p5, [x10]; add x10, x10, #64
+    st1d {z1.d}, p5, [x14]; add x14, x14, #64
+    subs x11, x11, #1
+    b.ne .Lcapture\@
+#endif
+.endm
+#endif
+.Lp8d_ready:
+#if CFD_P10_DIAG
+    P10_TIMESTAMP 352
+#endif
+#if CFD_P17_DIAG
+    P17_TIMESTAMP 8
+#endif
+    mov x0, x19; mov w1, w23; bl .Lp8d_back
+#if CFD_P17_DIAG
+    P17_TIMESTAMP 16
+#endif
+#if CFD_P10_DIAG
+    P10_TIMESTAMP 360
+#endif
+    b .Lp34_fix_after0
+.Lp8_check_late:
+    tbz x16, #P8_LATE_BIT, .Lp8_check_ready
+    mov x0, x19; bl .Lp8_first
+    mov x0, x19; mov w1, w23; bl .Lp8_back
+    b .Lp34_fix_after0
+.Lp8_check_ready:
+    tbnz x16, #P8_FORWARD_READY_BIT, .Lp8_first_backward
+#endif
+    mov x0, x19; bl .Lp34_s5_fwd_b1
+.Lp8_first_backward:
+    mov x0, x19; mov w1, w23; bl .Lp34_s5_bwd
+    b .Lp34_fix_after0
+.Lp34_fix_b1_s3:
+    mov x0, x19; mov w1, #0; mov w2, #0; bl .Lp34_s3_pass_b1
+    mov x0, x19; mov w1, #1; mov w2, w23; bl .Lp34_s3_pass_b1
+    b .Lp34_fix_after0
+.Lp34_fix_b1_s4:
+    mov x0, x19; bl .Lp34_s4_fwd_b1
+    mov x0, x19; mov w1, w23; bl .Lp34_s4_bwd
+.Lp34_fix_after0:
+    add x21, x21, #1
+.Lp34_fix_loop:
+    cmp x21, x22
+    b.hs .Lp34_sol_verify
+    add x16, x21, #1
+    cmp x16, x22
+    mov w17, #1
+    mov w16, #2
+    csel w23, w17, w16, lo
+#ifdef CFD_SME_P7_KERNEL
+    ldr x16, [x19, #P34A_FIXED_FLAGS]
+    cbz x16, .Lp7_fix_next_ready
+    orr w23, w23, #(1 << P34_BWD_SKIP_NORM_BIT)
+    tst x16, #P7_SINGLE_FORWARD
+    b.ne .Lp7_fix_single
+.Lp7_fix_next_ready:
+#endif
+    cmp x20, #P34_MODE_S3
+    b.eq .Lp34_fix_f2_s3
+    cmp x20, #P34_MODE_S4
+    b.eq .Lp34_fix_f2_s4
+    mov x0, x19; bl .Lp34_s5_fwd_b2
+    mov x0, x19; mov w1, w23; bl .Lp34_s5_bwd
+    b .Lp34_fix_next
+.Lp34_fix_f2_s3:
+    mov x0, x19; bl .Lp34_s3_fwd_b2
+    mov x0, x19; mov w1, #1; mov w2, w23; bl .Lp34_s3_pass_b1
+    b .Lp34_fix_next
+.Lp34_fix_f2_s4:
+    mov x0, x19; bl .Lp34_s4_fwd_b2
+    mov x0, x19; mov w1, w23; bl .Lp34_s4_bwd
+#ifdef CFD_SME_P7_KERNEL
+    b .Lp34_fix_next
+.Lp7_fix_single:
+#ifdef CFD_SME_P8_KERNEL
+    tbz x16, #P8_DIRECT_BIT, .Lp8_check_late_next
+    mov x0, x19; bl .Lp8d_next
+#if CFD_P10_DIAG
+    P10_TIMESTAMP 352
+#endif
+#if CFD_P17_DIAG
+    P17_TIMESTAMP 8
+#endif
+    mov x0, x19; mov w1, w23; bl .Lp8d_back
+#if CFD_P17_DIAG
+    P17_TIMESTAMP 16
+#endif
+#if CFD_P10_DIAG
+    P10_TIMESTAMP 360
+#endif
+    b .Lp34_fix_next
+.Lp8_check_late_next:
+    tbz x16, #P8_LATE_BIT, .Lp8_regular
+    mov x0, x19; bl .Lp8_next
+    mov x0, x19; mov w1, w23; bl .Lp8_back
+    b .Lp34_fix_next
+.Lp8_regular:
+#endif
+    cmp x20, #P34_MODE_S4
+    b.eq .Lp7_fix_csr
+    mov x0, x19; bl .Lp34_s5_fwd_single
+    mov x0, x19; mov w1, w23; bl .Lp34_s5_bwd
+    b .Lp34_fix_next
+.Lp7_fix_csr:
+    mov x0, x19; bl .Lp34_s4_fwd_single
+    mov x0, x19; mov w1, w23; bl .Lp34_s4_bwd
+#endif
+.Lp34_fix_next:
+    add x21, x21, #1
+    b .Lp34_fix_loop
+
 .Lp34_sol_verify:
     mov x0, #P34_RET_VERIFY
     b .Lp34_sol_exit
@@ -2027,4 +2311,7 @@ sme_p34_solve_streaming:
     ret
 .size sme_p34_solve_streaming, .-sme_p34_solve_streaming
 
+#if CFD_P17
+#include "cfd_bsr_sme_p17_solve.inc"
+#endif
 .section .note.GNU-stack,"",%progbits

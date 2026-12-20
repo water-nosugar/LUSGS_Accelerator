@@ -4,6 +4,12 @@
 
 Pure-software Arm SME (Scalable Matrix Extension, 512-bit SVL, `smef64f64` + `smefa64`) optimization suite for unstructured-mesh 5×5 FP64 Block LU-SGS linear solvers, evaluated on real **Huawei Kunpeng 920 72F8** hardware (single-core, single-RHS) and **gem5 O3** (`kp920-72f8-aligned`, 2.0 GHz, IQ=192, ROB=384), and benchmarked against the **224 KiB `V42-Unified-0KB`** custom accelerator.
 
+## Frozen K=3 software baseline
+
+Use [Phase 22 v1](block-lusgs-sme/baselines/phase22-k3-v1/README.md) for fixed-topology, single-RHS K=3 comparisons. The selected program `b2-d1a-d2b` takes **34.567 ms** for 112,777 cells and **1.312 ms** for 4,338 cells on KP920 CPU 0. Each reused step includes fresh numeric preparation and three full forward/backward sweeps. The convergence runs below have a different stopping rule and timing window.
+
+[Native results](block-lusgs-sme/results/kp920-p22/report.md) · [Source, binaries and logs](block-lusgs-sme/baselines/phase22-k3-v1.tar.xz) · [Archive checksum](block-lusgs-sme/baselines/phase22-k3-v1.tar.xz.sha256)
+
 ## Repository Structure
 
 ```text
@@ -35,7 +41,7 @@ Pure-software Arm SME (Scalable Matrix Extension, 512-bit SVL, `smef64f64` + `sm
 | Phase 4 | `sme-p4-s5` → `sme-p4-s5-res` | In-level degree-sorted **SELL-4 AoSoA** single stream + unrolled `deg==3` fast path + contiguous row-major FP64 exact residual check |
 | Phase 5 | **`sme-p5-s6`** *(shipping default)* | **FP32 off-diagonal storage** with FP64 SME accumulation & FP64 exact verification/refinement + VL-agnostic `TRN1/TRN2` B=2 pairing + Prepare scratch reuse & $D^{-1}$ register caching |
 
-## Key Results Summary
+## Historical convergence results
 
 All native KP920 runs are single-core (`Core 0` for 4,338; `Core 1` for 112,777), 12-repeat rotated paired medians in the same batch (`block-lusgs-sme/results/kp920-unified/`). All gem5 O3 runs use `kp920-72f8-aligned` (`IQ=192, ROB=384, 2.0 GHz`). Every run passes independent FP64 residual verification (`4,338`: 7 sweeps, `≤ 3.28e-7`; `112,777`: 10 sweeps, `≤ 2.31e-7`, 23 pivot fallbacks).
 
